@@ -17,22 +17,16 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 - Phase 1 = local stdio (Claude/Cursor/Claude Code). Phase 2 = streaming-HTTP for
   ChatGPT/Gemini/website + OAuth DCR. Nothing hosted in Phase 1.
 
-## What is done
-- **Phase 0:** repo init (git), LICENSE (MIT), README, CONTRIBUTING, .gitignore,
-  `data/opportunities.json` with 77 opportunities (47 curated + 30 collected).
-- **Phase 1:** `server/` TypeScript + `@modelcontextprotocol/sdk` stdio server.
-- **Phase 2:** calendar (`.ics` + Google Calendar link + reminders) and tips tools.
-- **Phase 3:** On 2026-12-16 the published GitHub release asset matched the local bundle byte-for-byte. MCP Inspector CLI exercised all six tools against the unpacked release with a temporary dataset and home directory. Climate grant search returned results; the Echoing Green detail and tips tools returned eligibility and application guidance. A saved test grant was available to a new server process, and its calendar export contained the requested deadline and 14-, 7-, and 2-day alarms. With `OPPORTUNITIES_DATA_URL` set to the public raw dataset, refresh loaded 223 records and replaced the temporary dataset, dropping the local test entry.
-- **Phase 4:** `manifest.json` validated, `.mcpb` bundle built and runtime-tested.
-- **Phase 3 (collector):** `collector/` ingestion pipeline — Grants.gov keyless API +
-  4 RSS feeds (FundsforNGOs, Opportunities for Africans, Opportunity Desk,
-  Scholars4Dev) + gated LLM tier. Dataset grew to 99 opportunities across 5 sources.
+## Released vs. on main (2026-12-16)
+- **[v0.1.1 desktop release](https://github.com/contactwaleedbello/posivio/releases/tag/v0.1.1)** (`f594ec4`): six local stdio tools. Inspector exercised all six on v0.1.0 and reproduced a refresh that erased a local save. In the unpacked v0.1.1 bundle, two successive refreshes kept 223 public entries plus one local test grant, without duplicates. The published download matched the tested bundle byte-for-byte. Installation inside Claude Desktop remains unverified.
+- **HTTP preview on `main`** (`78c43f3`, after the release): `server/src/http.ts` serves `POST /mcp` on loopback. Inspector verified search, details and tips; a locally saved test grant was hidden and refresh was unavailable. No public endpoint is deployed.
+- **Dataset:** `data/opportunities.json` contains 223 listings: 47 curated, 16 from Grants.gov, 80 from UK Find a Grant, and 80 from six RSS feeds. Scopes: 86 global, 25 Africa, 8 thematic, 104 country. These are listing counts, not verified open calls. The collector runs separately; only optional Gemini extraction requires a key.
 
 ## Tools (6 total, all working)
 1. `search_opportunities` (filters + scope priority)
-2. `get_opportunity` (eligibility + direct link)
+2. `get_opportunity` (eligibility + application information or a labeled source listing)
 3. `save_opportunity` (append locally + PR snippet)
-4. `schedule_application` (.ics + Google Calendar link + reminders)
+4. `schedule_application` (`.ics` with reminder alarms; Google Calendar link opens an event template)
 5. `get_application_tips` (curated by type + theme)
 6. `refresh_data` (current source defaults to GitHub and preserves local saves; v0.1.0 requires a URL and replaces the file)
 
@@ -45,14 +39,14 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 - Build server: `cd server && npm install && npm run build`
 - Test tools: `cd server && node smoke-test.mjs`
 - MCP Inspector (GUI): `cd server && npm run inspect`
+- Run the HTTP preview after building: `cd server && npm run start:http`; connect to `http://127.0.0.1:3000/mcp` (`PORT` overrides 3000).
 - Package `.mcpb`: `cd server && npm run package`
 - Run (Claude Code): `claude mcp add posivio -- node "$PWD/server/build/index.js"`
 
-## Immediate next steps (in order)
-1. Install `posivio.mcpb` in Claude Desktop and smoke-test in chat.
-2. v0.1.1 is published. Inspector verified that refreshing twice from the unpacked release preserved one local save (223 remote + 1 local). The downloaded release matched the tested asset byte-for-byte.
-3. Grow the dataset via community PRs (Phase 5).
-4. Phase 6: `npm run start:http` in `server/` runs the loopback-only Streamable HTTP endpoint. Inspector verified search, details and tips; private local saves were hidden and refresh was unavailable. Public hosting, authentication, platform integrations and the website are still pending.
+## Where to resume
+1. **Next milestone:** deploy the read-only HTTP transport behind HTTPS with authentication. Recheck tool discovery, calls, and exclusion of local saves against the deployed URL before integrating a chatbot.
+2. Verify platform support for ChatGPT and Gemini, then build the install/browse website. Keep the local stdio client available.
+3. **Deferred by the maintainer:** install the released `.mcpb` in Claude Desktop and try search → eligibility → tips → calendar export in chat. This can be done independently of hosting.
 
 ## Important notes
 - **Seed data is illustrative:** deadlines/eligibility MUST be verified on the
