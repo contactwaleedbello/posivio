@@ -1,0 +1,936 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": 7,
+  "revision": 1,
+  "designApproval": {
+    "path": "design/DESIGN.md",
+    "revision": 3,
+    "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+  },
+  "conventions": {
+    "reviewState": "draft",
+    "reviewNote": "Every copy string is authored at the stage-07 draft. Strings marked reviewed in the copy inventory have been checked against the approved DESIGN.md revision 3; the strings whose layout is owned by the design studies stay draft until stage 09 renders them.",
+    "announcements": "State changes are announced through a visually hidden aria-live region: role=status for the copy confirmation and for the result count, role=alert for failures (clipboard rejection, not-found, no-results). The visible text always carries the same message, so nothing is conveyed by colour or by the live region alone.",
+    "targets": "Every interactive target is at least 24x24 CSS pixels (the copy button is 44 px tall on mobile) and the visible focus ring is a 3 px accent outline with a 2 px offset on every focusable element.",
+    "locale": "en-GB throughout; dates are day-month-year with the month abbreviated, and day counts use the singular for one day.",
+    "claims": "No string claims a count that is not derived from the dataset at build time. The figure 223 and the 47/176 verification split are interpolated variables, not literals."
+  },
+  "interactions": [
+    {
+      "id": "I-01",
+      "routeId": "RT-03",
+      "flowIds": [
+        "FL-07"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-06",
+        "R-17",
+        "R-18"
+      ],
+      "title": "Homepage hero — the copy-link action",
+      "states": [
+        {
+          "id": "ST-01-01",
+          "kind": "default",
+          "feedback": "The eyebrow, the headline, the promise and the copy-link row are the first four elements on the page. The link is shown in a monospace code element next to an ink-filled button labelled Copy link. That button is the only reversed element on the page.",
+          "copyKey": "K-01"
+        },
+        {
+          "id": "ST-01-02",
+          "kind": "hover",
+          "feedback": "The button darkens from ink to brand-800 and the pointer becomes a cursor. The link text does not change and no underline is added.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-01-03",
+          "kind": "focus",
+          "feedback": "A 3 px accent outline with a 2 px offset appears around the button. The accessible name is the visible label, Copy link. Tabbing order is: masthead links, copy button, how-it-works link, then the rest of the page.",
+          "copyKey": "K-01"
+        },
+        {
+          "id": "ST-01-04",
+          "kind": "pressed",
+          "feedback": "The label changes to Copied to clipboard and a tick glyph is appended. The status region announces the same text. The state lasts 2 seconds and then returns to default. The button is not disabled while the write is in flight.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-01-05",
+          "kind": "success",
+          "feedback": "The status region announces Copied to clipboard. The link stays visible in the row so the visitor can still read it or paste it into their assistant.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-01-06",
+          "kind": "error",
+          "feedback": "The button label becomes Copy failed. A line under the row states that the browser blocked the copy and that the link can be selected and copied by hand. The code element is selected in full with the selection API when the write fails, so the visitor can press the copy shortcut immediately.",
+          "copyKey": "K-03"
+        },
+        {
+          "id": "ST-01-07",
+          "kind": "offline",
+          "feedback": "The page is static and does not depend on a network call to render. The copy action still works offline because it writes to the local clipboard. No offline banner is shown; the connector itself is what needs a connection later.",
+          "copyKey": null
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-01-01",
+          "to": "ST-01-02",
+          "event": "pointer enters the button",
+          "effect": "button background becomes brand-800"
+        },
+        {
+          "from": "ST-01-02",
+          "to": "ST-01-01",
+          "event": "pointer leaves the button",
+          "effect": "button background returns to ink"
+        },
+        {
+          "from": "ST-01-01",
+          "to": "ST-01-03",
+          "event": "button receives keyboard focus",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-01-03",
+          "to": "ST-01-04",
+          "event": "Enter or Space is pressed",
+          "effect": "clipboard.writeText is attempted; on resolve the label switches to Copied to clipboard and the status region is updated"
+        },
+        {
+          "from": "ST-01-04",
+          "to": "ST-01-05",
+          "event": "the promise resolves",
+          "effect": "success is announced; the row remains on screen"
+        },
+        {
+          "from": "ST-01-05",
+          "to": "ST-01-01",
+          "event": "2 seconds elapse",
+          "effect": "label returns to Copy link"
+        },
+        {
+          "from": "ST-01-04",
+          "to": "ST-01-06",
+          "event": "clipboard.writeText rejects or the API is missing",
+          "effect": "the code element is selected; the recovery line is shown and announced with role=alert"
+        },
+        {
+          "from": "ST-01-06",
+          "to": "ST-01-04",
+          "event": "visitor activates Copy link again",
+          "effect": "the write is retried"
+        },
+        {
+          "from": "ST-01-06",
+          "to": "ST-01-01",
+          "event": "visitor copies by hand and dismisses the line",
+          "effect": "the recovery line is hidden; the default label returns"
+        },
+        {
+          "from": "ST-01-01",
+          "to": "ST-01-07",
+          "event": "the browser goes offline",
+          "effect": "nothing visible changes"
+        },
+        {
+          "from": "ST-01-07",
+          "to": "ST-01-01",
+          "event": "the browser reconnects",
+          "effect": "nothing visible changes"
+        }
+      ],
+      "initialStateId": "ST-01-01",
+      "accessibility": "Native button element with a visible label; the accessible name equals the label. The confirmation and the failure are both in the DOM as text and announced through a polite status region (failure through role=alert). The failure state also selects the link so the visitor does not have to drag-select it. Focus is never moved by the copy action.",
+      "responsive": "At 900 px and below the copy row stacks: the link sits above the button and the button spans the full row width at 44 px tall. At 390 px the headline drops to 36 px and the masthead wraps its tagline under the wordmark, so the brand and the navigation never collide.",
+      "recovery": "If the clipboard is unavailable the link text remains visible, is fully selected and is accompanied by the line: 'Your browser blocked the copy. The link above is selected — press Ctrl+C or ⌘C to copy it.' A visitor who cannot install at all is sent to the secondary door by the same page (see I-04).",
+      "exclusions": [
+        "No loading state: clipboard.writeText is a single local API call with no network round trip, so a spinner would be theatre.",
+        "No disabled state: the button is always actionable; a second press simply retries the write.",
+        "No expired or denied state: the page has no account, session or permission model."
+      ]
+    },
+    {
+      "id": "I-02",
+      "routeId": "RT-03",
+      "flowIds": [
+        "FL-07"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-17",
+        "R-18"
+      ],
+      "title": "Homepage — how it works, the honest band and the secondary door",
+      "states": [
+        {
+          "id": "ST-02-01",
+          "kind": "default",
+          "feedback": "Below the hero the page carries the three numbered steps, the agents strip, the three-column What you get after you connect section, the What it will not do band, and the secondary door with a search field. The door is the last block before the footer and is never above the fold.",
+          "copyKey": "K-04"
+        },
+        {
+          "id": "ST-02-02",
+          "kind": "focus",
+          "feedback": "The how-it-works link in the hint line and the agents-strip links take the standard 3 px accent focus ring. The anchor target #how receives focus after the jump so a keyboard visitor lands on the heading.",
+          "copyKey": "K-05"
+        },
+        {
+          "id": "ST-02-03",
+          "kind": "partial",
+          "feedback": "If the dataset has no listings at build time the build fails, so this state is never rendered. The page has no partial-data rendering path by design (R-11, AC-11c).",
+          "copyKey": null
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-02-01",
+          "to": "ST-02-02",
+          "event": "visitor tabs to a link or activates 'or see how it works first'",
+          "effect": "focus ring is drawn and the anchor scrolls to the heading"
+        },
+        {
+          "from": "ST-02-02",
+          "to": "ST-02-01",
+          "event": "focus leaves the link",
+          "effect": "focus ring is removed"
+        },
+        {
+          "from": "ST-02-01",
+          "to": "ST-02-03",
+          "event": "a build-time dataset check fails",
+          "effect": "the build aborts with an explicit error instead of rendering an empty page"
+        },
+        {
+          "from": "ST-02-03",
+          "to": "ST-02-01",
+          "event": "the dataset is repaired and the build is re-run",
+          "effect": "the page renders with the derived counts"
+        }
+      ],
+      "initialStateId": "ST-02-01",
+      "accessibility": "The steps are an ordered list so the sequence is announced. The how-it-works columns are headings with paragraphs, not cards. The honest band is a paragraph pair, not an image of text. The secondary door's search field has a visible label and its submit button is a native button.",
+      "responsive": "At 900 px the three steps and the three how-it-works columns stack into single-column rows separated by hairlines. The honest band's two spans stack. The agents strip wraps.",
+      "recovery": "There is no failure state to recover from on this block: all content is static. The partial state exists only as a build-time guard and its recovery is a rebuild.",
+      "exclusions": [
+        "No hover state on non-interactive text.",
+        "No error or success state: this block performs no action.",
+        "No empty state: the block is static copy."
+      ]
+    },
+    {
+      "id": "I-03",
+      "routeId": "RT-04",
+      "flowIds": [
+        "FL-07"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-06",
+        "R-17"
+      ],
+      "title": "Install page — per-agent steps and the endpoint copy control",
+      "states": [
+        {
+          "id": "ST-03-01",
+          "kind": "default",
+          "feedback": "The install page lists the agents in the order a first-time visitor is most likely to use them: Claude (web and desktop), ChatGPT, Gemini, Claude Desktop extension, Claude Code and Cursor, and the self-hosted transport. Each section is a numbered procedure, not a card.",
+          "copyKey": "K-06"
+        },
+        {
+          "id": "ST-03-02",
+          "kind": "focus",
+          "feedback": "The endpoint copy button takes the standard focus ring. Inside each step, the code block is a focusable region so a keyboard visitor can scroll it horizontally without a pointer.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-03-03",
+          "kind": "pressed",
+          "feedback": "The button label switches to Copied to clipboard for 2 seconds and the status region announces it.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-03-04",
+          "kind": "success",
+          "feedback": "The status region announces the copy. The step list stays exactly where it was; nothing collapses or advances.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-03-05",
+          "kind": "error",
+          "feedback": "The label switches to Copy failed and the recovery line appears under the code block: the endpoint is selected so it can be copied by hand.",
+          "copyKey": "K-03"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-03-01",
+          "to": "ST-03-02",
+          "event": "visitor tabs into a control",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-03-02",
+          "to": "ST-03-03",
+          "event": "the copy button is activated",
+          "effect": "clipboard.writeText is attempted"
+        },
+        {
+          "from": "ST-03-03",
+          "to": "ST-03-04",
+          "event": "the write resolves",
+          "effect": "success is announced"
+        },
+        {
+          "from": "ST-03-04",
+          "to": "ST-03-01",
+          "event": "2 seconds elapse",
+          "effect": "the label returns to Copy link"
+        },
+        {
+          "from": "ST-03-03",
+          "to": "ST-03-05",
+          "event": "the write rejects or the API is missing",
+          "effect": "the endpoint text is selected and the recovery line is announced"
+        },
+        {
+          "from": "ST-03-05",
+          "to": "ST-03-03",
+          "event": "visitor retries the copy",
+          "effect": "the write is attempted again"
+        },
+        {
+          "from": "ST-03-05",
+          "to": "ST-03-01",
+          "event": "visitor copies by hand",
+          "effect": "the recovery line is hidden"
+        }
+      ],
+      "initialStateId": "ST-03-01",
+      "accessibility": "Each step is an ordered list item; the agent name is a heading. Code blocks use pre/code and carry an aria-label naming the agent they belong to. The page states the read-only guarantee and the three exposed tools in plain text above the first copy control, so a screen-reader user hears what the endpoint is before being asked to copy it.",
+      "responsive": "At 900 px the step grid collapses to a single column with the step number above the heading. Code blocks scroll horizontally rather than wrapping, because a wrapped command is a broken command.",
+      "recovery": "Clipboard failure falls back to manual selection exactly as on the homepage. A visitor whose agent is not listed is given the self-hosted transport section and the repository link.",
+      "exclusions": [
+        "No loading state: no network call is made by this page.",
+        "No denied state: there is no account or permission model.",
+        "No expired state: the endpoint URL does not expire."
+      ]
+    },
+    {
+      "id": "I-04",
+      "routeId": "RT-03",
+      "flowIds": [
+        "FL-07"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-17"
+      ],
+      "title": "Secondary door — search from the homepage",
+      "states": [
+        {
+          "id": "ST-04-01",
+          "kind": "default",
+          "feedback": "The door sits at the foot of the page under the kicker 'No assistant? Prefer to look first?' with one search field and one button. It is visually quieter than the hero: no reversed button, no wash, the search button is ink-on-surface.",
+          "copyKey": "K-07"
+        },
+        {
+          "id": "ST-04-02",
+          "kind": "focus",
+          "feedback": "The field and the button take the standard focus ring. The field has a visible label, Search the register, not a placeholder-only name.",
+          "copyKey": "K-07"
+        },
+        {
+          "id": "ST-04-03",
+          "kind": "empty",
+          "feedback": "The field is empty and the visitor submits. Nothing is searched; the field keeps focus and the hint line states that a theme, funder or country is needed.",
+          "copyKey": "K-08"
+        },
+        {
+          "id": "ST-04-04",
+          "kind": "loading",
+          "feedback": "The search is a client-side filter over data already in the bundle, so the loading state lasts less than one frame and is not rendered. The button is not disabled while filtering.",
+          "copyKey": "K-09"
+        },
+        {
+          "id": "ST-04-05",
+          "kind": "success",
+          "feedback": "Submitting navigates to /browse/?q=<term> and the register opens already filtered. The result count on the register is the source of truth for how many matched.",
+          "copyKey": "K-10"
+        },
+        {
+          "id": "ST-04-06",
+          "kind": "error",
+          "feedback": "The term is sent to the register and matches nothing. The register shows its no-results state rather than an empty table, and the door never renders an empty result list of its own.",
+          "copyKey": "K-11"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-04-01",
+          "to": "ST-04-02",
+          "event": "field or button receives focus",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-04-02",
+          "to": "ST-04-03",
+          "event": "form submitted with an empty field",
+          "effect": "hint line is shown and announced; focus stays in the field"
+        },
+        {
+          "from": "ST-04-03",
+          "to": "ST-04-02",
+          "event": "visitor types a term",
+          "effect": "hint line is cleared"
+        },
+        {
+          "from": "ST-04-02",
+          "to": "ST-04-04",
+          "event": "form submitted with a term",
+          "effect": "navigation to the filtered register begins"
+        },
+        {
+          "from": "ST-04-04",
+          "to": "ST-04-05",
+          "event": "the register renders with matches",
+          "effect": "the filtered register is shown with its count"
+        },
+        {
+          "from": "ST-04-04",
+          "to": "ST-04-06",
+          "event": "the register renders with zero matches",
+          "effect": "the register's no-results state is shown"
+        },
+        {
+          "from": "ST-04-06",
+          "to": "ST-04-02",
+          "event": "visitor returns to the door and edits the term",
+          "effect": "a new search can be submitted"
+        }
+      ],
+      "initialStateId": "ST-04-01",
+      "accessibility": "A real form with a labelled input and a submit button; pressing Enter in the field submits. The hint line is associated with the field through aria-describedby. The navigation is a normal same-origin link so the back button returns to the homepage.",
+      "responsive": "The search row stacks at 900 px and below: the field spans the width above the button.",
+      "recovery": "An empty submission is answered in place. A zero-result term is answered on the register, which offers Clear filters and the full 223-listing set (AC-01c).",
+      "exclusions": [
+        "No offline state: the page is already loaded; a navigation while offline is the browser's own error page.",
+        "No denied or expired state: there is no account."
+      ]
+    },
+    {
+      "id": "I-05",
+      "routeId": "RT-01",
+      "flowIds": [
+        "FL-01",
+        "FL-06"
+      ],
+      "requirementIds": [
+        "R-01",
+        "R-02",
+        "R-03",
+        "R-11"
+      ],
+      "title": "Register — toolbar, rows and the honesty states of a cell",
+      "states": [
+        {
+          "id": "ST-05-01",
+          "kind": "default",
+          "feedback": "The toolbar reads Showing 1–9 of 223, with Type, Scope and Sort selects and a Hide passed deadlines checkbox that starts checked. Nine ruled rows are visible at 1280 × 1100. Each row's identity cell carries a qualifier line (type · scope), a serif title link, the organisation where one exists, a truncated description and a state line. Funding, Deadline and Apply are columns.",
+          "copyKey": "K-12"
+        },
+        {
+          "id": "ST-05-02",
+          "kind": "focus",
+          "feedback": "Every link, select and checkbox takes the 3 px accent ring. Tab order follows the DOM: skip link, masthead, toolbar controls, then each row's title link and apply link.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-05-03",
+          "kind": "hover",
+          "feedback": "A row's background lightens to bg-2 and the title underlines. There is no transform, no shadow and no lift on the row.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-05-04",
+          "kind": "partial",
+          "feedback": "A row whose record is incomplete still renders: the missing field states its own reason in the same cell. Funding reads Not stated with the sub-line The funder has not published an amount; Deadline reads No date in the dataset with the sub-line No date in the dataset; the organisation line is omitted rather than left blank. The row is never dropped from the register (AC-02e).",
+          "copyKey": "K-13"
+        },
+        {
+          "id": "ST-05-05",
+          "kind": "success",
+          "feedback": "A filter or search changes the visible set and the count updates in the toolbar, announced through the polite status region: Showing 1–9 of 34 for 'climate'.",
+          "copyKey": "K-14"
+        },
+        {
+          "id": "ST-05-06",
+          "kind": "empty",
+          "feedback": "The active filters match nothing. The table is replaced by a no-results block that names the term and offers Clear filters; no empty table is rendered (AC-01d).",
+          "copyKey": "K-15"
+        },
+        {
+          "id": "ST-05-07",
+          "kind": "error",
+          "feedback": "A record carries a verification value the interface does not recognise. It falls back to the unchecked state with the stated reason 'We could not confirm this entry's check status — confirm on the funder's page' rather than rendering as verified or throwing the row away (AC-03e).",
+          "copyKey": "K-16"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-02",
+          "event": "a control receives focus",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-03",
+          "event": "pointer enters a row",
+          "effect": "row background becomes bg-2"
+        },
+        {
+          "from": "ST-05-03",
+          "to": "ST-05-01",
+          "event": "pointer leaves the row",
+          "effect": "row background returns to the wash"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-04",
+          "event": "the visible set includes a record with a missing or unrecognised field",
+          "effect": "the cell renders the stated reason instead of a blank"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-05",
+          "event": "visitor types a term or changes a filter",
+          "effect": "the list is re-filtered and the count is announced"
+        },
+        {
+          "from": "ST-05-05",
+          "to": "ST-05-06",
+          "event": "the filtered set is empty",
+          "effect": "the no-results block replaces the table"
+        },
+        {
+          "from": "ST-05-06",
+          "to": "ST-05-05",
+          "event": "visitor activates Clear filters",
+          "effect": "the full 223-listing set is restored and the count reads Showing 1–9 of 223"
+        },
+        {
+          "from": "ST-05-05",
+          "to": "ST-05-01",
+          "event": "filters are cleared or the term is emptied",
+          "effect": "the default ordering and count return"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-07",
+          "event": "a record's verification value is not one of the known states",
+          "effect": "the row shows the unchecked fallback with its reason"
+        },
+        {
+          "from": "ST-05-07",
+          "to": "ST-05-04",
+          "event": "visitor reads the stated reason and the row stays in the register",
+          "effect": "the row remains visible with its unchecked fallback and reason"
+        },
+        {
+          "from": "ST-05-07",
+          "to": "ST-05-01",
+          "event": "visitor clears the filters",
+          "effect": "the register returns to its default ordering"
+        }
+      ],
+      "initialStateId": "ST-05-01",
+      "accessibility": "The register is a real table with a real thead. At 900 px and below the thead is visually hidden but stays in the accessibility tree, and every cell carries a data-label that is rendered as its column name, so the stacked mobile view still says FUNDING, DEADLINE and APPLY. Status is a word plus a shape, never colour alone. The count and the no-results message are announced through a polite status region.",
+      "responsive": "At 900 px the toolbar wraps, the thead is visually hidden, and each row becomes a stacked block with labelled cells. No horizontal scrolling is required to read a listing (AC-07b). The qualifier line, title and state stay first in the stacked order.",
+      "recovery": "The no-results block offers Clear filters, which restores the full set. A malformed field is answered in place with a stated reason and the row stays in the register.",
+      "exclusions": [
+        "No loading state: filtering is client-side over data in the bundle.",
+        "No offline state: the register is fully rendered in the static export before any request.",
+        "No denied or expired state: there is no account."
+      ]
+    },
+    {
+      "id": "I-06",
+      "routeId": "RT-02",
+      "flowIds": [
+        "FL-02",
+        "FL-06"
+      ],
+      "requirementIds": [
+        "R-02",
+        "R-03",
+        "R-04",
+        "R-05",
+        "R-14"
+      ],
+      "title": "Opportunity record — the ruled record sheet",
+      "states": [
+        {
+          "id": "ST-06-01",
+          "kind": "default",
+          "feedback": "The record shows the title, the organisation where one exists, the qualifier tags, the description, the Eligibility list, the Application tips where the dataset has them, the Themes, and a Record panel with Funding, Deadline, Status and Country. The panel carries one ink-filled link, Open official listing, which goes to the funder's application page. No source link, domain or name appears anywhere on the page.",
+          "copyKey": "K-17"
+        },
+        {
+          "id": "ST-06-02",
+          "kind": "focus",
+          "feedback": "The breadcrumb links, the official-listing link, the add-to-calendar link and the back link take the standard focus ring. The official-listing link is visually distinct from in-site navigation: it is the only reversed element on the page and it opens in a new tab with a visible ↗.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-06-03",
+          "kind": "partial",
+          "feedback": "A field the funder has not published states its own reason in place: Funding reads Not stated with 'The funder has not published an amount'; Deadline reads No date in the dataset; Eligibility reads 'Eligibility is not published for this opportunity' rather than an empty list; Country reads Not stated with 'No country published in this listing'.",
+          "copyKey": "K-18"
+        },
+        {
+          "id": "ST-06-04",
+          "kind": "success",
+          "feedback": "The verification block states either 'Details checked — verified by a person against the official portal' or 'Not yet checked — taken from a public listing; confirm on the funder's page before you apply'. The two states differ by word and by a solid or dashed marker, not by colour alone.",
+          "copyKey": "K-19"
+        },
+        {
+          "id": "ST-06-05",
+          "kind": "error",
+          "feedback": "A request for an id that is not in the dataset resolves to the not-found page, which says the listing does not exist and offers a link back to the register. No empty record is rendered (AC-04e).",
+          "copyKey": "K-20"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-06-01",
+          "to": "ST-06-02",
+          "event": "a link receives focus",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-06-01",
+          "to": "ST-06-03",
+          "event": "the record has a field with no published value",
+          "effect": "the field renders its stated reason in place"
+        },
+        {
+          "from": "ST-06-01",
+          "to": "ST-06-04",
+          "event": "the verification block renders",
+          "effect": "the checked or unchecked wording is shown with its marker"
+        },
+        {
+          "from": "ST-06-01",
+          "to": "ST-06-05",
+          "event": "the requested id is not in the dataset",
+          "effect": "the not-found page is shown"
+        },
+        {
+          "from": "ST-06-05",
+          "to": "ST-06-01",
+          "event": "visitor follows the link back to the register",
+          "effect": "a valid record or the register is shown"
+        }
+      ],
+      "initialStateId": "ST-06-01",
+      "accessibility": "The record is a main landmark with one h1. The Record panel is a definition list. The verification block is a text paragraph with a shape marker, so it survives greyscale. The official-listing link carries an accessible name that names the destination, 'Open official listing on the funder's site (opens in a new tab)'.",
+      "responsive": "At 900 px the two columns collapse to one: the narrative first, the Record panel second. The h1 drops to 30 px. The Record panel keeps its top rule so it still reads as a panel rather than a paragraph.",
+      "recovery": "A missing id lands on the not-found page with a link back to the register. A field without a published value states its reason in place and the record completes.",
+      "exclusions": [
+        "No loading state: each record is pre-rendered at build time.",
+        "No offline state: the record is static HTML.",
+        "No denied or expired state: there is no account."
+      ]
+    },
+    {
+      "id": "I-07",
+      "routeId": "RT-03",
+      "flowIds": [
+        "FL-03",
+        "FL-04"
+      ],
+      "requirementIds": [
+        "R-06",
+        "R-10",
+        "R-13"
+      ],
+      "title": "Homepage — endpoint identity and the tools it exposes",
+      "states": [
+        {
+          "id": "ST-07-01",
+          "kind": "default",
+          "feedback": "Above the first copy control the install page states the endpoint address in full, that it is read-only, that it needs no account, key or paid plan, and names the tools it exposes: search, opportunity details and application tips.",
+          "copyKey": "K-06"
+        },
+        {
+          "id": "ST-07-02",
+          "kind": "focus",
+          "feedback": "The endpoint address, the read-only statement and the exposed-tool list are static text; the copy button beside the address takes the standard focus ring and is the next tab stop.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-07-03",
+          "kind": "success",
+          "feedback": "After a copy the status region announces the confirmation and the address stays visible so it can be compared with the one pasted into the assistant.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-07-04",
+          "kind": "error",
+          "feedback": "If the clipboard rejects the write the address is selected and the recovery line explains how to copy it by hand.",
+          "copyKey": "K-03"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-07-01",
+          "to": "ST-07-02",
+          "event": "visitor tabs to the copy button",
+          "effect": "focus ring is drawn"
+        },
+        {
+          "from": "ST-07-02",
+          "to": "ST-07-03",
+          "event": "the copy button is activated and the write resolves",
+          "effect": "confirmation is announced"
+        },
+        {
+          "from": "ST-07-03",
+          "to": "ST-07-01",
+          "event": "2 seconds elapse",
+          "effect": "the label returns to Copy link"
+        },
+        {
+          "from": "ST-07-02",
+          "to": "ST-07-04",
+          "event": "the write rejects",
+          "effect": "the address is selected and the recovery line is announced"
+        },
+        {
+          "from": "ST-07-04",
+          "to": "ST-07-02",
+          "event": "visitor copies by hand or retries",
+          "effect": "the visitor is back at the address with it in hand"
+        }
+      ],
+      "initialStateId": "ST-07-01",
+      "accessibility": "The endpoint address is a code element with a visible label, Endpoint address. The tool list is a definition list naming each tool and what it does. The read-only statement is a paragraph, not an icon.",
+      "responsive": "At 900 px the address wraps onto its own line above the copy button, and the tool list stacks.",
+      "recovery": "Clipboard failure falls back to manual selection of the address exactly as in I-01.",
+      "exclusions": [
+        "No loading state: no network call is made.",
+        "No denied or expired state: the endpoint needs no account."
+      ]
+    }
+  ],
+  "copy": [
+    {
+      "id": "K-01",
+      "text": "Copy link",
+      "context": "Homepage hero, the primary button beside the endpoint URL. Also the accessible name of the button.",
+      "locale": "en-GB",
+      "purpose": "Name the one action on the first screen without jargon.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-02",
+      "text": "Copied to clipboard",
+      "context": "Button label and status-region text for 2 seconds after a successful copy. Also the pressed state of the install-page copy control.",
+      "locale": "en-GB",
+      "purpose": "Confirm the copy in words, not by colour alone.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-03",
+      "text": "Your browser blocked the copy. The link above is selected — press Ctrl+C or ⌘C to copy it.",
+      "context": "Recovery line under the copy row when clipboard.writeText rejects or is unavailable. The button label at the same moment reads Copy failed.",
+      "locale": "en-GB",
+      "purpose": "Explain what happened and give the visitor a way to finish by hand.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-04",
+      "text": "What it will not do. It does not apply for you, does not create an account, and does not see your files or your chats.",
+      "context": "The honest band, first span. The second span carries the standing caveat: Deadlines change. Always confirm on the funder's own page before you apply.",
+      "locale": "en-GB",
+      "purpose": "State the limits before the visitor commits, in the same breath as the promise.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-05",
+      "text": "or see how it works first",
+      "context": "Inline link in the hint line under the copy row; jumps to the #how section.",
+      "locale": "en-GB",
+      "purpose": "Offer the explanation without making it a prerequisite.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-06",
+      "text": "Add Posivio to your AI assistant.",
+      "context": "Install page h1. The lede under it says the endpoint is read-only, needs no account, key or paid plan, and exposes three tools.",
+      "locale": "en-GB",
+      "purpose": "Tell a visitor who already knows they want to install what this page is for.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-07",
+      "text": "Search the register",
+      "context": "Visible label and accessible name of the secondary-door search field on the homepage. The door kicker above reads: No assistant? Prefer to look first?",
+      "locale": "en-GB",
+      "purpose": "Name the secondary path plainly and subordinate it to the install action.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-08",
+      "text": "Type a theme, a funder or a country to search.",
+      "context": "Hint line shown when the secondary-door form is submitted with an empty field.",
+      "locale": "en-GB",
+      "purpose": "Say what is missing and what to type, without blame.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-09",
+      "text": "Searching…",
+      "context": "Loading state of the secondary-door search. Not rendered in practice because the filter is synchronous; kept so the state has content if a future build makes it asynchronous.",
+      "locale": "en-GB",
+      "purpose": "Name the loading state if it ever appears.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-10",
+      "text": "Showing {first}–{last} of {total} results for '{term}'",
+      "context": "Register toolbar count after a homepage search lands on /browse/?q=term. {first}, {last} and {total} are numbers; {term} is the visitor's text, inserted as text not HTML.",
+      "locale": "en-GB",
+      "purpose": "Tell the visitor how many listings matched and where they are in the list.",
+      "variables": [
+        "first",
+        "last",
+        "total",
+        "term"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-11",
+      "text": "Nothing in the register matches '{term}'.",
+      "context": "Register no-results block, first line. Followed by the Clear filters button and the line 'Clear the filters to see all {total} listings.'",
+      "locale": "en-GB",
+      "purpose": "State the term that was searched and that the register itself is not empty.",
+      "variables": [
+        "term",
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-12",
+      "text": "Showing {first}–{last} of {total}",
+      "context": "Register toolbar count in the default state, before any filter is applied.",
+      "locale": "en-GB",
+      "purpose": "Give the visitor the size of the set they are looking at.",
+      "variables": [
+        "first",
+        "last",
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-13",
+      "text": "Not stated",
+      "context": "Funding column and Record panel when the funder has not published an amount. The sub-line reads: The funder has not published an amount. Deadline equivalent: No date in the dataset. A rolling deadline reads Rolling — check listing.",
+      "locale": "en-GB",
+      "purpose": "Make absence a designed value with its reason, never a blank or an em dash.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-14",
+      "text": "Showing {first}–{last} of {total} for '{term}'",
+      "context": "Register toolbar count after a search or filter on the register itself. When a type, scope or sort filter is active and there is no term, the suffix becomes ' · {filter}' instead of \" for '{term}'\".",
+      "locale": "en-GB",
+      "purpose": "Confirm which filter is active and how many listings it leaves.",
+      "variables": [
+        "first",
+        "last",
+        "total",
+        "term",
+        "filter"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-15",
+      "text": "Nothing matches these filters.",
+      "context": "Register no-results block when the active filters (not a text term) match nothing. Followed by the Clear filters button.",
+      "locale": "en-GB",
+      "purpose": "Name the cause as the filters rather than the register, and point to the recovery.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-16",
+      "text": "We could not confirm this entry's check status — confirm on the funder's page.",
+      "context": "State line of a row whose verification value is not one of the known states. Shown with the dashed unchecked marker, never as verified.",
+      "locale": "en-GB",
+      "purpose": "Fail safe to unchecked with a reason, and keep the row in the register.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-17",
+      "text": "Open official listing ↗",
+      "context": "The one ink-filled link in the Record panel of an opportunity record. Opens the funder's application page in a new tab. No source link is shown anywhere on the record.",
+      "locale": "en-GB",
+      "purpose": "Send the visitor to the funder's own page, and only there.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-18",
+      "text": "Eligibility is not published for this opportunity.",
+      "context": "Eligibility section of the record when the dataset has no eligibility list. The section is shown with this sentence rather than omitted.",
+      "locale": "en-GB",
+      "purpose": "State the absence of eligibility as a fact about the listing, not a gap in the page.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-19",
+      "text": "Details checked — verified by a person against the official portal. Re-check before you apply.",
+      "context": "Verification block of the record for a curated listing. The unchecked counterpart reads: Not yet checked — taken from a public listing; confirm on the funder's page before you apply.",
+      "locale": "en-GB",
+      "purpose": "Carry the curator's work as a visible state and bound the claim it supports.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-20",
+      "text": "That listing does not exist.",
+      "context": "Not-found page for a request to /opportunity/<id>/ whose id is not in the dataset. Followed by a link back to the register.",
+      "locale": "en-GB",
+      "purpose": "Say what happened and where to go next; never render an empty record.",
+      "variables": [],
+      "review": "reviewed"
+    }
+  ],
+  "limitations": [
+    "This snapshot specifies behaviour and content only. No interaction has been implemented or tested yet; stage 09 implements it and stage 10 verifies it in a real browser.",
+    "Strings are drafted against the approved DESIGN.md revision 3 and the studies' rendered copy. The layout-owned strings (the three steps, the how-it-works columns, the agents strip, the honest band and the footer) are reproduced in the studies but are not yet keyed here; stage 09 must key them before implementation.",
+    "No screen-reader testing has been performed. Accessible names, live-region behaviour and focus order are specified, not observed.",
+    "Locale is en-GB only. The copy is written so that no string is a concatenation of fragments, so a later translation can replace each key whole.",
+    "The 223, 47, 176 and 104 figures are interpolated from the dataset at build time and must never be typed as literals."
+  ]
+}
