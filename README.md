@@ -1,0 +1,86 @@
+# Posivio
+
+An open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server
+that brings **fellowships, grants, seminars, and events** directly into your AI
+assistant — so non-profits and individuals in the space find eligible opportunities
+without surfing the internet.
+
+Built once as an MCP server; distributed as a Claude Desktop extension (`.mcpb`),
+a Claude Code / Cursor stdio server, and (Phase 2) connectors for ChatGPT and Gemini.
+
+## Features
+
+- 🔍 **Search** available *and eligible* opportunities by type, scope, theme, country, deadline, and funding amount.
+- 🔗 **Direct links** to the application site/portal.
+- ✅ **Eligibility** summaries for every opportunity.
+- 📅 **Calendar scheduling** — generates an `.ics` file + a Google Calendar link with reminders so you never miss a deadline.
+- 💡 **Application tips** — what to use or do to strengthen your application.
+- 🌍 **Scope-first search** — global → Africa → thematic → country, so you're never limited to your own country.
+- 🤝 **Community-grown** — anyone can add opportunities via pull requests.
+
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| `search_opportunities` | Search and filter opportunities |
+| `get_opportunity` | Full detail incl. eligibility + application link |
+| `save_opportunity` | Add a new opportunity (crowdsource) |
+| `schedule_application` | Create `.ics` + Google Calendar entry with reminders |
+| `get_application_tips` | Success suggestions for an application |
+| `refresh_data` | Pull the latest dataset from the repo |
+
+## Quick start
+
+### Prerequisites
+- Node.js ≥ 20
+
+### Run locally (Claude Code / Cursor / stdio clients)
+
+```bash
+cd server
+npm install
+npm run build
+```
+
+Then add to your MCP client (example for Claude Code):
+
+```bash
+claude mcp add posivio -- node "$PWD/server/build/index.js"
+```
+
+### Install in Claude Desktop (`.mcpb` extension)
+
+```bash
+cd server
+npm run build
+npx @anthropic-ai/mcpb pack   # produces posivio.mcpb
+```
+
+Double-click the `.mcpb` file, or add it via Claude Desktop → Settings → Extensions.
+
+See [`docs/install.md`](docs/install.md) for per-platform instructions.
+
+## Data & contributing
+
+The dataset lives in [`data/opportunities.json`](data/opportunities.json). It grows two
+ways:
+
+- **Community** — edit the JSON and open a pull request (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
+- **Collector** — an ingestion pipeline in [`collector/`](collector/) that pulls from
+  Grants.gov (US federal grants, keyless API), FundsforNGOs (global + Africa), and —
+  optionally — any page via LLM extraction. See [`collector/README.md`](collector/README.md).
+
+> ⚠️ **Note:** the bundled seed data is illustrative. Deadlines and eligibility
+> criteria change; always verify on the official application portal before relying
+> on them, and help keep the dataset accurate via PRs.
+
+## Roadmap
+
+See [`PLAN.md`](PLAN.md) for the full plan. Highlights:
+
+- **Phase 1 (now):** local stdio MCP server for Claude / Cursor / Claude Code.
+- **Phase 2:** hosted streaming-HTTP transport → ChatGPT plugin + Gemini Connected App + an install website.
+
+## License
+
+[MIT](LICENSE)

@@ -1,0 +1,79 @@
+# Contributing to Posivio
+
+Thanks for helping non-profits find funding and development opportunities! 🎉
+
+There are two main ways to contribute:
+
+1. **Add or fix opportunities** (the highest-impact contribution).
+2. **Improve the MCP server code** (tools, search, calendar, tips).
+
+## Adding or fixing an opportunity
+
+All opportunities live in [`data/opportunities.json`](data/opportunities.json). Each
+entry looks like this:
+
+```json
+{
+  "id": "chevening-scholarship",
+  "title": "Chevening Scholarship",
+  "type": "fellowship",
+  "organization": "UK Foreign, Commonwealth & Development Office",
+  "scope": "global",
+  "country": null,
+  "region": null,
+  "theme": ["education", "leadership"],
+  "category": "scholarship",
+  "description": "Fully-funded master's degrees in the UK for future leaders.",
+  "eligibility": [
+    "Citizen of a Chevening-eligible country",
+    "Have an undergraduate degree",
+    "At least two years of work experience"
+  ],
+  "deadline": "2026-11-04",
+  "application_link": "https://www.chevening.org/apply/",
+  "funding_amount": "Full tuition + stipend",
+  "tips": ["Tailor your leadership essays to your career plan."],
+  "tags": ["uk", "masters", "leadership"],
+  "source": "https://www.chevening.org",
+  "added_by": null,
+  "added_at": "2026-12-16",
+  "status": "active"
+}
+```
+
+### Rules
+
+- **`id`** must be a unique lowercase slug (no spaces; use hyphens).
+- **`type`** is one of: `grant`, `fellowship`, `seminar`, `event`, or `other`.
+- **`scope`** is one of: `global`, `africa`, `thematic`, or `country`.
+  - `global` — open to applicants in most countries.
+  - `africa` — for African applicants or organizations.
+  - `thematic` — focused on a theme (climate, health, women, tech, education, media).
+  - `country` — restricted to one country (set `country`).
+- **`deadline`** is `YYYY-MM-DD`, or `null` if rolling. **Verify before submitting.**
+- **`application_link`** must be the official portal (not a blog or news article).
+- **`source`** is where you found it (official site preferred).
+- Keep descriptions concise and eligibility as short bullet strings.
+
+### How to submit
+
+1. Fork the repo and edit `data/opportunities.json`.
+2. Keep the file valid JSON (run `node -e "JSON.parse(require('fs').readFileSync('data/opportunities.json'))"` to check).
+3. Open a pull request with a short description of what you added and your source.
+
+You can also [open an issue](https://github.com/posivio/posivio/issues/new)
+with the title "Add opportunity: <name>" and paste the details — a maintainer will
+add it.
+
+## Improving the server code
+
+- Code lives in [`server/src/`](server/src/).
+- Run `npm run build` in `server/` to type-check and compile.
+- Test with the MCP Inspector: `npx @modelcontextprotocol/inspector node server/build/index.js`.
+- Follow existing patterns in `src/index.ts`, `src/search.ts`, etc.
+
+## Guidelines
+
+- Be respectful and inclusive.
+- Verify facts before adding them — this tool helps people apply for real funding.
+- When in doubt about a deadline or eligibility, use `null` / omit rather than guessing.
