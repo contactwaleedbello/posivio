@@ -196,6 +196,37 @@ All captures were visually inspected as rendered pixels, not read as source.
 
 **Critique and retest.** The first-pass mobile capture (CR-01, major, resolved) showed the stacked table losing its column semantics because the `<thead>` was `display: none` and the cells carried no labels. Remediation: the header row was moved to a visually-hidden-but-present position, each `<td>` gained a `data-label`, and a `::before` rule renders that label in the micro-label style above the stacked cell. Retest artifact: `design/studies/dir-a-mobile.png`, where FUNDING, DEADLINE and ACTION now label their cells. CR-05 (major, resolved) records that the original hairline rule #D8D3C4 measured only 1.43:1 against the page ground, far below the 3:1 required of a non-text contrast element that carries structure; the rule was darkened to #91856B in light and lightened to #5E7B6F in dark, all five calibration targets were re-rendered, and the recaptured study shows the separators now legible while the page keeps its refined character. CR-02 (minor, **resolved in revision 2**) records that the register voice can read formal to a first-time visitor. The revision warmed the copy without touching the structure: the hero headline became "Find the funding you can actually apply for", the lede explains what each entry shows and why it can be trusted, and the verification band was rewritten as "What 'checked' means" — 47 entries verified by a person against the funder's own page, 176 from public listings and unchecked, so the reader is told what the number does and does not mean. The table itself was left untouched: the authority of the record is the product's differentiator. Retest artifact: `design/studies/dir-a.png`. CR-03 (minor, **resolved in revision 2**) recorded that the dark-theme search input painted white rather than the surface token; the cause was the UA's native search widget forcing its own canvas over the token, remediated with `appearance: none` on the search input so `--surface` governs. Retest artifact: `design/studies/dir-a-dark.png`, where the field now renders on the dark surface (#16241F). CR-04 (advisory, open) records the unbalanced detail-page column.
 
+## Revision 3 — the register turned outward
+
+Revision 3 answers the owner's re-scope: the website's job is to get Posivio into the visitor's AI assistant, not to be a directory. The register language survives; what it is *for* changed.
+
+**The homepage is now an install page.**
+
+| Order | Element | Why |
+|---|---|---|
+| 1 | Eyebrow: "A free connector for Claude, ChatGPT & Gemini" | Names the agents before anything else, so the visitor knows this is for their tool |
+| 2 | Headline: "Ask your AI for funding. It already knows 223 opportunities." | A promise to the visitor, not a description of the product |
+| 3 | Promise line | One sentence on what the connector does and that it is read-only |
+| 4 | **The copy-link row** | The primary action: the endpoint URL in a bordered box, with an ink-filled "Copy link" button. The only reversed element on the page |
+| 5 | "That's the whole install" | Answers the two objections before they form: no account, no key, no payment |
+| 6 | Three numbered steps | Copy the link → add it to your assistant → ask in plain language |
+| 7 | Agents strip | Claude, ChatGPT, Gemini, Claude Code, Cursor, and a link to per-agent steps |
+| 8 | How it works | Three ruled columns: what the three tools actually do |
+| 9 | The honest band | What it will not do, and the standing "confirm on the funder's page" caveat |
+| 10 | The secondary door | Search, clearly labelled as the alternative for people who cannot install |
+
+**The card grid is removed.**
+
+The browse route's card grid was the clearest instance of what the owner called AI slop, and the tells were all measurable: `border-radius` on every card, a `box-shadow`, `border-radius: 999px` pill badges, `transform: translateY(-1px)` on hover, and a `1px dashed` divider on the meta row. That is the default SaaS card template, not a designed component.
+
+The register replaces it. Rows are separated by hairline rules and an alternating wash. The type and scope qualifier is a plain uppercase line rather than a badge pair. Funding, deadline and the verification state read as columns across nine rows without opening anything. The apply link is a ruled underline, not a filled button — nine filled buttons would turn the page back into a row of calls to action. No element in the browse route has a border radius, a shadow, or a hover lift.
+
+**The sources are gone from the public interface.**
+
+The detail page's "Source" card is removed. The visitor is sent to the funder's own application page and nowhere else. The `source` field stays in the dataset and in the MCP tool output, so this is a presentation rule and not data loss (R-18, AC-18c).
+
+**Structural change to routes.** The homepage route `/` is now the connect page. The register moved to `/browse/`. The per-agent install steps live at `/install/`. The URL structure constraint (R-10) is amended by owner instruction.
+
 ## Revision 2 — copy warmth and a softer register
 
 Revision 2 answers the stage-06 critique (CR-02) without changing the direction's structure. The brief was: warm the copy, keep the structure.
@@ -234,4 +265,4 @@ The table itself. The type hierarchy, the column set, the status vocabulary, the
 
 **Stage 08 scope.** The token set in `design/studies/ledger-tokens.css` becomes the design system: the full brand ramp with documented roles, spacing and type scales, component contracts for the table row, status dot, tag, tag pair, toolbar, disclaimer band and step block, and the light/dark theme pair.
 
-**Approved direction reference.** DIR-A "The Ledger — civic register on ink", bundle revision 2, artifact `design/DESIGN.md` at the digest recorded in `design/bundle.json`. No production frontend until stages 06, 07 and 08 are approved.
+**Approved direction reference.** DIR-A "The Ledger — civic register, turned outward", bundle revision 3, artifact `design/DESIGN.md` at the digest recorded in `design/bundle.json`. No production frontend until stages 06, 07 and 08 are approved.

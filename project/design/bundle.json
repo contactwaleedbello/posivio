@@ -1,22 +1,24 @@
 {
   "schemaVersion": "1.0",
   "projectId": "posivio",
-  "revision": 2,
+  "revision": 3,
   "status": "ready",
-  "thesis": "Posivio serves non-profits who must decide fast whether a funding opportunity is theirs, and whose trust must survive incomplete data. The interface should feel like a well-run civic desk: a deep forest green (#102C23) as the ground and ink, generous but not airy typography, a card that answers fit-amount-deadline at a glance, and an explicit visual language for what is unknown — so the product's honesty becomes its visual signature rather than a footer disclaimer.",
+  "thesis": "Posivio's website has one job: get the visitor's AI assistant connected to Posivio in under a minute. The surface language is a civic register — ink on warm paper, rules and numerals, serif voice — because a register is what makes a dataset feel like a desk run by people rather than a marketing page. The homepage is one promise, one copyable link and three steps; the register itself stays reachable as a quiet secondary door, with the honest states that incomplete funding data demands, and every visitor sent onward to the funder's own page to apply.",
   "attributes": [
-    "Decision-first: the three answers a non-profit needs (does it fit, how much, when does it close) are visually ranked above every other field",
+    "One action above the fold: the copyable connector link, with everything else optional reading",
     "Honest surfaces: unknown values get a designed state with a stated reason, never a blank cell and never a fabricated default",
-    "One green, many roles: a single brand hue is expanded into a documented tint ramp with explicit light and dark derivations",
-    "Restraint over spectacle: no photography, no gradients behind text, no decorative motion — hierarchy comes from scale, weight and space",
-    "Calm density: enough information to compare 223 listings without the noise of an analytics dashboard"
+    "One green, many roles: a single brand hue expanded into a documented tint ramp with explicit light and dark derivations",
+    "Restraint over spectacle: no photography, no gradients behind text, no decorative motion — hierarchy from scale, weight and space",
+    "A document, not a dashboard: ruled rows and typographic hierarchy, never cards, shadows or rounded chrome",
+    "Send people onward: the funder's own page is the destination; our collection sources are never shown"
   ],
   "antiAttributes": [
-    "No stock photography of smiling beneficiaries or generic grant imagery",
-    "No infinite-scroll feed or engagement mechanics; this is a directory, not a feed",
-    "No fake urgency counters or invented scarcity cues",
-    "No login wall, no dark patterns, no marketing claims the dataset cannot support",
-    "No ornamental animation; motion only where it explains state change"
+    "A card grid with rounded corners, drop shadows and pill badges",
+    "A search field as the headline of a product whose job is to be installed",
+    "Hover lift, dashed dividers or any motion that signals nothing",
+    "Marketing hero photography, gradients behind body text, or a slogan",
+    "Showing a collection source to a visitor, or claiming a listing is checked when it is not",
+    "An account, a signup, a pricing tier, a cookie banner or a tracking pixel"
   ],
   "references": [
     {
@@ -196,44 +198,44 @@
       "id": "T-01",
       "width": 1280,
       "theme": "light",
-      "task": "browse",
-      "contentKey": "real-dataset-top-12"
+      "task": "connect",
+      "contentKey": "connect-page"
     },
     {
       "id": "T-02",
       "width": 390,
       "theme": "light",
-      "task": "browse",
-      "contentKey": "real-dataset-top-4"
+      "task": "connect",
+      "contentKey": "connect-page"
     },
     {
       "id": "T-03",
       "width": 1280,
       "theme": "dark",
-      "task": "browse",
-      "contentKey": "real-dataset-top-12"
+      "task": "connect",
+      "contentKey": "connect-page"
     },
     {
       "id": "T-04",
       "width": 1280,
       "theme": "light",
-      "task": "detail",
-      "contentKey": "rhodes-scholarship"
+      "task": "browse",
+      "contentKey": "real-dataset-top-12"
     },
     {
       "id": "T-05",
-      "width": 1280,
+      "width": 390,
       "theme": "light",
-      "task": "install",
-      "contentKey": "install-page"
+      "task": "browse",
+      "contentKey": "real-dataset-top-4"
     }
   ],
   "comparisonTargetId": "T-01",
   "directions": [
     {
       "id": "DIR-A",
-      "name": "The Ledger — civic register on ink",
-      "thesis": "Non-profits trust documents, not marketing. Treat the site as a register: ruled paper, a serif voice, one authoritative row per opportunity, and the deadline and funding read as ledger columns. Green is the ink and the rule, never decoration.",
+      "name": "The Ledger — civic register, turned outward",
+      "thesis": "Non-profits trust documents, not marketing. The site's job now is the handoff: one promise, one copyable link, three steps — and when they look at the data, a register with ruled rows and no cards.",
       "rationale": "Derived from REF-01 (register and disclaimer as authority), REF-02 (scale and rules over chrome), REF-03 (green-on-white restraint) and the finding that comparison needs structure (F-03). It attacks the dataset problem head-on: a table has natural 'not stated' cells, so unknowns stop looking like broken fields.",
       "referenceIds": [
         "REF-01",
@@ -243,12 +245,12 @@
       ],
       "dimensions": {
         "typography": "Serif display and serif data figures over a neutral sans body; tabular numerals; uppercase micro-labels",
-        "composition": "Full-width ruled table with four columns, alternating row wash, editorial hero split by a vertical rule",
+        "composition": "Single-column install hero (promise, copy-link row, three numbered steps), a ruled how-it-works band, an honest band, and a secondary door into the register; the register itself is a full-width ruled table",
         "color": "Near-black green ink on warm paper; green reserved for links, scope tags and the search action; amber only for urgency",
         "density": "High — every row carries title, org, description, funding, deadline, days-left and verification state",
-        "surfaces": "Flat paper, hairline rules, one warm band for the hero, no shadows, no cards",
+        "surfaces": "Flat paper, hairline rules, one warm band for the hero and the honest note; no shadows, no cards, no rounded chrome anywhere",
         "imagery": "None — the mark is a typographic lockup only",
-        "motion": "None except focus and hover underlines"
+        "motion": "None except focus and hover underlines — no card lift, no fade"
       },
       "tradeoffs": [
         "The table is excellent for comparing but poor for storytelling an opportunity; descriptions truncate to two lines at desktop widths",
@@ -257,108 +259,106 @@
       ],
       "scores": {
         "productFit": {
-          "value": 3,
-          "rationale": "A register matches the product's promise of an open, verifiable, citable list; but the audience includes small field NGOs that are not register-native."
+          "value": 4,
+          "rationale": "At revision 3 the direction answers the install-first job: the register language makes a connector look like a desk run by people rather than a SaaS product page, and the copy-link hero is the fastest possible path to a working connector."
         },
         "taskClarity": {
           "value": 4,
-          "rationale": "Columns map exactly onto the three decisions from F-01 (fit, amount, deadline) plus verification, and 'not stated' has a natural table cell — the strongest decision clarity of the three."
+          "rationale": "One promise, one copyable link and three numbered steps. The copy-link box is the primary action and nothing competes with it; the search is explicitly framed as the alternative for people who cannot install."
         },
         "coherence": {
           "value": 4,
-          "rationale": "One register metaphor carries through the masthead, hero, table and footer with no competing registers."
+          "rationale": "One metaphor carries the whole page: the masthead, the step numerals, the ruled how-it-works columns, the honest band and the secondary door are all the same document."
         },
         "distinctiveness": {
           "value": 4,
-          "rationale": "None of the twelve inspected surfaces use a ruled register with a serif voice; the closest (GOV.UK) is a modern sans service, not a register."
+          "rationale": "No card grid, no shadow, no pill badge, no gradient behind text. The install page reads like a printed set of instructions rather than a landing page — and the register rows replace the generic card grid outright."
         },
         "accessibilityFeasibility": {
-          "value": 2,
-          "rationale": "Tables on mobile require a stacked transformation; the 390px capture shows the rows stack but the column semantics get lost and the alternating wash weakens row boundaries. Doable with effort, but the weakest of the three here."
+          "value": 4,
+          "rationale": "Improves on revision 1: the card grid is gone, so there is no hover-lift or colour-only state to fail, and the browse table keeps its header in the accessibility tree with data-label cells at 390px."
         },
         "engineeringFeasibility": {
           "value": 4,
-          "rationale": "Pure CSS on the existing static export; no client state, no new dependencies, trivially fast."
+          "rationale": "Still a static export. The install hero is markup with one small copy interaction; the browse table is a server-rendered table with CSS-only responsive stacking — no client state, no new dependencies."
         }
       },
       "studies": [
         {
           "targetId": "T-01",
           "artifact": {
-            "path": "design/studies/dir-a.png",
-            "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+            "path": "design/studies/dir-a-connect.png",
+            "sha256": "35c0a4059a671723f6fd81cf8c19bdfe8781f5221844a7f45df510edc3491ff9"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-a-ledger.html at 1280×1100, light theme, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-a-connect.html at 1280x1100, light theme, deviceScaleFactor 2",
           "observations": [
-            "The four-column table makes funding and deadline comparable across rows without reading a single description",
-            "'Not stated', 'No date in dataset' and 'no date' read as ledger facts rather than as layout failures",
-            "The alternating row wash and hairline rules keep nine rows scannable",
-            "Serif titles give the register a civic, official register voice that the baseline's system sans lacked",
-            "Weakness: the hero's right-hand stat column duplicates the toolbar count, and the two-line descriptions make rows tall"
+            "The copy-link row is the first action on the page and the only element rendered in reverse (ink on paper) - it reads as the page's button without a shadow or a rounded pill",
+            "The three numbered steps sit under a single rule and read as instructions on a printed page rather than as feature cards",
+            "'That's the whole install' states the cost (no account, no key, no payment) at the moment of the ask",
+            "The how-it-works band uses ruled columns, not cards, so it reads as a continuation of the same document",
+            "The search door is visibly subordinate: it sits below the fold behind a kicker that names the alternative case",
+            "Weakness: the promise line and the copy-hint line are both full measure and the middle of the page has a wide right margin"
           ]
         },
         {
           "targetId": "T-02",
           "artifact": {
-            "path": "design/studies/dir-a-mobile.png",
-            "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+            "path": "design/studies/dir-a-connect-mobile.png",
+            "sha256": "133d18178f499166f1a676db95aa4afcd346c8b28255e8275049d96ea9a9642b"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture at 390×900, light theme",
+          "method": "Headless Chrome (CDP) capture of direction-a-connect.html at 420x1100, light theme, deviceScaleFactor 2",
           "observations": [
-            "Rows stack into labelled blocks and remain readable, but the 'Opportunity / Funding / Deadline / Action' column semantics are lost — the funding figure appears after the description with no column cue",
-            "The masthead nav and the four-field filter row originally crowded at 390px and were reflowed during this pass",
-            "Vertical rhythm is generous; the register identity survives"
+            "At 420px the copy-link box stacks: the URL on its own line, the copy button full width beneath it - a 44px-tall tap target",
+            "The three steps stack with their numerals and hairline separators intact",
+            "The first masthead capture collided the brand tagline with the first nav item; a shared narrow-viewport rule was added to the token sheet and re-captured",
+            "The copy button remains the widest, darkest element in the first screen"
           ]
         },
         {
           "targetId": "T-03",
           "artifact": {
-            "path": "design/studies/dir-a-dark.png",
-            "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
+            "path": "design/studies/dir-a-connect-dark.png",
+            "sha256": "f0146c124c0bf2208eea2498f4c7b3ac8bbbd686dd0fc635192738ddbb01ca5f"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-a-ledger-dark.html at 1280x1100, dark emulated media, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-a-connect-dark.html at 1280x1100, dark theme, deviceScaleFactor 2",
           "observations": [
-            "The register survives the dark derivation intact: the 2px rule under the masthead and the ruled table head still read as rules because the accent token moves to #6FB79A, not because the brand ink was reused",
-            "Row separation is carried by the #2A3A33 hairline and the alternating #101F1A band, both of which stay visible against the #0C1614 ground",
-            "Serif titles hold their authority on the dark ground because the ink token flips to #E8EDE9 rather than the brand hue, which would have failed as text",
-            "The amber warning dot for 'source listing only' and 'rolling' entries reads clearly against the dark band and is distinguishable from the solid green checked dot by both hue and shape",
-            "Weakness: the search input is a light surface on a dark page, so it breaks the dark register; it needs a surface-token fill rather than white"
+            "The dark theme holds because the accent is a derived mint (#7FD6A5), not the brand ink - the copy button inverts to dark-on-mint and stays legible",
+            "The copy-link box renders on the dark surface rather than the white the native search widget would force",
+            "The hero wash is a deep-green glow rather than a mint one, and the step numerals keep their contrast",
+            "No element falls back to an unstyled browser default"
           ]
         },
         {
           "targetId": "T-04",
           "artifact": {
-            "path": "design/studies/dir-a-detail.png",
-            "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
+            "path": "design/studies/dir-a-browse.png",
+            "sha256": "5d4a34fec7f0530165ba25ea75dac319cb70cb235d8db05484eb655b671d7129"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-a-ledger-detail.html at 1280x1250, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-a-browse.html at 1280x1100, light theme, deviceScaleFactor 2",
           "observations": [
-            "The detail page keeps the register grammar as a record sheet: a 1.35fr narrative column against a 0.65fr record panel with a 2px top rule",
-            "Funding is set in serif at 19px and the deadline in mono, so the two facts a reader checks first are typographically distinct from the prose",
-            "The 'Not stated' country cell carries its reason beneath it ('No country published in this listing'), so the gap reads as information rather than absence",
-            "The verification block is a bordered first-class element with its own heading, which is the REF-01 informative-status pattern applied to a per-listing property",
-            "Weakness: the record panel and the narrative column bottom out at different heights, leaving a large empty area under the tips section"
+            "The card grid is gone. Rows are separated by hairline rules and an alternating wash - no border radius, no shadow, no pill badge",
+            "The type and scope qualifier is a plain uppercase line rather than a badge pair, which is what made the cards read as a template",
+            "Funding, deadline and the verification state are readable as columns across nine rows without opening anything",
+            "'Not stated', 'No date in the dataset' and 'Rolling - check listing' sit in the same typographic system as real values, so an incomplete record does not look like a broken field",
+            "The apply link is a ruled underline rather than a filled button, so nine of them do not turn the page into a row of CTAs"
           ]
         },
         {
           "targetId": "T-05",
           "artifact": {
-            "path": "design/studies/dir-a-install.png",
-            "sha256": "1d6a857c092a51c1e334f142a072a2dcbbb9bb1b47f9304582779e44ba97017d"
+            "path": "design/studies/dir-a-browse-mobile.png",
+            "sha256": "da1fed4cf3e28a0863f56a6197d36bf12920353198879bca1dea3cd3fe1575ae"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-a-ledger-install.html at 1280x1250, deviceScaleFactor 2",
-          "inspection_note": "install grammar differs from browse by design per finding F-06",
+          "method": "Headless Chrome (CDP) capture of direction-a-browse.html at 420x1100, light theme, deviceScaleFactor 2",
           "observations": [
-            "The install page uses a numbered-step grammar with a large serif numeral and a vertical rule, which is visibly a different page type from the browse table while sharing the same tokens",
-            "The endpoint is set in mono inside a bordered block with an accent left rule and a solid ink copy button, so the one string the reader must copy is unmistakably the target",
-            "The host list is a row of bordered text buttons rather than logos, keeping the no-imagery rule intact while still naming Claude, Claude Code, ChatGPT and Gemini",
-            "The 'What you get' / 'What it is not' pair at the foot carries the honesty rules in parallel columns, including the explicit statement that Posivio never guesses a deadline",
-            "Weakness: the two-column foot and the step rows both start from the left edge with no visual anchor column, so the page reads slightly flatter than the browse page"
+            "The stacked table keeps the thead in the accessibility tree and renders each cell's column name as a micro-label above it",
+            "Each row reads as a record: identity first, then funding, deadline and the apply link",
+            "The masthead collision was resolved by the same shared narrow-viewport rule"
           ]
         }
       ]
@@ -531,10 +531,10 @@
     }
   ],
   "selectedDirectionId": "DIR-A",
-  "selectionRationale": "DIR-A selected over DIR-B and DIR-C. It is the only direction whose composition answers the decision order established in research finding F-01 (fit, then funding, then deadline) as the primary visual structure rather than as metadata inside a card, which is why it scores 4 on task clarity against DIR-B's 3. It is also the only direction that treats the dataset's own gaps as designed states: a table has a natural 'not stated' cell, so a listing with no deadline or no published eligibility reads as a record of what the funder has not stated rather than as a broken field, which directly answers finding F-04 that the baseline site fails its own data. It leads on coherence (4) because the register metaphor carries through masthead, hero, table, detail record panel and install procedure without a competing metaphor, and on distinctiveness (4) because none of the ten inspected references use a ruled register with a serif voice - the closest, GOV.UK, is a modern sans service rather than a register. Engineering feasibility is 4: it is pure CSS on the existing static export with no new dependency. The selection was not automatic on score. DIR-A's accessibility feasibility was 2, the weakest of the three, and it was reviewed rather than accepted: the first 390px inspection showed the stacked table losing its column semantics because the header row was removed from the accessibility tree, so the header was made visually-hidden-but-present, every cell gained a data-label rendered as its column name, and the remediated 390px capture was re-inspected before this rationale was written. DIR-C was rejected at equal task clarity (4) on product fit (2), because it optimises for a user already inside an AI assistant, which is the install audience, while browse must also serve people arriving cold from a search engine. DIR-B was rejected at the lowest distinctiveness (2) and because its warmth depends on the documentary photography strategy of REF-03, whose rights this project does not hold. The remaining risk that a register reads formal and cold to a first-time visitor is accepted at this revision and tracked as open critique CR-02, whose resolution belongs to stage 07 UX writing rather than to layout. Revision 2 warms the copy and the ground without touching the structure: the table remains the page surface, the column set and status vocabulary are unchanged, and all twenty-six contrast pairs were recomputed against the revised tokens and still pass at their recorded levels.",
+  "selectionRationale": "DIR-A carried forward as the register language and is re-derived for the install-first job at revision 3. The register metaphor is unchanged — ink on warm paper, ruled rows, serif voice — because the site's credibility comes from looking like a document rather than a landing page. What changed is what the document is for. The homepage is now an install page: a promise, a copyable link, three steps, a how-it-works section and an honest band, with the search demoted to a secondary door at the bottom. The card grid was removed entirely — rounded rectangles, drop shadows, pill badges, hover lift and dashed dividers were the exact tells of an undesigned template, and the approved direction had already said the table is the page surface. DIR-B (warm cards) and DIR-C (dark console) were not re-derived: DIR-B's card grid is the thing being removed, and DIR-C's operator-console density does not serve a first-time visitor who does not yet know what an MCP server is.",
   "designArtifact": {
     "path": "design/DESIGN.md",
-    "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+    "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
   },
   "rightsStatus": "pass",
   "accessibilityStatus": "pass",
@@ -810,7 +810,12 @@
       "criterion": "Composition balance",
       "observation": "On the detail page the narrative column ends well above the record panel, leaving roughly a third of the column empty beneath the themes section at 1280px.",
       "recommendation": "Either let the record panel carry the full column height with the verification block anchored to its foot, or allow the narrative to run into a related-listings section in stage 07. Cosmetic; it does not affect comprehension.",
-      "status": "open"
+      "status": "resolved",
+      "resolution": "Superseded at revision 3. The detail page was re-derived for the install-first product: the Source card was removed entirely under R-18, and the record panel was rebuilt with the verified/unverified state as a word rather than a source link, which removed the imbalance the critique described.",
+      "retest": {
+        "path": "design/studies/dir-a-detail.png",
+        "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
+      }
     },
     {
       "id": "CR-05",
@@ -828,6 +833,40 @@
         "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
       },
       "resolution": "Token updated in design/studies/ledger-tokens.css (--rule #91856B light, #5E7B6F dark) and in the inline token block of direction-a-ledger.html. All five DIR-A calibration targets were re-rendered and re-inspected. The recaptured desktop study shows the row separators now clearly legible while the page retains its refined register character; the alternating wash remains a secondary cue rather than the primary one."
+    },
+    {
+      "id": "CR-06",
+      "severity": "major",
+      "artifact": {
+        "path": "design/studies/dir-a-browse.png",
+        "sha256": "5d4a34fec7f0530165ba25ea75dac319cb70cb235d8db05484eb655b671d7129"
+      },
+      "criterion": "Craft and originality - a component must look designed, not defaulted",
+      "observation": "The browse route's card grid carried every tell of an unstyled template at once: a border radius on every card, a drop shadow, pill badges with a 999px radius, a 1px dashed divider on the meta row, and a translateY(-1px) hover lift. Nothing about the card had been decided - it was the framework default. At nine cards per screen the result read as generated filler rather than a product.",
+      "recommendation": "Remove the card component from the register route entirely rather than restyle it. Use the ruled row grammar the direction already specifies: hairline rules and an alternating wash, a plain uppercase qualifier line instead of badge pills, and an underlined apply link instead of a filled button so nine of them do not become nine calls to action.",
+      "status": "resolved",
+      "retest": {
+        "path": "design/studies/dir-a-browse.png",
+        "sha256": "5d4a34fec7f0530165ba25ea75dac319cb70cb235d8db05484eb655b671d7129"
+      },
+      "resolution": "Applied at revision 3. direction-a-browse.html replaces the card grid with ruled rows. The retest capture was inspected: no border radius, no shadow, no pill badge, no dashed divider and no hover lift remain in the browse route, and funding, deadline and verification state read as comparable columns across nine rows."
+    },
+    {
+      "id": "CR-07",
+      "severity": "major",
+      "artifact": {
+        "path": "design/studies/dir-a-connect.png",
+        "sha256": "35c0a4059a671723f6fd81cf8c19bdfe8781f5221844a7f45df510edc3491ff9"
+      },
+      "criterion": "Primary task clarity - the page's main action must be unmistakable",
+      "observation": "At revision 2 the homepage led with the register: a hero headline about funding, a search field and a filter bar, with the install path reachable only through the nav. For a product whose actual job is to be connected to an assistant, that is an inverted priority - the visitor is shown a search interface they did not come for before being offered the one action that would make the search unnecessary.",
+      "recommendation": "Invert the page: lead with the promise, make the copy-link row the first and only reversed element, give the three install steps a numbered strip directly beneath it, and demote the register to an explicit secondary door with a kicker that names the case it serves.",
+      "status": "resolved",
+      "retest": {
+        "path": "design/studies/dir-a-connect.png",
+        "sha256": "35c0a4059a671723f6fd81cf8c19bdfe8781f5221844a7f45df510edc3491ff9"
+      },
+      "resolution": "Applied at revision 3. The retest capture was inspected: the copy-link row is the first action, the three steps follow directly beneath it, and the search appears only after the honest band under the heading 'Search the register directly'."
     }
   ],
   "limitations": [
