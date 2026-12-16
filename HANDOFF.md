@@ -1,6 +1,6 @@
 # Handoff Notes — Posivio
 
-## Status: v0.1.1 published; read-only HTTP tested locally; WorkBuddy agent test passed; Claude Desktop installation test deferred
+## Status: v0.1.1 published; HTTP transport has OAuth 2.1 + DCR, tested locally (not deployed); WorkBuddy agent test passed; Claude Desktop installation test deferred
 
 ## What this project is
 An open-source MCP server that surfaces fellowships, grants, seminars, and events
@@ -19,7 +19,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 
 ## Released vs. on main (2026-12-16)
 - **[v0.1.1 desktop release](https://github.com/contactwaleedbello/posivio/releases/tag/v0.1.1)** (`f594ec4`): six local stdio tools. Inspector exercised all six on v0.1.0 and reproduced a refresh that erased a local save. In the unpacked v0.1.1 bundle, two successive refreshes kept 223 public entries plus one local test grant, without duplicates. The published download matched the tested bundle byte-for-byte. Installation inside Claude Desktop remains unverified.
-- **HTTP preview on `main`** (`78c43f3`, after the release): `server/src/http.ts` serves `POST /mcp` on loopback. Inspector verified search, details and tips; a locally saved test grant was hidden and refresh was unavailable. No public endpoint is deployed.
+- **HTTP transport with auth on `main`** (`73a9297`): `server/src/http.ts` + `server/src/auth.ts` now serve a read-only Streamable HTTP endpoint at `POST /mcp` protected by **OAuth 2.1 + Dynamic Client Registration** (self-contained in-process authorization server; auto-approves because the dataset is public/read-only; PKCE S256 enforced; `/register`, `/authorize`, `/token`, `/revoke`, protected-resource and authorization-server metadata). Adds `/health`, env-configurable `HOST`/`PORT`/`PUBLIC_URL`, CORS for browser clients, and deploy files (`Dockerfile`, `fly.toml`, `render.yaml`). `server/http-test.mjs` (17 assertions) verifies the full OAuth + MCP round-trip and local-save exclusion. **No public endpoint is deployed yet.** Supersedes the loopback preview in `78c43f3`.
 - **Dataset:** `data/opportunities.json` contains 223 listings: 47 curated, 16 from Grants.gov, 80 from UK Find a Grant, and 80 from six RSS feeds. Scopes: 86 global, 25 Africa, 8 thematic, 104 country. These are listing counts, not verified open calls. The collector runs separately; only optional Gemini extraction requires a key.
 
 ## Agent test (WorkBuddy, 2026-12-16)
@@ -42,14 +42,15 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 
 ## Commands
 - Build server: `cd server && npm install && npm run build`
-- Test tools: `cd server && node smoke-test.mjs`
+- Test tools (stdio): `cd server && node smoke-test.mjs`
+- Test HTTP auth + MCP: `cd server && npm run test:http`
 - MCP Inspector (GUI): `cd server && npm run inspect`
-- Run the HTTP preview after building: `cd server && npm run start:http`; connect to `http://127.0.0.1:3000/mcp` (`PORT` overrides 3000).
+- Run HTTP server after building: `cd server && npm run start:http`; listens on `http://127.0.0.1:3000/mcp` (`HOST`, `PORT`, `PUBLIC_URL` override; `PUBLIC_URL` must be the public HTTPS URL when deployed).
 - Package `.mcpb`: `cd server && npm run package`
 - Run (Claude Code): `claude mcp add posivio -- node "$PWD/server/build/index.js"`
 
 ## Where to resume
-1. **Next milestone:** deploy the read-only HTTP transport behind HTTPS with authentication. Recheck tool discovery, calls, and exclusion of local saves against the deployed URL before integrating a chatbot.
+1. **Next milestone:** deploy the authenticated HTTP transport behind HTTPS (Dockerfile + `fly.toml`/`render.yaml` ready; set a unique app name and `PUBLIC_URL`). Recheck `/health`, the 401 challenge, OAuth discovery/registration/token flow, tool discovery, calls, and exclusion of local saves against the deployed URL before integrating a chatbot.
 2. Verify platform support for ChatGPT and Gemini, then build the install/browse website. Keep the local stdio client available.
 3. **Still deferred by the maintainer:** install the released `.mcpb` in Claude Desktop and try search → eligibility → tips → calendar export in chat. The stdio agent path is already verified (WorkBuddy test above); only the packaged `.mcpb` install in Claude Desktop remains unverified.
 
