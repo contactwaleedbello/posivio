@@ -1,0 +1,83 @@
+name: Add an opportunity
+description: Submit a grant, fellowship, seminar, or event to be added to the dataset.
+title: "Add opportunity: "
+labels: ["data", "new-opportunity"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for contributing to Posivio! Fill this out and a maintainer will add it to `data/opportunities.json` — or open a pull request yourself (see [CONTRIBUTING.md](https://github.com/contactwaleedbello/posivio/blob/main/CONTRIBUTING.md)).
+  - type: input
+    id: title
+    attributes:
+      label: Opportunity name
+      placeholder: e.g. Chevening Scholarship
+    validations:
+      required: true
+  - type: dropdown
+    id: type
+    attributes:
+      label: Type
+      options:
+        - grant
+        - fellowship
+        - seminar
+        - event
+        - other
+    validations:
+      required: true
+  - type: input
+    id: organization
+    attributes:
+      label: Organization / funder
+      placeholder: e.g. UK Foreign, Commonwealth & Development Office
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      description: Who is eligible?
+      options:
+        - global (most countries)
+        - africa
+        - thematic (focused on a theme)
+        - country (one country only)
+    validations:
+      required: true
+  - type: input
+    id: country
+    attributes:
+      label: Country (if scope is "country")
+  - type: input
+    id: deadline
+    attributes:
+      label: Deadline
+      description: YYYY-MM-DD, or "rolling" if there is no fixed date.
+      placeholder: 2027-01-31 or rolling
+  - type: input
+    id: link
+    attributes:
+      label: Official application link
+      description: The official portal, not a blog or news article.
+      placeholder: https://…
+    validations:
+      required: true
+  - type: input
+    id: funding
+    attributes:
+      label: Funding amount (if known)
+      placeholder: e.g. up to $50,000
+  - type: textarea
+    id: eligibility
+    attributes:
+      label: Eligibility
+      description: One criterion per line.
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A short summary of what the opportunity offers.
+  - type: input
+    id: source
+    attributes:
+      label: Where did you find it?
+      description: The source URL, preferably the official site.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/contactwaleedbello/posivio/blob/main/CONTRIBUTING.md
+    about: Read the contributing guide before submitting an issue.
+  - name: Discussions
+    url: https://github.com/contactwaleedbello/posivio/discussions
+    about: Ask questions or share ideas here.
