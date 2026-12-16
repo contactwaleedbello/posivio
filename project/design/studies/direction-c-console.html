@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction C — The Console</title>
+<style>
+  /* DIRECTION C: "The Console" — operator's tool, dark-native, keyboard-first.
+     Hypothesis: the primary user is a person who already works in an AI
+     assistant; the site should feel like the tool they type into — dense,
+     monospaced where it counts, and confident in both themes. */
+
+  :root{
+    --brand:#102C23;
+    --brand-900:#0A1712;
+    --brand-800:#0F241C;
+    --brand-700:#123227;
+    --line:#23332C;
+    --line-2:#2E4038;
+    --ink:#E8F0EA;
+    --ink-2:#A9BCAF;
+    --ink-3:#7C9184;
+    --green:#4FBF8B;
+    --green-2:#7FD6A5;
+    --amber:#E0B25A;
+    --amber-dim:#7A6330;
+    --bg:#080D0B;
+    --panel:#0E1613;
+    --panel-2:#132019;
+    --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 26px}
+  code,.mono{font-family:var(--mono)}
+
+  /* top bar like a terminal chrome */
+  .topbar{border-bottom:1px solid var(--line);background:rgba(8,13,11,.9);position:sticky;top:0;z-index:10;backdrop-filter:blur(8px)}
+  .topbar .wrap{display:flex;align-items:center;gap:22px;padding:12px 26px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--mono);font-size:14px;letter-spacing:.02em}
+  .brand i{width:9px;height:9px;background:var(--green);border-radius:2px;display:inline-block;box-shadow:0 0 12px rgba(79,191,139,.7)}
+  nav{display:flex;gap:20px;font-size:13px;color:var(--ink-2);margin-left:8px}
+  nav a{color:var(--ink-2);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  .topbar .right{margin-left:auto;display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .btn-ghost{border:1px solid var(--line-2);padding:7px 13px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-family:var(--mono);font-size:12px}
+  .btn-ghost:hover{border-color:var(--green);color:var(--green)}
+
+  /* prompt hero — the site as a query you type */
+  .hero{padding:56px 0 44px;border-bottom:1px solid var(--line);background:
+      radial-gradient(1200px 340px at 18% -10%, rgba(79,191,139,.10), transparent 70%),
+      radial-gradient(900px 300px at 85% 0%, rgba(16,44,35,.55), transparent 70%);}
+  .hero .wrap{max-width:1000px}
+  .prompt{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:13px;color:var(--ink-3);margin-bottom:16px}
+  .prompt b{color:var(--green);font-weight:500}
+  h1{font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.022em;font-weight:600;margin:0 0 16px;max-width:22ch}
+  .lede{font-size:16.5px;color:var(--ink-2);max-width:62ch;margin:0 0 26px}
+  .cmd{background:var(--panel);border:1px solid var(--line-2);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;max-width:760px}
+  .cmd .sigil{font-family:var(--mono);color:var(--green);font-size:15px}
+  .cmd input{flex:1;background:transparent;border:0;outline:none;color:var(--ink);font-family:var(--mono);font-size:14.5px}
+  .cmd .enter{font-family:var(--mono);font-size:11px;color:var(--ink-3);border:1px solid var(--line-2);border-radius:5px;padding:3px 7px}
+  .hints{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px;font-family:var(--mono);font-size:12px}
+  .hints a{color:var(--ink-2);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+  .hints a:hover{border-color:var(--green);color:var(--green)}
+  .statusbar{display:flex;gap:0;margin-top:34px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+  .statusbar div{flex:1;padding:12px 16px;border-right:1px solid var(--line)}
+  .statusbar div:last-child{border-right:0}
+  .statusbar b{display:block;font-family:var(--mono);font-size:19px;color:var(--green-2)}
+  .statusbar span{font-size:12px;color:var(--ink-3)}
+
+  /* controls */
+  .controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  .controls select{font-family:var(--mono);font-size:12px;background:var(--panel);color:var(--ink);border:1px solid var(--line-2);border-radius:6px;padding:7px 10px}
+  .controls label{display:flex;align-items:center;gap:7px}
+  .controls .grow{flex:1}
+  .controls a{color:var(--green)}
+
+  /* rows: terminal-like, high information density */
+  .rows{padding:6px 0 28px}
+  .row{display:grid;grid-template-columns:76px 1fr 180px 168px 132px;gap:18px;align-items:start;padding:18px 4px;border-bottom:1px solid var(--line)}
+  .row:hover{background:rgba(79,191,139,.035)}
+  .row .kind{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);padding-top:3px}
+  .row .kind em{display:block;font-style:normal;color:var(--green);margin-bottom:3px}
+  .row h3{margin:0 0 5px;font-size:17px;font-weight:600;letter-spacing:-.005em}
+  .row h3 a{color:var(--ink);text-decoration:none}
+  .row h3 a:hover{color:var(--green-2)}
+  .row .org{font-size:13px;color:var(--ink-3)}
+  .row .desc{font-size:13.5px;color:var(--ink-2);margin-top:7px;max-width:60ch}
+  .row .cell{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+  .row .cell b{display:block;color:var(--ink);font-weight:500;font-family:var(--sans);font-size:14px}
+  .row .cell.money b{font-family:var(--mono);font-size:14px}
+  .row .flag{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-family:var(--mono);margin-top:9px;color:var(--ink-3)}
+  .row .flag i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .row .flag.unknown i{background:transparent;border:1px dashed var(--amber)}
+  .row .flag.rolling i{background:var(--amber)}
+  .row .flag.listing i{background:var(--amber-dim);border-radius:1px}
+  .row .act{text-align:right}
+  .row .act a{font-family:var(--mono);font-size:12px;color:var(--green);text-decoration:none;border:1px solid var(--line-2);border-radius:6px;padding:7px 11px;display:inline-block}
+  .row .act a:hover{border-color:var(--green);background:rgba(79,191,139,.08)}
+  .row .act small{display:block;margin-top:8px;font-family:var(--mono);font-size:11px;color:var(--ink-3)}
+  .callout{border:1px solid var(--line-2);border-left:2px solid var(--amber);border-radius:8px;padding:14px 16px;margin:20px 0 4px;font-size:13.5px;color:var(--ink-2);background:var(--panel)}
+  .callout b{color:var(--ink)}
+  footer{border-top:1px solid var(--line);padding:26px 0 40px;font-family:var(--mono);font-size:12px;color:var(--ink-3)}
+  @media (max-width:1040px){
+    .row{grid-template-columns:70px 1fr 150px;row-gap:12px}
+    .row .cell.scope-cell,.row .act{grid-column:2 / -1;text-align:left}
+  }
+  @media (max-width:720px){
+    .row{grid-template-columns:1fr;gap:10px;padding:16px 2px}
+    .row .cell,.row .cell.money{background:rgba(255,255,255,.02);border-radius:8px;padding:10px 12px}
+    .row .cell b{font-size:15px}
+    .row .act a{display:inline-block;padding:10px 14px}
+    .row .kind{order:-1}
+    nav{display:none}
+    .statusbar{flex-direction:column}
+    .statusbar div{border-right:0;border-bottom:1px solid var(--line)}
+  }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#"><i aria-hidden="true"></i>posivio<span style="color:var(--ink-3)">/browse</span></a>
+      <nav><a href="#">browse</a><a href="#">install</a><a href="#">github</a></nav>
+      <div class="right"><span>read-only endpoint</span><a class="btn-ghost" href="#">connect</a></div>
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="prompt"><b>posivio</b><span>›</span><span>search_opportunities</span></div>
+      <h1>Ask for funding. Get verified listings.</h1>
+      <p class="lede">A free, open-source MCP server that puts fellowships, grants and events for non-profits inside your AI assistant — and in this browser when you want to read the details yourself.</p>
+      <div class="cmd">
+        <span class="sigil">›</span>
+        <input type="search" placeholder="education grants for a non-profit in Africa…" aria-label="Search opportunities" />
+        <span class="enter">enter</span>
+      </div>
+      <div class="hints">
+        <a href="#">climate</a><a href="#">women</a><a href="#">fellowships</a><a href="#">Nigeria</a><a href="#">education</a><a href="#">leadership</a>
+      </div>
+      <div class="statusbar">
+        <div><b>223</b><span>listings</span></div>
+        <div><b>159</b><span>grants</span></div>
+        <div><b>37</b><span>fellowships</span></div>
+        <div><b>3</b><span>remote tools</span></div>
+        <div><b>MIT</b><span>licence</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="controls">
+      <span>filter:</span>
+      <select aria-label="Type"><option>type: any</option><option>type: grant</option><option>type: fellowship</option></select>
+      <select aria-label="Scope"><option>scope: any</option><option>scope: global</option><option>scope: africa</option><option>scope: country</option></select>
+      <select aria-label="Sort"><option>sort: recommended</option><option>sort: deadline</option></select>
+      <label><input type="checkbox" checked /> hide passed</label>
+      <span class="grow"></span>
+      <span>1–9 of 223</span>
+      <a href="#">clear</a>
+    </div>
+
+    <div class="rows" id="rows"></div>
+    <div class="callout"><b>Deadlines and eligibility change.</b> 73 of these listings have no deadline in the dataset and 85 publish no eligibility criteria. We show that gap instead of hiding it — always confirm on the official portal.</div>
+  </div>
+
+  <footer><div class="wrap">posivio v0.1.1 · MIT · data updated 2026-12-16 · no accounts, no tracking</div></footer>
+
+<script src="./content.js"></script>
+<script>
+  const DATA = window.DATA;
+  const rows = document.getElementById("rows");
+  for (const o of DATA.opportunities) {
+    const cls = o.deadline ? "open" : (o.verify === "listing" ? "listing" : (o.deadlineLabel.includes("Rolling") ? "rolling" : "unknown"));
+    const flag = o.verify === "verified" ? "details checked" : o.verify === "listing" ? "source listing only" : "portal unverified";
+    const row = document.createElement("article");
+    row.className = "row";
+    row.innerHTML = `
+      <div class="kind"><em>${o.type}</em>${o.scope}</div>
+      <div>
+        <h3><a href="#">${o.title}</a></h3>
+        <div class="org">${o.org}</div>
+        <div class="desc">${o.desc}</div>
+        <div class="flag ${cls}"><i></i>${flag}</div>
+      </div>
+      <div class="cell money"><b>${o.funding || "not stated"}</b>funding</div>
+      <div class="cell"><b>${o.deadlineLabel}</b>${o.days ? o.days + " days left" : "no date"}</div>
+      <div class="act"><a href="#">open ↗</a><small>${o.eligibility.length ? o.eligibility.length + " criteria" : "no criteria listed"}</small></div>`;
+    rows.appendChild(row);
+  }
+</script>
+</body>
+</html>

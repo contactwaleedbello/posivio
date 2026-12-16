@@ -1,0 +1,287 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": "03",
+  "findings": [
+    {
+      "id": "F-01",
+      "claim": "In funding-discovery products, the three things a non-profit decides on are: does this apply to me, how much is it, and when does it close \u2014 and successful surfaces put those three at the top of the card rather than at the bottom.",
+      "kind": "pattern",
+      "evidenceIds": [
+        "E-02",
+        "E-09",
+        "E-01"
+      ],
+      "opposingEvidenceIds": [
+        "E-17",
+        "E-18"
+      ],
+      "confidence": "medium",
+      "rationale": "Three independent provenance families (GrantMatch's per-grant status row, the UK government's own framing of the four tasks a grant service must support, and Grants.gov's authority-first landing) converge on the same decision order, while two retrieved commercial catalogues counter with matching, analytics and workflow models that move the decision into a saved profile or a database query.",
+      "limitations": "No primary user research; the decision order is inferred from product surfaces rather than measured behaviour, and both counter-sources could not be visually inspected."
+    },
+    {
+      "id": "F-02",
+      "claim": "Honesty about verification is a design asset, not a compliance chore: the two inspected surfaces that made verification visible (Grants.gov's 'Informative status', GrantMatch's 'Check one thing') also gained authority, whereas Posivio currently tucks its caveat into a footer.",
+      "kind": "observation",
+      "evidenceIds": [
+        "E-01",
+        "E-02",
+        "E-10"
+      ],
+      "opposingEvidenceIds": [],
+      "confidence": "medium",
+      "rationale": "Directly observed on three surfaces, including Posivio's own baseline where the disclaimer is present but visually demoted to a small footer line.",
+      "limitations": "Authority is inferred from design placement, not measured; 'Check one thing' is illustrative sample data, not a live eligibility engine."
+    },
+    {
+      "id": "F-03",
+      "claim": "A listing marketplace for a low-trust, deadline-pressured audience is won by structure and comparison density, not by imagery \u2014 editorial image grids (Grants Online) and horizontal tile rails (Smithery) both fail the 'compare 223 opportunities quickly' job.",
+      "kind": "pattern",
+      "evidenceIds": [
+        "E-14",
+        "E-08",
+        "E-10"
+      ],
+      "opposingEvidenceIds": [
+        "E-18",
+        "E-05"
+      ],
+      "confidence": "medium",
+      "rationale": "Two independent families (editorial-news and MCP-directory) show that visual-rich treatments do not carry a comparison task, while Terra Viva counters with a photographic hero that works for brand warmth without obstructing the search field, and 990IQ counters with an analyst-instrument model that is not a browsing task at all.",
+      "limitations": "Terra Viva's photography carries rights and weight costs that a static, text-first site should not copy; the comparison claim is untested with users."
+    },
+    {
+      "id": "F-04",
+      "claim": "The current Posivio website fails its own dataset: 73 of 223 listings have no deadline, 85 have no eligibility and 34 have no organisation, but every card renders the same fixed template, so incompleteness reads as brokenness rather than as transparency.",
+      "kind": "observation",
+      "evidenceIds": [
+        "E-10"
+      ],
+      "opposingEvidenceIds": [],
+      "confidence": "high",
+      "rationale": "Directly measured: baseline screenshots of the rendered cards plus a field-level profile of data/opportunities.json performed in the same session.",
+      "limitations": "Descriptive only; no usability testing of the current site was performed."
+    },
+    {
+      "id": "F-05",
+      "claim": "The brand anchor #102C23 is a light-theme ground and ink colour, not a dark-theme colour: at ~0.02 luminance it gives roughly 14.9:1 on white but is unusable as text on any dark surface, so a dark theme needs a lighter brand ramp and elevated dark layers rather than an inversion.",
+      "kind": "observation",
+      "evidenceIds": [
+        "E-11",
+        "E-07",
+        "E-08"
+      ],
+      "opposingEvidenceIds": [],
+      "confidence": "high",
+      "rationale": "Deterministic WCAG contrast computation from the hex value, cross-checked against two dark-mode product surfaces (Claude marketplace, Smithery) that both use a light accent on a near-black ground instead of a dark brand colour.",
+      "limitations": "Applies to opaque sRGB pairs only; alpha, gradients and imagery require effective-colour verification."
+    },
+    {
+      "id": "F-06",
+      "claim": "The install page is a different job from the browse page and should not share its visual grammar: connect flows in the AI-assistant ecosystem are dominated by one copyable endpoint, a numbered platform-by-platform path and a compact list of what the connector actually exposes.",
+      "kind": "pattern",
+      "evidenceIds": [
+        "E-07",
+        "E-08",
+        "E-09"
+      ],
+      "opposingEvidenceIds": [
+        "E-13",
+        "E-17"
+      ],
+      "confidence": "medium",
+      "rationale": "The Anthropic and Smithery directories both reduce installation to a URL plus a capability line, and the government service guidance reduces discovery to an explicit 'how do I apply' output, while GetGrant and Terra Viva sell with hero scale and photography instead.",
+      "limitations": "Both catalogue directories are multi-listing products; a single-connector install page has a shorter, more instructional shape that no inspected comparator matched exactly."
+    },
+    {
+      "id": "F-07",
+      "claim": "Quantified scale is the default trust signal in this category, and Posivio can meet it honestly with real numbers (223 listings, 6 tools, 0 tracking, MIT) rather than borrowed or inflated counts.",
+      "kind": "hypothesis",
+      "evidenceIds": [
+        "E-13",
+        "E-12",
+        "E-10"
+      ],
+      "opposingEvidenceIds": [
+        "E-01"
+      ],
+      "confidence": "low",
+      "rationale": "Two commercial products lead with counts, while the government service leads with an authority seal instead \u2014 no inspected surface tests which signal works for a small free tool.",
+      "limitations": "Hypothesis with no direct evidence; Grants.gov shows that institutional authority can substitute for scale. Needs a first-user test."
+    }
+  ],
+  "opportunities": [
+    {
+      "id": "O-01",
+      "statement": "Rebuild the browse card as a decision object: fit, amount and deadline occupy the top band, organisation and scope the middle, and the apply link plus a per-listing verification state sit at the foot \u2014 so the three decisions a non-profit makes are answerable in one glance.",
+      "findingIds": [
+        "F-01",
+        "F-02"
+      ],
+      "alternatives": [
+        "Keep the current fixed template and simply restyle it, accepting that empty fields print as empties",
+        "Move to a dense comparison table with one row per opportunity, which maximises comparison but loses the narrative description and performs badly on mobile",
+        "Adopt a matching model with a saved organisation profile, which personalises results but requires accounts that Posivio explicitly excludes"
+      ],
+      "adaptation": "adapt",
+      "targetRationale": "Posivio has no accounts and no profile, so the information must travel with the listing itself; GrantMatch proves the decision-first card works even when its match logic is illustrative.",
+      "priority": "high",
+      "validationPlan": "Render the new card anatomy against the real dataset, including the 73 undated and 85 eligibility-free records, and check with the owner that a listing with unknown deadline still looks deliberate rather than empty; compare against the baseline capture side by side.",
+      "risks": [
+        "A denser card risks losing the description that explains an opportunity in one sentence",
+        "Reordering fields may conflict with the existing scope-first sort users of the MCP tools expect"
+      ]
+    },
+    {
+      "id": "O-02",
+      "statement": "Give incomplete listings a designed 'unknown' state \u2014 a distinct visual treatment (dashed or muted completeness marker plus an explicit 'check the official listing' line) rather than an empty field, and surface dataset completeness as a per-card trust signal.",
+      "findingIds": [
+        "F-04",
+        "F-02",
+        "F-01"
+      ],
+      "alternatives": [
+        "Hide incomplete listings entirely, which raises per-card quality but breaks the promise of an open dataset and hides the global South listings that most often lack fields",
+        "Fill missing values with generated placeholders such as 'See portal', which is faster but hides the difference between an unknown deadline and a rolling deadline",
+        "Ship the dataset cleanup first and defer the visual treatment, which risks a redesign that only works on tidy data"
+      ],
+      "adaptation": "adopt",
+      "targetRationale": "The honesty motif is already the product's positioning ('verify on the official portal'); designing it makes the weakness into the differentiator, and the affected listings are disproportionately the Africa-scope ones the product prioritises.",
+      "priority": "high",
+      "validationPlan": "Add explicit unknown-state tokens to the design system, render a card set that includes no-deadline, no-eligibility and no-organisation records, and verify every state reads as deliberate in both themes.",
+      "risks": [
+        "Too many completeness markers could make the browse view look permanently incomplete",
+        "Users may read a muted style as 'not recommended' rather than 'not verified'"
+      ]
+    },
+    {
+      "id": "O-03",
+      "statement": "Make the brand colour do structural work: #102C23 as the light-theme ground and primary ink, a documented tint ramp for interactive and accent roles, and a separate dark-theme ground with a lighter brand ramp so the same green still identifies the product in both themes.",
+      "findingIds": [
+        "F-05",
+        "F-03"
+      ],
+      "alternatives": [
+        "Single-theme only \u2014 ship light and defer dark entirely, which halves the token work but leaves the site inconsistent for users on dark systems and blocks a later dark launch",
+        "Use a neutral charcoal brand with green only as an accent, which simplifies the ramp but demotes the owner's stated brand colour to decoration"
+      ],
+      "adaptation": "adopt",
+      "targetRationale": "The owner supplied one brand colour; every inspected dark-mode competitor uses a light accent on a near-black ground, which is exactly the derivation this brand requires.",
+      "priority": "high",
+      "validationPlan": "Compute and record WCAG contrast for every foreground/background pair actually used, in both themes, and reject any pair below AA before implementation.",
+      "risks": [
+        "A larger tint ramp increases the chance of a non-compliant pair slipping into production",
+        "The near-black brand may read as generic dark mode if the ramp is not applied consistently"
+      ]
+    },
+    {
+      "id": "O-04",
+      "statement": "Split the site's two jobs into two visual grammars: a comparison-first browse surface built from structure and density, and an instruction-first install surface built from one copyable endpoint, numbered platform paths and a capability list.",
+      "findingIds": [
+        "F-03",
+        "F-06",
+        "F-01"
+      ],
+      "alternatives": [
+        "One shared visual system for both pages, which is simpler to maintain but forces the instruction-heavy install page into comparison-card grammar",
+        "Make the install page a single scroll with no secondary structure, which shortens the path but hides the difference between the hosted read-only connector and the local six-tool client"
+      ],
+      "adaptation": "adopt",
+      "targetRationale": "The two pages have different users in the same session (a browsing non-profit versus a technically curious adopter) and different success criteria (find a grant versus connect a tool).",
+      "priority": "medium",
+      "validationPlan": "Restructure /install/ around the hosted endpoint and three numbered platform paths, then verify each step is reachable in one screen and that the capability list matches the live tool set.",
+      "risks": [
+        "Splitting grammar increases the token and component count",
+        "An install page that looks like marketing may be judged less credible by technical users"
+      ]
+    },
+    {
+      "id": "O-05",
+      "statement": "Replace the generic hero with a working search surface as the primary action \u2014 the first thing on the page is the filter/search bar with an honest count, matching how both government and directory services treat search as the product.",
+      "findingIds": [
+        "F-01",
+        "F-03",
+        "F-06"
+      ],
+      "alternatives": [
+        "Keep a marketing headline above the search field, which preserves positioning but pushes the working surface below the fold on mobile",
+        "Make the hero a large illustrated panel, which builds warmth but costs page weight and pushes search down"
+      ],
+      "adaptation": "adopt",
+      "targetRationale": "GOV.UK places a single large search field at the centre of its hero and Terra Viva places its search field in the header band; both make the working surface primary.",
+      "priority": "medium",
+      "validationPlan": "Capture the redesigned home at 390 px and 1280 px and confirm the search field is the first interactive element in both, with the honest listing count adjacent to it.",
+      "risks": [
+        "Without a headline the page may read as an undifferentiated list",
+        "Removing the hero removes the space for the 'verify' positioning statement"
+      ]
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "C-01",
+      "evidenceIds": [
+        "E-01",
+        "E-02",
+        "E-17",
+        "E-18"
+      ],
+      "explanation": "Authority can be carried by institutional chrome (Grants.gov) or by per-listing honesty (GrantMatch), while commercial catalogues (GetGrant, 990IQ) carry it through scale, accounts and database depth. Posivio has no institutional chrome and no accounts, so the only available and most credible authority signal is per-listing verification plus honest counts \u2014 the resolution is to adopt GrantMatch's pattern and explicitly reject the matching-model pattern.",
+      "status": "resolved",
+      "nextStep": "Encode 'verification state' as a first-class token and component in the design system; keep scale claims factual and small."
+    },
+    {
+      "id": "C-02",
+      "evidenceIds": [
+        "E-05",
+        "E-08",
+        "E-14"
+      ],
+      "explanation": "Terra Viva proves a warm, photographic, community-directory identity can carry credibility, while Smithery and Grants Online show that imagery or tile density does not support comparison tasks. Resolution: take Terra Viva's brand warmth and green-on-white restraint, reject its photography and Smith's density for a text-first, comparison-first site.",
+      "status": "resolved",
+      "nextStep": "In stage 06 direction development, hold 'warm institutional' as a valid option but require it to survive without photography."
+    },
+    {
+      "id": "C-03",
+      "evidenceIds": [
+        "E-01",
+        "E-12",
+        "E-13"
+      ],
+      "explanation": "Scale signals (1,857 grants; 2M organizations) and institutional seals are competing trust devices. Posivio's honest numbers are small, so the design must make quality legible instead of quantity: coverage counts, scope breadth, open-source licence, zero tracking and the per-listing verification state.",
+      "status": "unresolved",
+      "nextStep": "Test two hero treatments in the stage 06 comparison (count-led versus quality-led) and let the owner choose; keep the small numbers visible in either case."
+    },
+    {
+      "id": "C-04",
+      "evidenceIds": [
+        "E-05",
+        "E-14",
+        "E-18"
+      ],
+      "explanation": "Whether a funding directory should lead with imagery and editorial warmth (Terra Viva, Grants Online) or with analytical structure (990IQ) is unresolved by inspection alone: the warm treatment builds trust but does not carry comparison, the analytical treatment carries comparison but implies accounts and paid data. Resolution for this redesign: take structure for the browse view and warmth for the brand layer only, and record the 'warm without photography' option as an explicit stage 06 direction to test.",
+      "status": "unresolved",
+      "nextStep": "Develop the 'warm institutional' direction without photography in stage 06 and compare it against a structural direction."
+    },
+    {
+      "id": "C-05",
+      "evidenceIds": [
+        "E-07",
+        "E-08",
+        "E-13",
+        "E-17"
+      ],
+      "explanation": "Install and discovery flows diverge across the inspected surfaces: the AI-connector directories compress installation into a URL plus a capability line, while catalogue products sell with hero scale and gates. Posivio's install page has a third shape \u2014 one hosted endpoint, one local package, and a step-by-step path per platform \u2014 so the question is whether it should read like a directory entry or like a guide. Resolution: guide-first, because the audience arrives from an AI assistant and needs a copyable URL above all else, but keep the directory-style capability line so the page still scans.",
+      "status": "resolved",
+      "nextStep": "Build the install page around the hosted endpoint with numbered platform paths and a capability list."
+    }
+  ],
+  "limitations": [
+    "No primary research with non-profit users: every user-side claim in this synthesis is inference from inspected product surfaces.",
+    "FundsforNGOs and Instrumentl could not be visually inspected (bot protection); their text-level claims are recorded as leads, not evidence.",
+    "OpenAI's app directory rendered only a loading state, so the ChatGPT install path stays conservative.",
+    "The synthesis rests on 16 retrieved sources and 14 evidence records, all from one afternoon's inspection; none are longitudinal or behavioural studies.",
+    "Findings F-01, F-03 and F-06 are patterns inferred from product surfaces and remain hypotheses about actual user preference until tested."
+  ]
+}

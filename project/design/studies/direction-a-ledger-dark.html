@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — The Ledger — dark</title>
+<link rel="stylesheet" href="./ledger-tokens.css" />
+<style>
+  body { background: var(--bg); color: var(--ink); }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#"><b>Posivio</b><span>Funding register</span></a>
+      <nav><a href="#">Browse</a><a href="#">Register</a><a href="#">Install</a><a href="#">Source</a></nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Every funding opportunity we can verify, in one register.</h1>
+        <p class="lede">Search fellowships, grants and events for non-profits. Every entry shows its deadline, its funding and whether the application details have been checked by a person.</p>
+        <div class="searchrow">
+          <input type="search" placeholder="Search by theme, funder or country…" aria-label="Search opportunities" />
+          <button type="button">Search</button>
+        </div>
+        <div class="chips">
+          <span>Browse by theme:</span>
+          <a href="#">Climate</a><a href="#">Education</a><a href="#">Leadership</a><a href="#">Women</a><a href="#">Entrepreneurship</a><a href="#">Community</a>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <dl>
+          <div><dt>Listings</dt><dd>223</dd></div>
+          <div><dt>Countries</dt><dd>104</dd></div>
+          <div><dt>Tools</dt><dd>6</dd></div>
+          <div><dt>Cost</dt><dd>Free</dd></div>
+        </dl>
+        <p>Open source under MIT. No accounts, no tracking, no paid tier.</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <span class="count">Showing 1–9 of 223</span>
+      <select aria-label="Type"><option>All types</option><option>Grant</option><option>Fellowship</option></select>
+      <select aria-label="Scope"><option>All scopes</option><option>Global</option><option>Africa</option><option>Country</option></select>
+      <select aria-label="Sort"><option>Recommended</option><option>Deadline</option></select>
+      <label><input type="checkbox" checked /> Hide passed deadlines</label>
+      <span class="sep"></span>
+      <a href="#" style="color:var(--accent);font-size:13px">Clear filters</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <table class="ledger">
+      <thead>
+        <tr><th style="width:44%">Opportunity</th><th style="width:20%">Funding</th><th style="width:18%">Deadline</th><th style="width:18%">Action</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="wrap">
+      <span><strong>Verification.</strong> 47 entries are curated by the community; the rest are collected from public listings and are checked by nobody.</span>
+      <span>Always confirm deadlines and eligibility on the official portal before applying.</span>
+    </div>
+  </div>
+
+  <footer><div class="wrap">Posivio — free and open source (MIT). Deadlines change; verify on the official portal.</div></footer>
+
+<script src="./content.js"></script>
+<script>
+  const DATA = window.DATA;
+  const rows = document.getElementById("rows");
+  for (const o of DATA.opportunities) {
+    const cls = o.deadline ? "open" : (o.verify === "listing" ? "listing" : (o.deadlineLabel.includes("Rolling") ? "rolling" : "unknown"));
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>
+        <span class="tag scope">${o.scope}</span><span class="tag">${o.type}</span>
+        <a class="t-title" href="#">${o.title}</a>
+        <div class="t-org">${o.org}</div>
+        <div class="t-meta">${o.desc}</div>
+        <div class="status ${cls}"><i></i><span>${o.verify === "verified" ? "Details checked" : o.verify === "listing" ? "Source listing only" : "Portal not yet checked"}</span></div>
+      </td>
+      <td class="t-fund">${o.funding || "Not stated"}</td>
+      <td class="t-dl">${o.deadlineLabel}${o.days ? `<span>${o.days} days left</span>` : "<span>no date in dataset</span>"}</td>
+      <td class="t-act"><a class="apply" href="#">Open listing ↗</a></td>`;
+    rows.appendChild(tr);
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — The Ledger</title>
+<style>
+  /* DIRECTION A: "The Ledger" — civic register, ink-on-paper, rules and data.
+     Hypothesis: non-profits trust a document, not a marketing page. Dense, ruled,
+     typographic, monochrome-with-green; hierarchy from rules and numerals. */
+  :root{
+    --brand:#102C23;
+    --ink:#102C23;
+    --paper:#FBFAF6;
+    --paper-2:#F3F1E8;
+    --rule:#91856B;
+    --muted:#5E6558;
+    --green:#1B5642;
+    --green-soft:#E7EFE9;
+    --amber:#8A5A00;
+    --amber-soft:#F6EBD5;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: "SFMono-Regular", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
+
+  /* masthead */
+  .masthead{border-bottom:2px solid var(--brand);background:var(--paper)}
+  .masthead .wrap{display:flex;align-items:baseline;justify-content:space-between;padding-top:22px;padding-bottom:14px}
+  .brand{display:flex;align-items:baseline;gap:12px;color:var(--brand);text-decoration:none}
+  .brand b{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-0.01em}
+  .brand span{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  nav{display:flex;gap:26px;font-size:14px}
+  nav a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
+  nav a:hover{border-bottom-color:var(--brand)}
+
+  /* hero as a ruled editorial statement */
+  .hero{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+  .hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;padding-top:44px;padding-bottom:40px}
+  h1{font-family:var(--serif);font-size:46px;line-height:1.08;letter-spacing:-0.015em;font-weight:600;margin:0 0 14px}
+  .lede{font-size:17px;color:#3A4136;max-width:52ch;margin:0 0 22px}
+  .searchrow{display:flex;gap:0;max-width:560px}
+  .searchrow input{flex:1;font-family:var(--sans);font-size:15px;padding:13px 15px;border:1px solid var(--brand);border-right:0;background:#fff;color:var(--ink)}
+  .searchrow button{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:.02em;padding:13px 20px;background:var(--brand);color:#F6F4EA;border:1px solid var(--brand);cursor:pointer}
+  .chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
+  .chips a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(27,86,66,.3)}
+  .hero-side{border-left:1px solid var(--rule);padding-left:28px}
+  .hero-side dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+  .hero-side dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .hero-side dd{margin:2px 0 0;font-family:var(--serif);font-size:30px;line-height:1;color:var(--brand)}
+  .hero-side p{margin:18px 0 0;font-size:13px;color:var(--muted);border-top:1px solid var(--rule);padding-top:12px}
+
+  /* toolbar */
+  .toolbar{border-bottom:1px solid var(--rule);background:var(--paper)}
+  .toolbar .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px;font-size:13px}
+  .toolbar .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .toolbar select,.toolbar input[type=checkbox]{font-family:var(--sans);font-size:13px;padding:6px 9px;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  .toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}
+  .toolbar .sep{flex:1}
+
+  /* ledger table */
+  .ledger{width:100%;border-collapse:collapse;margin-top:0}
+  .ledger thead th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:14px 16px;border-bottom:1px solid var(--brand);background:var(--paper)}
+  .ledger tbody td{padding:16px;border-bottom:1px solid var(--rule);vertical-align:top}
+  .ledger tbody tr:nth-child(even){background:rgba(243,241,232,.55)}
+  .ledger .t-title{font-family:var(--serif);font-size:19px;line-height:1.25;color:var(--brand);text-decoration:none;display:block}
+  .ledger .t-title:hover{text-decoration:underline}
+  .ledger .t-org{font-size:13px;color:var(--muted);margin-top:3px}
+  .ledger .t-meta{font-size:13px;color:#3A4136;max-width:42ch;margin-top:8px}
+  .ledger .t-fund{font-family:var(--serif);font-size:16px;color:var(--ink)}
+  .ledger .t-dl{font-family:var(--mono);font-size:13px}
+  .ledger .t-dl span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+  .ledger .t-act{white-space:nowrap}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--rule);color:var(--muted);margin-right:5px}
+  .tag.scope{border-color:rgba(27,86,66,.45);color:var(--green);background:var(--green-soft)}
+  .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-top:8px}
+  .status i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
+  .status.rolling i{background:var(--amber)}
+  .status.unknown i{background:transparent;border:1px dashed var(--muted)}
+  .status.listing i{background:var(--amber)}
+  .status span{color:var(--muted)}
+  .apply{display:inline-block;font-size:13px;font-weight:600;color:var(--brand);text-decoration:none;border-bottom:1px solid var(--brand)}
+  .note{border-bottom:1px solid var(--rule);background:var(--paper-2)}
+  .note .wrap{display:flex;gap:26px;padding-top:16px;padding-bottom:16px;font-size:13px;color:var(--muted)}
+  .note strong{color:var(--brand)}
+  footer{border-top:2px solid var(--brand);margin-top:0;padding:26px 0 40px;font-size:13px;color:var(--muted)}
+  @media (max-width:900px){
+    .masthead .wrap{flex-wrap:wrap;gap:8px;padding-top:16px;padding-bottom:10px}
+    nav{gap:16px;font-size:13px}
+    .toolbar .wrap{flex-wrap:wrap;gap:10px}
+    .hero .wrap{grid-template-columns:1fr;gap:26px}
+    .hero-side{border-left:0;border-top:1px solid var(--rule);padding-left:0;padding-top:18px}
+    /* thead is visually hidden but stays in the accessibility tree */
+    .ledger thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .ledger tbody tr{display:block;padding:14px 0;border-bottom:1px solid var(--rule)}
+    .ledger tbody td{display:block;padding:3px 16px;border:0}
+    .ledger tbody td:first-child{padding-left:16px;padding-right:16px}
+    /* each stacked cell names its column, so the mobile view does not lose the table semantics */
+    .ledger tbody td[data-label]::before{
+      content:attr(data-label);display:block;font-size:11px;letter-spacing:.12em;
+      text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px;
+    }
+    .ledger tbody td[data-label]:empty{display:none}
+    .ledger tbody tr:nth-child(even){background:rgba(243,241,232,.55)}
+  }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#"><b>Posivio</b><span>Funding register</span></a>
+      <nav><a href="#">Browse</a><a href="#">Register</a><a href="#">Install</a><a href="#">Source</a></nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Every funding opportunity we can verify, in one register.</h1>
+        <p class="lede">Search fellowships, grants and events for non-profits. Every entry shows its deadline, its funding and whether the application details have been checked by a person.</p>
+        <div class="searchrow">
+          <input type="search" placeholder="Search by theme, funder or country…" aria-label="Search opportunities" />
+          <button type="button">Search</button>
+        </div>
+        <div class="chips">
+          <span>Browse by theme:</span>
+          <a href="#">Climate</a><a href="#">Education</a><a href="#">Leadership</a><a href="#">Women</a><a href="#">Entrepreneurship</a><a href="#">Community</a>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <dl>
+          <div><dt>Listings</dt><dd>223</dd></div>
+          <div><dt>Countries</dt><dd>104</dd></div>
+          <div><dt>Tools</dt><dd>6</dd></div>
+          <div><dt>Cost</dt><dd>Free</dd></div>
+        </dl>
+        <p>Open source under MIT. No accounts, no tracking, no paid tier.</p>
+      </aside>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap">
+      <span class="count">Showing 1–9 of 223</span>
+      <select aria-label="Type"><option>All types</option><option>Grant</option><option>Fellowship</option></select>
+      <select aria-label="Scope"><option>All scopes</option><option>Global</option><option>Africa</option><option>Country</option></select>
+      <select aria-label="Sort"><option>Recommended</option><option>Deadline</option></select>
+      <label><input type="checkbox" checked /> Hide passed deadlines</label>
+      <span class="sep"></span>
+      <a href="#" style="color:var(--green);font-size:13px">Clear filters</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <table class="ledger">
+      <thead>
+        <tr><th style="width:44%">Opportunity</th><th style="width:20%">Funding</th><th style="width:18%">Deadline</th><th style="width:18%">Action</th></tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+
+  <div class="note">
+    <div class="wrap">
+      <span><strong>Verification.</strong> 47 entries are curated by the community; the rest are collected from public listings and are checked by nobody.</span>
+      <span>Always confirm deadlines and eligibility on the official portal before applying.</span>
+    </div>
+  </div>
+
+  <footer><div class="wrap">Posivio — free and open source (MIT). Deadlines change; verify on the official portal.</div></footer>
+
+<script src="./content.js"></script>
+<script>
+  const DATA = window.DATA;
+  const rows = document.getElementById("rows");
+  for (const o of DATA.opportunities) {
+    const cls = o.deadline ? "open" : (o.verify === "listing" ? "listing" : (o.deadlineLabel.includes("Rolling") ? "rolling" : "unknown"));
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td data-label="Opportunity">
+        <span class="tag scope">${o.scope}</span><span class="tag">${o.type}</span>
+        <a class="t-title" href="#">${o.title}</a>
+        <div class="t-org">${o.org}</div>
+        <div class="t-meta">${o.desc}</div>
+        <div class="status ${cls}"><i></i><span>${o.verify === "verified" ? "Details checked" : o.verify === "listing" ? "Source listing only" : "Portal not yet checked"}</span></div>
+      </td>
+      <td class="t-fund" data-label="Funding">${o.funding || "Not stated"}</td>
+      <td class="t-dl" data-label="Deadline">${o.deadlineLabel}${o.days ? `<span>${o.days} days left</span>` : "<span>no date in dataset</span>"}</td>
+      <td class="t-act" data-label="Action"><a class="apply" href="#">Open listing ↗</a></td>`;
+    rows.appendChild(tr);
+  }
+</script>
+</body>
+</html>

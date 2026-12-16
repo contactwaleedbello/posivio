@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "recordedAt": "2026-12-16T19:15:00Z",
+  "capabilities": [
+    { "id": "search", "status": "available", "evidence": "WebSearch tool used in session; results returned" },
+    { "id": "fetch", "status": "available", "evidence": "WebFetch tool used in session" },
+    { "id": "browser", "status": "available", "evidence": "Headless Google Chrome --screenshot rendered example.com to PNG and viewed" },
+    { "id": "filesystem", "status": "available", "evidence": "project/ directory created in workspace" },
+    { "id": "execution", "status": "available", "evidence": "Node v26.15.0; npm install and next build succeeded for website/" },
+    { "id": "testing", "status": "partial", "evidence": "No Playwright/axe/lighthouse binaries found; Chrome headless + Node scripts only" },
+    { "id": "subagents", "status": "not_used", "evidence": "Sequential specialist passes; self-review labelled in critique" },
+    { "id": "design_tool", "status": "unavailable", "evidence": "No Figma adapter; HTML/CSS screen studies rendered via Chrome" },
+    { "id": "repository", "status": "available", "evidence": "git main at 0bdfe55, working tree clean" },
+    { "id": "deploy", "status": "unavailable", "evidence": "No static-host deploy authorization for website/out" },
+    { "id": "publish", "status": "unavailable", "evidence": "No social publishing integration; drafts only" }
+  ]
+}

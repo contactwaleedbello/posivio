@@ -1,0 +1,46 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "risks": [
+    {
+      "id": "R-01",
+      "statement": "Brand anchor #102C23 is near-black; on dark themes it cannot carry text and lighter brand tints may dilute recognition.",
+      "likelihood": "high",
+      "impact": "medium",
+      "mitigation": "Define explicit brand tint ramp (100–900) with contrast-verified pairs per theme; treat #102C23 as ground in light theme and as surface/elevated dark layer in dark theme.",
+      "status": "open"
+    },
+    {
+      "id": "R-02",
+      "statement": "Dataset gaps (73 undated deadlines, 85 with no eligibility, 34 with no organization) make cards look broken if unknown states are not designed.",
+      "likelihood": "high",
+      "impact": "high",
+      "mitigation": "Design explicit unknown-state treatments ('Deadline unknown — check listing'); never render empty labels; make completeness a visible trust signal.",
+      "status": "open"
+    },
+    {
+      "id": "R-03",
+      "statement": "Redesigning the already-built static export can regress build, routes or the 223 detail pages.",
+      "likelihood": "medium",
+      "impact": "high",
+      "mitigation": "Keep URL structure; rebuild and verify page count + HTTP 200 on sample routes after implementation; keep previous commit as rollback.",
+      "status": "open"
+    },
+    {
+      "id": "R-04",
+      "statement": "GPFE gates require explicit owner approval per stage; unapproved progress would violate the process.",
+      "likelihood": "medium",
+      "impact": "medium",
+      "mitigation": "Mark all unreviewed work 'proposed'; never claim stage approval; surface approve/revise/pause choices at every stage close.",
+      "status": "open"
+    },
+    {
+      "id": "R-05",
+      "statement": "External reference screenshots are reference-only; reusing their layouts, fonts or assets would create rights issues.",
+      "likelihood": "low",
+      "impact": "high",
+      "mitigation": "Record rights=reference_only for all inspected external references; all screen studies are original HTML/CSS authored in this run.",
+      "status": "open"
+    }
+  ]
+}

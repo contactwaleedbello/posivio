@@ -1,0 +1,869 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": 4,
+  "revision": 1,
+  "scope": {
+    "thesis": "A non-profit programme officer must decide, this month, whether a funding opportunity is theirs \u2014 and must be able to trust that the deadline, the amount and the eligibility are real. Posivio serves that decision with a browsable register of verified-sourced listings and a read-only MCP endpoint, and it earns trust by making incompleteness visible rather than by hiding it.",
+    "goals": [
+      "Let a visitor narrow 223 listings to the ones that fit, in under a minute, without an account",
+      "Show funding, deadline and verification state on every listing without opening it",
+      "Make 'not stated' a first-class, designed state so a missing value is never read as a bug",
+      "Offer the same data through a read-only MCP endpoint for people who work inside an AI assistant",
+      "Preserve the existing URL structure so published links and README instructions keep working"
+    ],
+    "nonGoals": [
+      "Applying to opportunities on the user's behalf",
+      "Storing user accounts, profiles or saved searches",
+      "Predicting or ranking a fit score the dataset cannot support",
+      "Aggregating scraped third-party data the project cannot verify or license",
+      "A CMS, an admin panel or any write path into the dataset",
+      "Analytics, tracking pixels or any third-party behavioural measurement"
+    ],
+    "targetMarket": "Non-profit programme staff and small grant-seeking organisations, primarily in the UK, US, Nigeria, Kenya, Ghana and South Africa, who need to identify and verify a funding opportunity quickly and mostly work on mobile or in constrained bandwidth. Secondary audience: developers and AI assistants consuming the MCP endpoint.",
+    "limitations": [
+      "The dataset is the product. 73 of 223 listings have no deadline, 85 have no eligibility, 34 have no organisation, and 4 deadlines are already past. No interface can fix incomplete source data, only report it honestly.",
+      "176 of 223 listings were collected automatically from public listings and have not been checked by a person; only 47 are curated. Any trust claim must be scoped to that split.",
+      "No user testing has been performed. Requirement priorities derive from research synthesis and the stage 01 brief, not from observed behaviour.",
+      "The site ships as a static export, so filtering is client-side and the full dataset is in the bundle.",
+      "Five world regions are unresearched (South America, South-East Asia, Central Asia, Middle East, Oceania) and North Africa was planned but not reached, so regional coverage claims cannot be made.",
+      "Two high-value sources for eligibility and deadline conventions were behind bot protection and could not be inspected, so those conventions are described from the retrieved set only."
+    ]
+  },
+  "roles": [
+    {
+      "id": "ROLE-01",
+      "name": "Programme officer",
+      "description": "Works at a small or mid-size non-profit, evaluates incoming funding possibilities, and needs to know within minutes whether an opportunity is worth an application. Often on a phone, often in bandwidth-constrained conditions. No account, no expertise in funding directories."
+    },
+    {
+      "id": "ROLE-02",
+      "name": "Grant seeker",
+      "description": "An individual or very small organisation looking for funding for a specific project or their own development. Needs the amount and the deadline above everything else, and needs to be told honestly when those are not published."
+    },
+    {
+      "id": "ROLE-03",
+      "name": "AI assistant user",
+      "description": "Someone working inside Claude, ChatGPT, Gemini or Claude Code who asks for funding in natural language and expects a sourced answer with live deadlines. Reaches Posivio through an MCP endpoint rather than by browsing. Cares about correct tool semantics, read-only guarantees and absence of a paid tier."
+    },
+    {
+      "id": "ROLE-04",
+      "name": "Curator",
+      "description": "A person who checks an official funder portal against a listing and corrects the deadline, funding or eligibility. Currently a small community group \u2014 47 of 223 listings are curated. Not a system role; the requirement is that their work is visible in the interface."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R-01",
+      "title": "Browse all listings with search, filters and sort",
+      "actorId": "ROLE-01",
+      "outcome": "The visitor can narrow the register by free text, opportunity type, scope and sort order, and always sees how many results the current filters produced.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-01",
+          "F-03"
+        ],
+        "rationale": "F-01 established that the decision order is fit, then funding, then deadline; F-03 established that comparison depends on structure rather than imagery. A 223-listing register without filtering is a scroll, not a directory.",
+        "validationPlan": null
+      },
+      "dependencies": [],
+      "criteria": [
+        {
+          "id": "AC-01a",
+          "given": "a visitor on the browse page",
+          "when": "they enter a free-text term and submit the search",
+          "then": "the list is reduced to matching listings and the result count updates to the number shown",
+          "kind": "success"
+        },
+        {
+          "id": "AC-01b",
+          "given": "a visitor on the browse page",
+          "when": "they select a type, scope or sort control",
+          "then": "the list is re-filtered or re-ordered and the count updates",
+          "kind": "success"
+        },
+        {
+          "id": "AC-01c",
+          "given": "any active filter or search term",
+          "when": "the visitor activates clear filters",
+          "then": "the full 223-listing set is restored and the count reads 223",
+          "kind": "success"
+        },
+        {
+          "id": "AC-01d",
+          "given": "a search term that matches nothing",
+          "when": "the results are rendered",
+          "then": "an explicit no-results state is shown that states the term used and offers a way to clear it, and no empty table is rendered",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-02",
+      "title": "Show funding, deadline and verification state on every listing",
+      "actorId": "ROLE-01",
+      "outcome": "A visitor can compare 223 listings on the three decision fields without opening a single one.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-01",
+          "F-02",
+          "F-03"
+        ],
+        "rationale": "F-01 fixed the decision order. F-02 established that verification is a design asset rather than a footnote. F-03 established that structure beats imagery for comparison.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-01"
+      ],
+      "criteria": [
+        {
+          "id": "AC-02a",
+          "given": "any listing in the register",
+          "when": "it is rendered",
+          "then": "its funding amount, its deadline and its verification state are all present in the listing itself",
+          "kind": "success"
+        },
+        {
+          "id": "AC-02b",
+          "given": "a listing whose funding amount is not published in the source",
+          "when": "it is rendered",
+          "then": "the funding field reads 'Not stated' and does not read as zero, blank, or an em dash",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-02c",
+          "given": "a listing whose deadline is not published in the source",
+          "when": "it is rendered",
+          "then": "the deadline field states that no date is available in the dataset rather than displaying a placeholder date",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-02d",
+          "given": "a listing whose details have not been checked against the official portal",
+          "when": "it is rendered",
+          "then": "its verification state is shown as unchecked, is distinguishable from a checked listing without relying on colour alone, and names what has not been checked",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-02e",
+          "given": "a listing whose record is malformed enough that one of the three decision fields cannot be read",
+          "when": "it is rendered",
+          "then": "the listing still renders with the readable fields and the unreadable field carries a stated reason, and the row is not dropped silently from the register",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-03",
+      "title": "Render missing data as designed states with a stated reason",
+      "actorId": "ROLE-02",
+      "outcome": "A visitor can tell the difference between 'this funder publishes no deadline' and 'we have not collected it yet'.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-04",
+          "F-02"
+        ],
+        "rationale": "F-04 found that the current site fails its own dataset; F-02 established that verification state is a design asset. Together these make 'unknown' a designed state with a reason, not an absence.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02"
+      ],
+      "criteria": [
+        {
+          "id": "AC-03a",
+          "given": "a listing with a missing deadline",
+          "when": "it is rendered",
+          "then": "the deadline field carries a phrase that states no date is available in the dataset",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-03b",
+          "given": "a listing with a rolling or annual-cycle deadline",
+          "when": "it is rendered",
+          "then": "it is distinguished from a fixed date and instructs the reader to check the listing",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-03c",
+          "given": "any missing field anywhere in the interface",
+          "when": "it is rendered",
+          "then": "it states the reason it is missing in the same field, never in a legend elsewhere on the page",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-03d",
+          "given": "a listing whose verification state is unknown",
+          "when": "it is rendered",
+          "then": "the state is conveyed by a combination of shape and text, so it survives greyscale and colour-vision difference",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-03e",
+          "given": "a listing whose verification record states a state that the interface does not recognise",
+          "when": "it is rendered",
+          "then": "it falls back to the unchecked state with a stated reason rather than rendering as verified or throwing away the listing",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-04",
+      "title": "Open a full opportunity record",
+      "actorId": "ROLE-01",
+      "outcome": "A visitor can reach the complete record for a listing and leave for the official portal with a clear next step.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-02",
+          "F-03"
+        ],
+        "rationale": "F-02 makes verification visible per listing; F-03 makes structure the comparison device. The detail record is where the verified fields, the eligibility list and the external destination live.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02"
+      ],
+      "criteria": [
+        {
+          "id": "AC-04a",
+          "given": "a visitor on the browse page",
+          "when": "they activate a listing title",
+          "then": "the detail record for that listing opens at a stable URL",
+          "kind": "success"
+        },
+        {
+          "id": "AC-04b",
+          "given": "a detail record",
+          "when": "it is rendered",
+          "then": "it states the funding, the deadline with days remaining, the eligibility criteria as published, the application tips where they exist, and the verification state",
+          "kind": "success"
+        },
+        {
+          "id": "AC-04c",
+          "given": "a detail record",
+          "when": "it is rendered",
+          "then": "a link to the official listing is present and visually distinct from in-site navigation",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-04d",
+          "given": "a listing with no published eligibility",
+          "when": "its detail record is rendered",
+          "then": "the eligibility section states that eligibility is not published rather than being omitted",
+          "kind": "failure"
+        },
+        {
+          "id": "AC-04e",
+          "given": "a request for a listing id that does not exist",
+          "when": "the site is built",
+          "then": "no page is generated for that id and the request resolves to a not-found response rather than an empty record",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-05",
+      "title": "Explain what Posivio is and is not, prominently",
+      "actorId": "ROLE-02",
+      "outcome": "A first-time visitor understands within the first screen that Posivio points at official portals and does not apply on their behalf.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-02",
+          "F-04"
+        ],
+        "rationale": "F-04 found the baseline fails its own data; F-02 makes honesty a designed asset. The REF-01 'informative status' pattern makes scope a first-class element rather than a footer note.",
+        "validationPlan": null
+      },
+      "dependencies": [],
+      "criteria": [
+        {
+          "id": "AC-05a",
+          "given": "a first-time visitor on the browse page",
+          "when": "the page loads",
+          "then": "the scope limitation and the verification split are stated on the page without requiring a scroll past the register",
+          "kind": "success"
+        },
+        {
+          "id": "AC-05b",
+          "given": "the verification split of the dataset",
+          "when": "it is stated",
+          "then": "the number of curated entries and the fact that the remainder are unchecked are both given",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-05c",
+          "given": "any page of the site",
+          "when": "it is rendered",
+          "then": "the instruction to confirm on the official portal before applying appears",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-05d",
+          "given": "the dataset, if the curated and collected counts cannot be computed at build time",
+          "when": "the page is built",
+          "then": "the build fails loudly rather than shipping a verification statement with a wrong or omitted number",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-06",
+      "title": "Install the read-only MCP endpoint",
+      "actorId": "ROLE-03",
+      "outcome": "A developer can connect Posivio to an AI assistant in one step and know what the endpoint does and does not permit.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-06",
+          "F-02"
+        ],
+        "rationale": "F-06 established that install and browse are different grammars, and F-02 that the honesty rules apply there too. The install page must carry its own scope statement, not inherit the browse page's.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-05"
+      ],
+      "criteria": [
+        {
+          "id": "AC-06a",
+          "given": "a visitor on the install page",
+          "when": "the page loads",
+          "then": "the endpoint URL is presented in a copyable form and can be copied with one activation",
+          "kind": "success"
+        },
+        {
+          "id": "AC-06b",
+          "given": "a visitor on the install page",
+          "when": "the page loads",
+          "then": "the number of exposed tools, the read-only nature of the endpoint and the absence of an account or key requirement are stated",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-06c",
+          "given": "a visitor who copies the endpoint",
+          "when": "the copy is confirmed",
+          "then": "the confirmation is announced in text, not by colour change alone",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-06d",
+          "given": "a visitor on the install page",
+          "when": "they reach the end of the page",
+          "then": "a statement of what the endpoint does not do is present alongside what it does",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-06e",
+          "given": "the clipboard write on the install page",
+          "when": "it is rejected by the browser or is unavailable",
+          "then": "the endpoint text remains visible and selectable so it can be copied manually, and the failure is stated rather than silently ignored",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-07",
+      "title": "Work on a 390px viewport and a keyboard",
+      "actorId": "ROLE-01",
+      "outcome": "A visitor on a phone can complete the same find-and-verify task, and a keyboard-only visitor can reach every control.",
+      "priority": "must",
+      "kind": "nonfunctional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-01",
+          "F-03"
+        ],
+        "rationale": "F-01's decision order and F-03's structural comparison only work if the structure survives a narrow viewport, which is where a register is most at risk.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-01",
+        "R-02",
+        "R-04"
+      ],
+      "criteria": [
+        {
+          "id": "AC-07a",
+          "given": "a 390px viewport",
+          "when": "the register renders",
+          "then": "each stacked cell names its column so the decision fields remain identifiable",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-07b",
+          "given": "a 390px viewport",
+          "when": "the register renders",
+          "then": "no horizontal scrolling is required to read a listing",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-07c",
+          "given": "a keyboard-only visitor",
+          "when": "they tab through the page",
+          "then": "every interactive control is reachable and shows a visible focus indicator",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-07d",
+          "given": "a screen-reader user on the mobile register",
+          "when": "they navigate the listing",
+          "then": "the table's column headers remain available in the accessibility tree",
+          "kind": "constraint"
+        }
+      ]
+    },
+    {
+      "id": "R-08",
+      "title": "Meet WCAG 2.2 AA for colour, structure and motion",
+      "actorId": "ROLE-01",
+      "outcome": "Text, structural elements and interactive states are legible and distinguishable in both themes.",
+      "priority": "must",
+      "kind": "nonfunctional",
+      "basis": {
+        "type": "decision",
+        "ids": [
+          "D-01"
+        ],
+        "rationale": "D-01 requires a contrast-verified tint ramp; the baseline baseline guarantees make the conformance target explicit rather than assumed.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02",
+        "R-03"
+      ],
+      "criteria": [
+        {
+          "id": "AC-08a",
+          "given": "the shipped light theme",
+          "when": "each text pair is measured",
+          "then": "every normal-text pair meets at least 4.5:1 and every large-text pair at least 3:1",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-08b",
+          "given": "the shipped dark theme",
+          "when": "each text pair is measured",
+          "then": "every normal-text pair meets at least 4.5:1 and every large-text pair at least 3:1",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-08c",
+          "given": "any structural separator that carries row boundaries",
+          "when": "it is measured against its ground",
+          "then": "it meets at least 3:1",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-08d",
+          "given": "a visitor with reduced-motion preference",
+          "when": "the site loads",
+          "then": "no motion beyond focus and hover feedback is present to suppress",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-08e",
+          "given": "a colour that conveys a state",
+          "when": "the state is rendered",
+          "then": "the same state is also conveyed by text or shape",
+          "kind": "constraint"
+        }
+      ]
+    },
+    {
+      "id": "R-09",
+      "title": "Load without a web font or a blocking script",
+      "actorId": "ROLE-01",
+      "outcome": "A visitor on a slow connection gets a usable register rather than a spinner.",
+      "priority": "should",
+      "kind": "nonfunctional",
+      "basis": {
+        "type": "hypothesis",
+        "ids": [],
+        "rationale": "No measured baseline exists for the target connection profile, so this is stated as a design constraint from the start rather than derived from a measurement.",
+        "validationPlan": "Measure the built static output: record the transferred bytes for the browse route and the number of requests, then re-measure after the stage 09 build. If the browse route exceeds 200 KB transferred or requires a font request, the requirement fails and the implementation is revised. Owner: engineering. Cadence: once per build, starting at stage 09."
+      },
+      "dependencies": [],
+      "criteria": [
+        {
+          "id": "AC-09a",
+          "given": "the built browse route",
+          "when": "it is served",
+          "then": "no web-font file is requested and no request blocks first contentful paint",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-09b",
+          "given": "the built browse route",
+          "when": "it is measured",
+          "then": "transferred size and request count are recorded and compared against the 200 KB budget",
+          "kind": "success"
+        }
+      ]
+    },
+    {
+      "id": "R-10",
+      "title": "Keep the published URL structure",
+      "actorId": "ROLE-03",
+      "outcome": "Existing links to the site and the install instructions in the README continue to resolve after the redesign.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "decision",
+        "ids": [
+          "D-03"
+        ],
+        "rationale": "D-03 chose to preserve the URL structure because 223 published listing URLs and the repository README both depend on it.",
+        "validationPlan": null
+      },
+      "dependencies": [],
+      "criteria": [
+        {
+          "id": "AC-10a",
+          "given": "the redesigned site",
+          "when": "it is built",
+          "then": "the browse route is '/', the install route is '/install/' and each listing is '/opportunity/<id>/'",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-10b",
+          "given": "the built site",
+          "when": "the three routes are requested",
+          "then": "each returns a 200 response with the expected content",
+          "kind": "success"
+        },
+        {
+          "id": "AC-10c",
+          "given": "a listing id present in the dataset",
+          "when": "the static export is generated",
+          "then": "a page is generated for it at '/opportunity/<id>/' and the generation count equals the number of eligible dataset records",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-11",
+      "title": "Derive every displayed count from the dataset",
+      "actorId": "ROLE-01",
+      "outcome": "The figures on the page cannot drift from the data they describe.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-04"
+        ],
+        "rationale": "F-04 found the baseline contradicts its own data. Hand-written counts are how that contradiction entered and how it would return.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-01"
+      ],
+      "criteria": [
+        {
+          "id": "AC-11a",
+          "given": "the dataset at build time",
+          "when": "the site is built",
+          "then": "the listing count, the country and region count and the tool count are computed from the dataset rather than written as literals",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-11b",
+          "given": "a dataset change that adds or removes a listing",
+          "when": "the site is rebuilt",
+          "then": "the displayed counts change accordingly with no source edit",
+          "kind": "success"
+        },
+        {
+          "id": "AC-11c",
+          "given": "a dataset file that cannot be read or parsed at build time",
+          "when": "the site is built",
+          "then": "the build fails with an explicit error rather than producing a site with empty counts",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-12",
+      "title": "Support a dark theme that is a derived surface set",
+      "actorId": "ROLE-01",
+      "outcome": "A reader who prefers dark gets a legible site that keeps the brand identity without reusing the brand hex as text on a dark ground.",
+      "priority": "should",
+      "kind": "nonfunctional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-05"
+        ],
+        "rationale": "F-05 established that #102C23 fails as text on a dark ground, so the dark theme must be derived rather than inverted.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-08"
+      ],
+      "criteria": [
+        {
+          "id": "AC-12a",
+          "given": "a reader who prefers dark",
+          "when": "the site loads",
+          "then": "the dark surface set is applied and the brand hue appears as a tint accent rather than as the primary text colour",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-12b",
+          "given": "the dark theme on any page",
+          "when": "it is rendered",
+          "then": "no element retains a light-theme surface that was not bound to a token",
+          "kind": "constraint"
+        }
+      ]
+    },
+    {
+      "id": "R-13",
+      "title": "Expose opportunities through MCP tools",
+      "actorId": "ROLE-03",
+      "outcome": "An AI assistant can search, read and list opportunities over the read-only endpoint with the same honesty rules as the site.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-06",
+          "F-02"
+        ],
+        "rationale": "F-06 separates the install audience from the browse audience; F-02's honesty rules apply identically on both surfaces.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02",
+        "R-11"
+      ],
+      "criteria": [
+        {
+          "id": "AC-13a",
+          "given": "an MCP client",
+          "when": "it calls the search tool",
+          "then": "results carry the same verification state and missing-value treatment as the web interface",
+          "kind": "success"
+        },
+        {
+          "id": "AC-13b",
+          "given": "an MCP client",
+          "when": "it calls any exposed tool",
+          "then": "no write, apply or account-creation operation is available",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-13c",
+          "given": "a listing with no published deadline",
+          "when": "it is returned over MCP",
+          "then": "the response states that no date is available rather than omitting the field or returning a null that reads as an error",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-13d",
+          "given": "an MCP client that requests a listing id that does not exist",
+          "when": "the tool responds",
+          "then": "it returns an explicit not-found result that names the missing id and does not return an empty listing that could be read as a valid record with no data",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-14",
+      "title": "Show the curator's work as a visible state",
+      "actorId": "ROLE-04",
+      "outcome": "A visitor can tell at a glance which listings a person has checked, so curation has visible value.",
+      "priority": "should",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-02",
+          "F-04"
+        ],
+        "rationale": "F-02 makes verification a design asset; F-04 found the baseline collapses checked and unchecked into a single list, which is what makes curation invisible.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02",
+        "R-03"
+      ],
+      "criteria": [
+        {
+          "id": "AC-14a",
+          "given": "a curated listing",
+          "when": "it is rendered",
+          "then": "it is visibly distinguished from an uncurated one and states that it was checked",
+          "kind": "success"
+        },
+        {
+          "id": "AC-14b",
+          "given": "a curated listing",
+          "when": "the visitor compares it with an uncurated one",
+          "then": "the difference is legible without relying on colour alone",
+          "kind": "constraint"
+        }
+      ]
+    },
+    {
+      "id": "R-15",
+      "title": "Surface a deadline that has already passed",
+      "actorId": "ROLE-01",
+      "outcome": "A visitor is not sent to a deadline that closed last month.",
+      "priority": "should",
+      "kind": "functional",
+      "basis": {
+        "type": "evidence",
+        "ids": [
+          "F-04"
+        ],
+        "rationale": "The dataset profile found 4 deadlines already past as of the dataset date. F-04 identifies the baseline's inability to surface dataset truth as its central failure.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-02"
+      ],
+      "criteria": [
+        {
+          "id": "AC-15a",
+          "given": "a listing whose deadline is in the past",
+          "when": "it is rendered",
+          "then": "it is marked as closed or filtered when the hide-passed-deadlines control is active, and the marking is stated in text",
+          "kind": "success"
+        },
+        {
+          "id": "AC-15b",
+          "given": "the hide-passed-deadlines control in its off state",
+          "when": "past-deadline listings are shown",
+          "then": "they remain visibly marked as closed rather than looking open",
+          "kind": "constraint"
+        }
+      ]
+    },
+    {
+      "id": "R-16",
+      "title": "Personalised recommendations without a profile",
+      "actorId": "ROLE-01",
+      "outcome": "The default sort surfaces relevant opportunities without asking anyone to create an account or describe themselves.",
+      "priority": "excluded",
+      "kind": "functional",
+      "basis": {
+        "type": "decision",
+        "ids": [
+          "D-03"
+        ],
+        "rationale": "Excluded deliberately. A recommendation sort that requires an account would breach the no-login constraint and the privacy posture; a recommendation without an account can only be a static default ordering.",
+        "validationPlan": null
+      },
+      "dependencies": [],
+      "criteria": []
+    }
+  ],
+  "metrics": [
+    {
+      "id": "M-01",
+      "name": "Time to a shortlist",
+      "definition": "Median elapsed time from landing on the browse route to the visitor activating a listing, measured as an interaction timestamp difference.",
+      "method": "Not instrumented. No analytics or tracking is permitted by the project's privacy constraint, so this is currently unmeasurable without a deliberate, separately approved change.",
+      "population": "All browse visitors",
+      "baseline": null,
+      "target": null,
+      "owner": "product",
+      "cadence": "not measured",
+      "requirementIds": [
+        "R-01",
+        "R-02"
+      ]
+    },
+    {
+      "id": "M-02",
+      "name": "Detail record reach rate",
+      "definition": "Proportion of browse sessions that open at least one listing detail record.",
+      "method": "Not instrumented for the same privacy reason as M-01.",
+      "population": "All browse visitors",
+      "baseline": null,
+      "target": null,
+      "owner": "product",
+      "cadence": "not measured",
+      "requirementIds": [
+        "R-04"
+      ]
+    },
+    {
+      "id": "M-03",
+      "name": "Dataset completeness as displayed",
+      "definition": "Count of listings where funding, deadline and eligibility each have a stated value or a stated reason for absence, measured from the rendered output rather than from the raw dataset.",
+      "method": "Build-time check: render every listing and assert that no field is blank. This is a verifiable property of the artifact, so it does not require visitor instrumentation.",
+      "population": "All 223 listings",
+      "baseline": 176,
+      "target": 223,
+      "owner": "engineering",
+      "cadence": "per build",
+      "requirementIds": [
+        "R-03",
+        "R-11"
+      ]
+    },
+    {
+      "id": "M-04",
+      "name": "Contrast conformance of shipped tokens",
+      "definition": "Number of declared foreground/background token pairs in the shipped system that fail their declared WCAG level.",
+      "method": "Recompute every pair in the token set against its ground at build time and at stage 10 review; count failures.",
+      "population": "All declared pairs in the light and dark themes",
+      "baseline": null,
+      "target": 0,
+      "owner": "design system",
+      "cadence": "per build",
+      "requirementIds": [
+        "R-08",
+        "R-12"
+      ]
+    },
+    {
+      "id": "M-05",
+      "name": "Endpoint availability",
+      "definition": "Proportion of scheduled health checks of the deployed MCP endpoint that return a healthy response.",
+      "method": "External uptime probe against the deployed endpoint; this is server-side, so it does not involve visitor tracking.",
+      "population": "Deployed MCP endpoint",
+      "baseline": null,
+      "target": 99,
+      "owner": "engineering",
+      "cadence": "per health check",
+      "requirementIds": [
+        "R-13"
+      ]
+    },
+    {
+      "id": "M-06",
+      "name": "Curated listing share",
+      "definition": "Number of listings whose details have been verified by a person against the official portal.",
+      "method": "Count of records with a non-null curator attribution in the dataset. This is a content metric about the corpus, not about visitor behaviour.",
+      "population": "All listings",
+      "baseline": 47,
+      "target": null,
+      "owner": "community",
+      "cadence": "per dataset update",
+      "requirementIds": [
+        "R-14"
+      ]
+    }
+  ]
+}

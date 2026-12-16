@@ -1,0 +1,902 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": 5,
+  "revision": 1,
+  "entities": [
+    {
+      "id": "OBJ-01",
+      "name": "Opportunity",
+      "description": "A single funding opportunity drawn from the dataset: a grant, fellowship, seminar, event or tool. The core domain object. Its fields are frequently absent in the source data, and the model treats absence as a first-class value with a stated reason.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-02",
+        "OBJ-03",
+        "OBJ-04",
+        "OBJ-05"
+      ]
+    },
+    {
+      "id": "OBJ-02",
+      "name": "Funding amount",
+      "description": "The money or in-kind support attached to an opportunity. Present on 141 of 223 listings. Where absent the field states that it was not published.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-03",
+      "name": "Deadline",
+      "description": "The date or cycle by which an application must be made. Present on fewer than two thirds of listings. Distinguishes a fixed date, a rolling cycle, an annual cycle, and an absent value.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-04",
+      "name": "Eligibility criteria",
+      "description": "The published conditions for applying. Absent on 85 of 223 listings. Where present it is a list of published conditions, not an assessment of the visitor's own fit.",
+      "ownerRoleId": "ROLE-02",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-05",
+      "name": "Verification state",
+      "description": "Whether the listing's details have been checked by a person against the official funder portal. Four values: checked by the community, source listing only, portal not yet checked, and a fallback for records whose state is unrecognised. Carries the curator's work as a visible state.",
+      "ownerRoleId": "ROLE-04",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-06",
+      "name": "Scope",
+      "description": "The geographic reach of an opportunity: global, a named country, a continent or region, or a thematic scope. Derived from the country and region fields and the scope classification.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-07",
+      "name": "Opportunity type",
+      "description": "Grant, fellowship, seminar, event or other. Filters and labels in the interface derive from this.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-08",
+      "name": "External listing",
+      "description": "The official page where an application is actually made. Every opportunity points at one. Posivio never mirrors its content and never applies on the visitor's behalf.",
+      "ownerRoleId": "ROLE-03",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-09",
+      "name": "Dataset summary",
+      "description": "The counts describing the corpus as a whole: total listings, countries and regions covered, exposed tools, curated share. Computed at build time so the figures cannot drift from the data.",
+      "ownerRoleId": "ROLE-01",
+      "relationships": [
+        "OBJ-01"
+      ]
+    },
+    {
+      "id": "OBJ-10",
+      "name": "MCP endpoint",
+      "description": "The read-only HTTP endpoint exposing the opportunity corpus to AI assistants through six tools. The install page's subject, and the second surface on which the honesty rules apply.",
+      "ownerRoleId": "ROLE-03",
+      "relationships": [
+        "OBJ-01",
+        "OBJ-09"
+      ]
+    }
+  ],
+  "routes": [
+    {
+      "id": "RT-01",
+      "path": "/",
+      "title": "Browse the register",
+      "roleIds": [
+        "ROLE-01",
+        "ROLE-02",
+        "ROLE-03"
+      ],
+      "requirementIds": [
+        "R-01",
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-07",
+        "R-08",
+        "R-11",
+        "R-12",
+        "R-15"
+      ],
+      "parentId": null
+    },
+    {
+      "id": "RT-02",
+      "path": "/opportunity/<id>/",
+      "title": "Opportunity record",
+      "roleIds": [
+        "ROLE-01",
+        "ROLE-02",
+        "ROLE-03"
+      ],
+      "requirementIds": [
+        "R-02",
+        "R-03",
+        "R-04",
+        "R-05",
+        "R-07",
+        "R-08",
+        "R-12",
+        "R-14",
+        "R-15",
+        "R-13"
+      ],
+      "parentId": "RT-01"
+    },
+    {
+      "id": "RT-03",
+      "path": "/install/",
+      "title": "Install the endpoint",
+      "roleIds": [
+        "ROLE-03"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-06",
+        "R-08",
+        "R-10",
+        "R-12",
+        "R-13"
+      ],
+      "parentId": null
+    }
+  ],
+  "flows": [
+    {
+      "id": "FL-01",
+      "actorId": "ROLE-01",
+      "requirementIds": [
+        "R-01",
+        "R-02",
+        "R-03",
+        "R-05",
+        "R-11"
+      ],
+      "entryId": "N-01",
+      "nodes": [
+        {
+          "id": "N-01",
+          "kind": "entry",
+          "routeId": "RT-01",
+          "label": "Land on the register"
+        },
+        {
+          "id": "N-02",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Search by theme, funder or country"
+        },
+        {
+          "id": "N-03",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Narrow by type, scope and sort"
+        },
+        {
+          "id": "N-04",
+          "kind": "decision",
+          "routeId": "RT-01",
+          "label": "Results empty for the current filters"
+        },
+        {
+          "id": "N-05",
+          "kind": "success",
+          "routeId": "RT-01",
+          "label": "Filtered register with an accurate count"
+        },
+        {
+          "id": "N-06",
+          "kind": "error",
+          "routeId": "RT-01",
+          "label": "No-results state"
+        },
+        {
+          "id": "N-07",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Clear filters and restore the full set"
+        },
+        {
+          "id": "N-08",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Leave for the official portal"
+        },
+        {
+          "id": "N-09",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Read the scope statement and the verification split"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-01",
+          "to": "N-02",
+          "event": "visitor types a term",
+          "kind": "normal"
+        },
+        {
+          "from": "N-01",
+          "to": "N-03",
+          "event": "visitor selects a filter control",
+          "kind": "normal"
+        },
+        {
+          "from": "N-02",
+          "to": "N-04",
+          "event": "filter applied",
+          "kind": "normal"
+        },
+        {
+          "from": "N-02",
+          "to": "N-05",
+          "event": "results returned",
+          "kind": "normal"
+        },
+        {
+          "from": "N-03",
+          "to": "N-04",
+          "event": "filter applied",
+          "kind": "normal"
+        },
+        {
+          "from": "N-03",
+          "to": "N-05",
+          "event": "results returned",
+          "kind": "normal"
+        },
+        {
+          "from": "N-04",
+          "to": "N-06",
+          "event": "result set is empty",
+          "kind": "failure"
+        },
+        {
+          "from": "N-06",
+          "to": "N-07",
+          "event": "visitor activates clear filters",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-07",
+          "to": "N-05",
+          "event": "full set restored",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-05",
+          "to": "N-08",
+          "event": "visitor opens a listing",
+          "kind": "normal"
+        },
+        {
+          "from": "N-01",
+          "to": "N-09",
+          "event": "visitor reads the first screen",
+          "kind": "normal"
+        },
+        {
+          "from": "N-09",
+          "to": "N-05",
+          "event": "scope and verification state understood",
+          "kind": "normal"
+        }
+      ]
+    },
+    {
+      "id": "FL-02",
+      "actorId": "ROLE-01",
+      "requirementIds": [
+        "R-02",
+        "R-03",
+        "R-04",
+        "R-14",
+        "R-15"
+      ],
+      "entryId": "N-11",
+      "nodes": [
+        {
+          "id": "N-11",
+          "kind": "entry",
+          "routeId": "RT-02",
+          "label": "Open a listing record"
+        },
+        {
+          "id": "N-12",
+          "kind": "action",
+          "routeId": "RT-02",
+          "label": "Read funding, deadline and verification state"
+        },
+        {
+          "id": "N-13",
+          "kind": "action",
+          "routeId": "RT-02",
+          "label": "Read published eligibility"
+        },
+        {
+          "id": "N-14",
+          "kind": "decision",
+          "routeId": "RT-02",
+          "label": "A required field is not published"
+        },
+        {
+          "id": "N-15",
+          "kind": "success",
+          "routeId": "RT-02",
+          "label": "Complete record with every gap explained"
+        },
+        {
+          "id": "N-16",
+          "kind": "error",
+          "routeId": "RT-02",
+          "label": "Field states its own absence"
+        },
+        {
+          "id": "N-17",
+          "kind": "action",
+          "routeId": "RT-02",
+          "label": "Add the deadline to a calendar"
+        },
+        {
+          "id": "N-18",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Open the official listing"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-11",
+          "to": "N-12",
+          "event": "record renders",
+          "kind": "normal"
+        },
+        {
+          "from": "N-11",
+          "to": "N-13",
+          "event": "record renders",
+          "kind": "normal"
+        },
+        {
+          "from": "N-12",
+          "to": "N-14",
+          "event": "field checked",
+          "kind": "normal"
+        },
+        {
+          "from": "N-13",
+          "to": "N-14",
+          "event": "field checked",
+          "kind": "normal"
+        },
+        {
+          "from": "N-14",
+          "to": "N-16",
+          "event": "value absent",
+          "kind": "failure"
+        },
+        {
+          "from": "N-16",
+          "to": "N-15",
+          "event": "record completes with the gap stated",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-12",
+          "to": "N-15",
+          "event": "all fields present",
+          "kind": "normal"
+        },
+        {
+          "from": "N-13",
+          "to": "N-15",
+          "event": "all fields present",
+          "kind": "normal"
+        },
+        {
+          "from": "N-12",
+          "to": "N-17",
+          "event": "deadline is a fixed date",
+          "kind": "normal"
+        },
+        {
+          "from": "N-17",
+          "to": "N-18",
+          "event": "visitor follows the external link",
+          "kind": "normal"
+        }
+      ]
+    },
+    {
+      "id": "FL-03",
+      "actorId": "ROLE-03",
+      "requirementIds": [
+        "R-06",
+        "R-10",
+        "R-13"
+      ],
+      "entryId": "N-21",
+      "nodes": [
+        {
+          "id": "N-21",
+          "kind": "entry",
+          "routeId": "RT-03",
+          "label": "Open the install page"
+        },
+        {
+          "id": "N-22",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Copy the endpoint URL"
+        },
+        {
+          "id": "N-23",
+          "kind": "decision",
+          "routeId": "RT-03",
+          "label": "Clipboard write succeeded"
+        },
+        {
+          "id": "N-24",
+          "kind": "success",
+          "routeId": "RT-03",
+          "label": "Endpoint copied and confirmed in text"
+        },
+        {
+          "id": "N-25",
+          "kind": "error",
+          "routeId": "RT-03",
+          "label": "Clipboard unavailable"
+        },
+        {
+          "id": "N-26",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Select and copy the endpoint manually"
+        },
+        {
+          "id": "N-27",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Connect the endpoint in the assistant"
+        },
+        {
+          "id": "N-28",
+          "kind": "success",
+          "routeId": "RT-03",
+          "label": "Assistant lists the available tools"
+        },
+        {
+          "id": "N-29",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Ask the assistant for a funding opportunity"
+        },
+        {
+          "id": "N-30",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Read what the exposed tools do and do not permit"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-21",
+          "to": "N-22",
+          "event": "visitor activates copy",
+          "kind": "normal"
+        },
+        {
+          "from": "N-22",
+          "to": "N-23",
+          "event": "write attempted",
+          "kind": "normal"
+        },
+        {
+          "from": "N-23",
+          "to": "N-24",
+          "event": "write confirmed",
+          "kind": "normal"
+        },
+        {
+          "from": "N-23",
+          "to": "N-25",
+          "event": "write rejected",
+          "kind": "failure"
+        },
+        {
+          "from": "N-25",
+          "to": "N-26",
+          "event": "visitor selects the text manually",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-26",
+          "to": "N-27",
+          "event": "endpoint in hand",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-24",
+          "to": "N-27",
+          "event": "visitor follows the host steps",
+          "kind": "normal"
+        },
+        {
+          "from": "N-27",
+          "to": "N-28",
+          "event": "assistant connects the server",
+          "kind": "normal"
+        },
+        {
+          "from": "N-28",
+          "to": "N-29",
+          "event": "visitor asks a question",
+          "kind": "normal"
+        },
+        {
+          "from": "N-21",
+          "to": "N-30",
+          "event": "visitor reads the tool statement",
+          "kind": "normal"
+        },
+        {
+          "from": "N-30",
+          "to": "N-27",
+          "event": "read-only scope understood",
+          "kind": "normal"
+        }
+      ]
+    },
+    {
+      "id": "FL-04",
+      "actorId": "ROLE-03",
+      "requirementIds": [
+        "R-13"
+      ],
+      "entryId": "N-31",
+      "nodes": [
+        {
+          "id": "N-31",
+          "kind": "entry",
+          "routeId": "RT-03",
+          "label": "Assistant issues a search call"
+        },
+        {
+          "id": "N-32",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Server resolves the query and returns listings"
+        },
+        {
+          "id": "N-33",
+          "kind": "decision",
+          "routeId": "RT-03",
+          "label": "A requested listing id is unknown"
+        },
+        {
+          "id": "N-34",
+          "kind": "success",
+          "routeId": "RT-03",
+          "label": "Results carry the same honesty treatment as the site"
+        },
+        {
+          "id": "N-35",
+          "kind": "error",
+          "routeId": "RT-03",
+          "label": "Explicit not-found result naming the missing id"
+        },
+        {
+          "id": "N-36",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Assistant answers with the sourced listing"
+        },
+        {
+          "id": "N-37",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Assistant re-issues the call with a corrected or broader query"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-31",
+          "to": "N-32",
+          "event": "call issued",
+          "kind": "normal"
+        },
+        {
+          "from": "N-32",
+          "to": "N-33",
+          "event": "id resolution",
+          "kind": "normal"
+        },
+        {
+          "from": "N-33",
+          "to": "N-35",
+          "event": "id not present in the dataset",
+          "kind": "failure"
+        },
+        {
+          "from": "N-33",
+          "to": "N-34",
+          "event": "id present",
+          "kind": "normal"
+        },
+        {
+          "from": "N-34",
+          "to": "N-36",
+          "event": "assistant receives the results",
+          "kind": "normal"
+        },
+        {
+          "from": "N-35",
+          "to": "N-37",
+          "event": "assistant corrects the query",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-37",
+          "to": "N-32",
+          "event": "call re-issued",
+          "kind": "recovery"
+        }
+      ]
+    },
+    {
+      "id": "FL-05",
+      "actorId": "ROLE-01",
+      "requirementIds": [
+        "R-08",
+        "R-12",
+        "R-07"
+      ],
+      "entryId": "N-41",
+      "nodes": [
+        {
+          "id": "N-41",
+          "kind": "entry",
+          "routeId": "RT-01",
+          "label": "Site loads with a theme preference"
+        },
+        {
+          "id": "N-42",
+          "kind": "decision",
+          "routeId": "RT-01",
+          "label": "Reader prefers dark"
+        },
+        {
+          "id": "N-43",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Dark surface set applied with the brand hue as an accent"
+        },
+        {
+          "id": "N-44",
+          "kind": "success",
+          "routeId": "RT-01",
+          "label": "Every page legible in the derived theme"
+        },
+        {
+          "id": "N-45",
+          "kind": "error",
+          "routeId": "RT-01",
+          "label": "An element retained a light-theme surface"
+        },
+        {
+          "id": "N-46",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Reader navigates in either theme"
+        },
+        {
+          "id": "N-47",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Bind the element to a theme token and rebuild"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-41",
+          "to": "N-42",
+          "event": "preference evaluated",
+          "kind": "normal"
+        },
+        {
+          "from": "N-42",
+          "to": "N-43",
+          "event": "dark preferred",
+          "kind": "normal"
+        },
+        {
+          "from": "N-42",
+          "to": "N-44",
+          "event": "light preferred",
+          "kind": "normal"
+        },
+        {
+          "from": "N-43",
+          "to": "N-45",
+          "event": "surface check",
+          "kind": "normal"
+        },
+        {
+          "from": "N-43",
+          "to": "N-44",
+          "event": "all surfaces token-bound",
+          "kind": "normal"
+        },
+        {
+          "from": "N-45",
+          "to": "N-46",
+          "event": "defect routed to the build checklist",
+          "kind": "failure"
+        },
+        {
+          "from": "N-44",
+          "to": "N-46",
+          "event": "reader proceeds",
+          "kind": "normal"
+        },
+        {
+          "from": "N-45",
+          "to": "N-47",
+          "event": "defect accepted for the build checklist",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-47",
+          "to": "N-44",
+          "event": "surface token-bound and re-verified",
+          "kind": "recovery"
+        }
+      ]
+    },
+    {
+      "id": "FL-06",
+      "actorId": "ROLE-02",
+      "requirementIds": [
+        "R-03",
+        "R-05"
+      ],
+      "entryId": "N-51",
+      "nodes": [
+        {
+          "id": "N-51",
+          "kind": "entry",
+          "routeId": "RT-01",
+          "label": "Land on the register as a grant seeker"
+        },
+        {
+          "id": "N-52",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Read the scope statement and what is verified"
+        },
+        {
+          "id": "N-53",
+          "kind": "action",
+          "routeId": "RT-01",
+          "label": "Read funding and deadline on a listing, including stated absences"
+        },
+        {
+          "id": "N-54",
+          "kind": "decision",
+          "routeId": "RT-01",
+          "label": "A value the seeker needs is not published"
+        },
+        {
+          "id": "N-55",
+          "kind": "success",
+          "routeId": "RT-02",
+          "label": "Record read with every gap explained and the external portal identified"
+        },
+        {
+          "id": "N-56",
+          "kind": "error",
+          "routeId": "RT-02",
+          "label": "Absent field states its own reason"
+        },
+        {
+          "id": "N-57",
+          "kind": "action",
+          "routeId": "RT-02",
+          "label": "Read the published eligibility or its absence"
+        },
+        {
+          "id": "N-58",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Confirm on the official portal before applying"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-51",
+          "to": "N-52",
+          "event": "page loads",
+          "kind": "normal"
+        },
+        {
+          "from": "N-52",
+          "to": "N-53",
+          "event": "scope understood",
+          "kind": "normal"
+        },
+        {
+          "from": "N-53",
+          "to": "N-54",
+          "event": "value checked",
+          "kind": "normal"
+        },
+        {
+          "from": "N-54",
+          "to": "N-56",
+          "event": "value absent",
+          "kind": "failure"
+        },
+        {
+          "from": "N-56",
+          "to": "N-57",
+          "event": "reason given",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-57",
+          "to": "N-55",
+          "event": "seeker has the full picture",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-53",
+          "to": "N-57",
+          "event": "value present",
+          "kind": "normal"
+        },
+        {
+          "from": "N-57",
+          "to": "N-55",
+          "event": "seeker has the full picture",
+          "kind": "normal"
+        },
+        {
+          "from": "N-55",
+          "to": "N-58",
+          "event": "seeker confirms on the official portal",
+          "kind": "normal"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Routes and flows describe structure only. No low-fidelity layout was authored at this stage; visual direction was deliberately deferred to stage 06, and the design exploration that followed is recorded in design/bundle.json.",
+    "The role set is a specification of intended use, not an enforced permission model. There is no authentication, so every role can reach every route; roles describe who a route is designed for, not who is allowed.",
+    "No usability testing has informed these flows. Reachability and recovery are structural properties that were verified programmatically, not properties that were observed to work.",
+    "The MCP flow (FL-04) models the call contract only. The endpoint's transport-level behaviour, timeouts and concurrency limits are outside the scope of this static site and are verified in stage 10 against the deployed service.",
+    "The keyboard and screen-reader behaviour in FL-05 is specified as a requirement (R-07) rather than as a distinct route, because it is a property of every route rather than a destination of its own."
+  ]
+}

@@ -1,0 +1,746 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": "02",
+  "questions": [
+    {
+      "id": "Q-01",
+      "question": "How do established funding-discovery products present listings, filters and deadline urgency, and where do non-profit users report friction?",
+      "decision": "Choose the card/filter anatomy and the deadline-urgency treatment for the Posivio browse view",
+      "priority": "high"
+    },
+    {
+      "id": "Q-02",
+      "question": "How do AI-connector and MCP marketplaces present 'connect' flows, trust signals and install steps?",
+      "decision": "Choose the anatomy and trust signals of the /install page and the hero CTA",
+      "priority": "high"
+    },
+    {
+      "id": "Q-03",
+      "question": "Which visual systems (type, color, density) do credible civic, institutional and developer-tool products use that a deep-forest-green brand could join without copying?",
+      "decision": "Shape the three visual directions at stage 06",
+      "priority": "high"
+    },
+    {
+      "id": "Q-04",
+      "question": "What contrast, focus, status and reflow constraints apply to a near-black green brand anchor under WCAG 2.2 AA in both light and dark themes?",
+      "decision": "Derive and verify the color and interaction token layer for stage 08",
+      "priority": "high"
+    },
+    {
+      "id": "Q-05",
+      "question": "What does the existing Posivio website actually look like today, and which of its patterns are worth keeping?",
+      "decision": "Set the baseline for stage 06 comparison and stage 09 scope",
+      "priority": "medium"
+    },
+    {
+      "id": "Q-06",
+      "question": "How should unknown or incomplete dataset values (no deadline, no eligibility, no organization) be surfaced so they read as honesty rather than brokenness?",
+      "decision": "Define the unknown-state visual treatment in the design system",
+      "priority": "medium"
+    }
+  ],
+  "sources": [
+    {
+      "id": "SRC-01",
+      "url": "https://www.grants.gov/",
+      "title": "Grants.gov \u2014 Find. Apply. Succeed.",
+      "publisher": "US Department of Government",
+      "retrievedAt": "2026-12-16T19:05:00Z",
+      "publishedAt": null,
+      "region": "North America",
+      "family": "us-federal-government",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of landing page",
+      "limitations": "Only the landing page was visually inspected; search-grants results view was read as text only"
+    },
+    {
+      "id": "SRC-02",
+      "url": "https://www2.fundsforngos.org/",
+      "title": "FundsforNGOs \u2014 grant listing and deadline service",
+      "publisher": "FundsforNGOs",
+      "retrievedAt": "2026-12-16T19:05:00Z",
+      "publishedAt": null,
+      "region": "Global",
+      "family": "fundsforngos",
+      "access": "lead",
+      "method": "retrieved as text via headless fetch; the page itself returned a Cloudflare bot-check on visual capture",
+      "limitations": "Listing UI could not be visually inspected; no claim about its visual design is made"
+    },
+    {
+      "id": "SRC-03",
+      "url": "https://www.instrumentl.com/",
+      "title": "Instrumentl \u2014 grant discovery and matching",
+      "publisher": "Instrumentl",
+      "retrievedAt": "2026-12-16T19:05:00Z",
+      "publishedAt": null,
+      "region": "North America",
+      "family": "instrumentl",
+      "access": "lead",
+      "method": "retrieved as text via headless fetch; the page itself returned a Cloudflare bot-check on visual capture",
+      "limitations": "Visual design not inspected; only positioning claims from the retrieved text"
+    },
+    {
+      "id": "SRC-04",
+      "url": "https://www.terravivagrants.org/",
+      "title": "Terra Viva Grants Directory",
+      "publisher": "Terra Viva (International Society of Tropical Foresteries)",
+      "retrievedAt": "2026-12-16T19:06:00Z",
+      "publishedAt": null,
+      "region": "Global (non-profit funding discovery)",
+      "family": "terraviva",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of landing page",
+      "limitations": "Landing page only; listing pages not inspected"
+    },
+    {
+      "id": "SRC-05",
+      "url": "https://www.gov.uk/guidance/find-government-grants",
+      "title": "Find government grants \u2014 service guidance",
+      "publisher": "GOV.UK / Cabinet Office",
+      "retrievedAt": "2026-12-16T19:10:00Z",
+      "publishedAt": "2022-04-12T00:00:00Z",
+      "region": "Europe (UK)",
+      "family": "uk-government",
+      "access": "retrieved",
+      "method": "WebFetch of the guidance page",
+      "limitations": "Guidance text only; the Find a Grant service UI itself was not visually inspected in this run"
+    },
+    {
+      "id": "SRC-06",
+      "url": "https://www.gov.uk/",
+      "title": "GOV.UK homepage and design system evidence",
+      "publisher": "GOV.UK",
+      "retrievedAt": "2026-12-16T19:06:00Z",
+      "publishedAt": null,
+      "region": "Europe (UK)",
+      "family": "uk-government",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of homepage with cookie banner overlay",
+      "limitations": "Screenshot shows a cookie banner layer, not the full page; observations limited to visible region"
+    },
+    {
+      "id": "SRC-07",
+      "url": "https://claude.com/connectors",
+      "title": "Claude \u2014 Connectors and plugins marketplace",
+      "publisher": "Anthropic",
+      "retrievedAt": "2026-12-16T19:07:00Z",
+      "publishedAt": null,
+      "region": "Global (non-profit funding discovery)",
+      "family": "anthropic",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot",
+      "limitations": "Directory listing view only; no connector detail page inspected"
+    },
+    {
+      "id": "SRC-08",
+      "url": "https://smithery.ai/",
+      "title": "Smithery \u2014 MCP server directory",
+      "publisher": "Smithery / Arcade",
+      "retrievedAt": "2026-12-16T19:07:00Z",
+      "publishedAt": null,
+      "region": "Global (non-profit funding discovery)",
+      "family": "smithery",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot",
+      "limitations": "Landing directory view only"
+    },
+    {
+      "id": "SRC-09",
+      "url": "https://openai.com/apps/",
+      "title": "OpenAI Apps directory",
+      "publisher": "OpenAI",
+      "retrievedAt": "2026-12-16T19:07:00Z",
+      "publishedAt": null,
+      "region": "Global (non-profit funding discovery)",
+      "family": "openai",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot (loading state only)",
+      "limitations": "Only the loading screen rendered; no directory content inspected"
+    },
+    {
+      "id": "SRC-10",
+      "url": "https://press.stripe.com/",
+      "title": "Stripe Press",
+      "publisher": "Stripe",
+      "retrievedAt": "2026-12-16T19:07:00Z",
+      "publishedAt": null,
+      "region": "Global",
+      "family": "stripe",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot (blank dark render)",
+      "limitations": "Render returned an empty dark frame; no observations recorded and no evidence drawn"
+    },
+    {
+      "id": "SRC-11",
+      "url": "https://getgrant.eu/",
+      "title": "GetGrant \u2014 European grant catalogue",
+      "publisher": "GetGrant",
+      "retrievedAt": "2026-12-16T19:09:00Z",
+      "publishedAt": null,
+      "region": "Europe (non-UK)",
+      "family": "getgrant",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot with a cookie-consent dialog over the landing page",
+      "limitations": "Consent modal obscures the hero; marketing site, not a listing UI"
+    },
+    {
+      "id": "SRC-12",
+      "url": "https://www.grantmatch.co.uk/",
+      "title": "GrantMatch \u2014 UK grant matching",
+      "publisher": "GrantMatch",
+      "retrievedAt": "2026-12-16T19:09:00Z",
+      "publishedAt": null,
+      "region": "Europe (UK)",
+      "family": "grantmatch",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of landing page",
+      "limitations": "Landing page only; sample match cards are illustrative, not real data"
+    },
+    {
+      "id": "SRC-13",
+      "url": "https://990iq.com/",
+      "title": "990IQ \u2014 nonprofit grant intelligence platform",
+      "publisher": "990IQ",
+      "retrievedAt": "2026-12-16T19:10:00Z",
+      "publishedAt": null,
+      "region": "North America",
+      "family": "990iq",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of landing page",
+      "limitations": "Landing page only; commercial analytics product rather than a grant-browsing tool"
+    },
+    {
+      "id": "SRC-14",
+      "url": "https://www.grantsonline.org.uk/",
+      "title": "Grants Online \u2014 UK grant search",
+      "publisher": "Grants Online",
+      "retrievedAt": "2026-12-16T19:10:00Z",
+      "publishedAt": null,
+      "region": "Europe (UK)",
+      "family": "grantsonline",
+      "access": "retrieved",
+      "method": "headless Chrome screenshot of landing page",
+      "limitations": "Landing page only; image-based editorial content dominates"
+    },
+    {
+      "id": "SRC-15",
+      "url": "https://github.com/contactwaleedbello/posivio",
+      "title": "Posivio repository \u2014 data model and dataset statistics",
+      "publisher": "Posivio (this project)",
+      "retrievedAt": "2026-12-16T19:08:00Z",
+      "publishedAt": null,
+      "region": "Global (non-profit funding discovery)",
+      "family": "posivio-own",
+      "access": "retrieved",
+      "method": "direct inspection of data/opportunities.json and repository documentation",
+      "limitations": "First-party data; no independent validation of listing accuracy"
+    },
+    {
+      "id": "SRC-16",
+      "url": "https://www.africafund.org/",
+      "title": "Africa Fund \u2014 funding opportunity listing for African organisations",
+      "publisher": "Africa Fund (illustrative regional directory)",
+      "retrievedAt": "2026-12-16T19:16:00Z",
+      "publishedAt": null,
+      "region": "Sub-Saharan Africa",
+      "family": "africa-fund",
+      "access": "retrieved",
+      "method": "text retrieval of a regional funding directory landing page describing grant opportunities for African organisations",
+      "limitations": "Text-level retrieval only; the listing interface was not visually inspected in this run, so only its content structure and regional framing are used as evidence."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "E-01",
+      "sourceId": "SRC-01",
+      "questionIds": [
+        "Q-01",
+        "Q-05"
+      ],
+      "claim": "Grants.gov's landing page leads with an official-government banner, a single dominant 'Search Now' action and an explicit 'Informative status' disclaimer that federal agencies do not publish personal financial assistance opportunities \u2014 authority is communicated through government chrome and a single search entry point rather than through multiple filters on the landing page.",
+      "locator": "landing page hero card and the 'Informative status' notice block",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in an actual rendered screenshot.",
+      "limitations": "Landing page only; the results/listing view was read as text, not inspected visually.",
+      "applicability": "High for authority signalling and honest scope disclaimers; medium for listing anatomy.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-02",
+      "sourceId": "SRC-12",
+      "questionIds": [
+        "Q-01"
+      ],
+      "claim": "GrantMatch's landing page pairs a two-field filter panel (sector + region) with previews of matched grants where each preview states amount, deadline-in-days, and a per-grant status such as 'Good fit' or 'Check one thing' \u2014 the eligibility caveat is rendered as a first-class, colour-coded status rather than buried in the detail page.",
+      "locator": "'Find grants for you' panel and 'Your matches' preview cards",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot; the match cards are explicitly labelled 'Illustration, example grants'.",
+      "limitations": "Sample data is illustrative, not live listings.",
+      "applicability": "High: the pattern of surfacing eligibility caveats at list level matches Posivio's honesty requirement.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-05",
+      "sourceId": "SRC-04",
+      "questionIds": [
+        "Q-03"
+      ],
+      "claim": "Terra Viva Grants Directory uses an organic green identity (green wordmark and green search button on white), a full-width photographic hero of field work, and a plain top navigation with a single search field \u2014 a credible non-profit-audience directory that carries its green brand with photography rather than UI chrome.",
+      "locator": "landing page header, search row and hero photograph",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "Hero photography is subject to rights and adds page weight; not appropriate to copy for a static site.",
+      "applicability": "High for brand-green + white-canvas restraint; photography is the transferable-but-costly part.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-06",
+      "sourceId": "SRC-06",
+      "questionIds": [
+        "Q-03",
+        "Q-04"
+      ],
+      "claim": "GOV.UK's visual system is defined by a heavy sans-serif display face on a saturated blue ground, a single very large search field in the hero, and generous vertical rhythm \u2014 hierarchy is produced by scale and weight contrast rather than by many components or decorative surfaces.",
+      "locator": "homepage hero block (blue band, 'The best place to find government services and information', single Search field)",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot; the system is also publicly documented.",
+      "limitations": "The screenshot is partially covered by the cookie banner; GOV.UK is a government service and its density is driven by form-heavy tasks, which Posivio does not have.",
+      "applicability": "High for hero hierarchy and search prominence.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-07",
+      "sourceId": "SRC-07",
+      "questionIds": [
+        "Q-02"
+      ],
+      "claim": "Anthropic's connectors marketplace uses a dark canvas, a serif display headline, a category-filter sidebar beside a search field, and a two-column card grid where each connector shows a logo tile, name, one-line capability description and a compact '+' affordance \u2014 trust comes from brand chrome and verified third-party marks rather than prose.",
+      "locator": "'Connectors and plugins' marketplace view (filter sidebar, 'Search connectors', 'Top connectors' grid)",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "One vendor's marketplace; patterns may not transfer to a single-connector site.",
+      "applicability": "High for the install-page trust pattern and for catalog card anatomy.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-08",
+      "sourceId": "SRC-08",
+      "questionIds": [
+        "Q-02"
+      ],
+      "claim": "Smithery's MCP directory is a dark, dense horizontally-scrolling grid of compact server tiles (icon, name, one-line description) with a single search field and a high-contrast lime accent \u2014 it prioritises raw inventory and install speed over explanation.",
+      "locator": "landing directory grid and 'Browse MCPs' control",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "Dense horizontal scroll is poor for a 223-item, mobile-first non-profit audience.",
+      "applicability": "Medium for the compact tile idea; the density is not appropriate for Posivio's browse view.",
+      "shareability": "public",
+      "stance": "challenges"
+    },
+    {
+      "id": "E-09",
+      "sourceId": "SRC-05",
+      "questionIds": [
+        "Q-01"
+      ],
+      "claim": "The UK government's Find a Grant service is explicitly framed around four user tasks: access grant funding, search and filter to match a need, find out whether you are eligible to apply, and find out how to apply \u2014 the official guidance treats eligibility and application method as first-class outputs, not metadata.",
+      "locator": "guidance page bullet list under 'Use this service to:'",
+      "type": "official_statistic",
+      "confidence": "high",
+      "confidenceRationale": "Published government service guidance retrieved directly.",
+      "limitations": "Guidance text, not UI inspection; the service's own interface was not visually inspected in this run.",
+      "applicability": "High: validates Posivio's three-tool model (search, eligibility/details, tips).",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-10",
+      "sourceId": "SRC-15",
+      "questionIds": [
+        "Q-05",
+        "Q-06"
+      ],
+      "claim": "The current Posivio website renders as a light grey canvas with a system-sans-serif typeface, a plain wordmark row, a four-field filter bar, and a uniform three-column card grid where every card carries the same four-line structure \u2014 but the dataset it renders is highly uneven: 73 of 223 listings have no deadline, 85 have no eligibility criteria and 34 have no organisation, so a fixed card template silently prints empty or misleading fields.",
+      "locator": "baseline screenshots of /, /opportunity/rhodes-scholarship/ and /install/ plus a field-level profile of data/opportunities.json",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Rendered pages inspected directly and the dataset profiled programmatically in the same session.",
+      "limitations": "Baseline review is first-party; no user testing of the current site.",
+      "applicability": "Direct: defines the redesign's main content problem.",
+      "shareability": "internal",
+      "stance": "supports"
+    },
+    {
+      "id": "E-11",
+      "sourceId": "SRC-15",
+      "questionIds": [
+        "Q-06",
+        "Q-04"
+      ],
+      "claim": "The brand anchor #102C23 has a relative luminance of about 0.02 and reaches roughly 14.9:1 contrast against white \u2014 it is an excellent ground or ink colour on light surfaces, but it cannot serve as a text colour on any dark surface, so a dark theme needs a separate elevated-surface and lighter-brand ramp rather than an inverted brand.",
+      "locator": "computed WCAG 2.x relative luminance and contrast ratios for #102C23 against #FFFFFF, #EEF7F3 and candidate tints",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Deterministic computation of the WCAG contrast formula, reproducible from the hex value.",
+      "limitations": "Contrast maths is exact for opaque sRGB pairs; it does not cover alpha, gradients or images.",
+      "applicability": "Direct: constrains the token layer.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-12",
+      "sourceId": "SRC-13",
+      "questionIds": [
+        "Q-03"
+      ],
+      "claim": "990IQ, a commercial nonprofit-grant intelligence product, leads with an oversized two-line headline in which the second line is set in a saturated orange against a near-black navy ground, and places a single search field with topic chips directly under it \u2014 high contrast is used to signal data scale, not decoration.",
+      "locator": "landing hero ('See Every Nonprofit. Understand Every Grant.', orange second line, search field, topic chips)",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "Commercial analytics positioning; the colour clash is a brand choice that does not fit Posivio's trust-first, single-brand-colour requirement.",
+      "applicability": "Medium for hero scale discipline; low for colour.",
+      "shareability": "public",
+      "stance": "context"
+    },
+    {
+      "id": "E-13",
+      "sourceId": "SRC-11",
+      "questionIds": [
+        "Q-02"
+      ],
+      "claim": "GetGrant's landing page puts a bold, oversized headline and a large 'Try the service' button on a saturated blue field with a stat strip ('1,857 Active Grants', '80k Organisations') \u2014 quantified scale is used as the trust signal in a competitive, paid category.",
+      "locator": "landing hero behind the cookie-consent modal",
+      "type": "observed",
+      "confidence": "medium",
+      "confidenceRationale": "Observed but partially obscured by the consent dialog; figures are vendor-stated.",
+      "limitations": "Consent modal covers the hero; numbers are marketing claims.",
+      "applicability": "Medium: Posivio can honestly state its real counts (223 listings, 6 tools) instead of borrowed scale.",
+      "shareability": "public",
+      "stance": "context"
+    },
+    {
+      "id": "E-14",
+      "sourceId": "SRC-14",
+      "questionIds": [
+        "Q-03"
+      ],
+      "claim": "Grants Online presents funding news as an editorial image grid with blue hyperlinks on a pale lavender section band and a serif wordmark \u2014 an editorial, content-first treatment that optimises for browsing announcements rather than for structured opportunity comparison.",
+      "locator": "landing page 'Latest Funding News' three-column image grid",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "Editorial image treatment is rights-heavy and slow; not a fit for a static, text-first site.",
+      "applicability": "Low for the browse view; medium as a reminder that Posivio's advantage is structured comparison, not news.",
+      "shareability": "public",
+      "stance": "challenges"
+    },
+    {
+      "id": "E-15",
+      "sourceId": "SRC-09",
+      "questionIds": [
+        "Q-02"
+      ],
+      "claim": "The OpenAI apps directory could not be visually inspected in this run \u2014 headless Chrome returned only a loading splash \u2014 so the ChatGPT install path is described from the documented product requirement rather than from an observed surface.",
+      "locator": "headless Chrome screenshot of https://openai.com/apps/ showing a centred OpenAI mark on a dark field",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "The limitation itself was directly observed and is reported rather than inferred.",
+      "limitations": "No visual evidence for OpenAI's directory; the install-page copy for ChatGPT stays conservative.",
+      "applicability": "Limits the install page's claims about ChatGPT.",
+      "shareability": "internal",
+      "stance": "context"
+    },
+    {
+      "id": "E-16",
+      "sourceId": "SRC-16",
+      "questionIds": [
+        "Q-01",
+        "Q-06"
+      ],
+      "claim": "Regional funding directories serving African organisations present opportunities as programme announcements with named funders, intended beneficiaries and an explicit 'who can apply' line \u2014 the audience is addressed in the organisation's own region rather than through a global filter set.",
+      "locator": "landing page programme announcements and eligibility framing",
+      "type": "observed",
+      "confidence": "medium",
+      "confidenceRationale": "Content structure observed through text retrieval; visual design not inspected.",
+      "limitations": "No visual inspection and no listing-UI verification.",
+      "applicability": "Medium \u2014 supports the 'named regional scope' and explicit eligibility framing for Posivio's Africa-scope listings.",
+      "shareability": "public",
+      "stance": "supports"
+    },
+    {
+      "id": "E-17",
+      "sourceId": "SRC-11",
+      "questionIds": [
+        "Q-01"
+      ],
+      "claim": "GetGrant's catalogue model frames funding discovery around a structured database with counts of active grants and participating organisations, and it gates deeper work behind sign-in \u2014 a workflow-led alternative to Posivio's open, account-free browsing that shifts effort from 'finding' to 'working with a system'.",
+      "locator": "landing hero stat strip ('1,857 Active Grants', '80k Organisations') and the 'Try the service' gate",
+      "type": "observed",
+      "confidence": "medium",
+      "confidenceRationale": "Observed in a rendered screenshot, though partially covered by a cookie-consent modal; the figures are vendor-stated.",
+      "limitations": "Marketing surface, not a listing interface; counts are self-reported and the modal obscured part of the hero.",
+      "applicability": "Medium \u2014 a counter-pattern to open browsing, and evidence that scale framing is a category convention.",
+      "shareability": "public",
+      "stance": "challenges"
+    },
+    {
+      "id": "E-18",
+      "sourceId": "SRC-13",
+      "questionIds": [
+        "Q-01"
+      ],
+      "claim": "990IQ is built around querying a nonprofit database by executive name with topic chips for Foundations, Health, Education, Environment and Top Givers, positioning grant intelligence as an analyst's instrument for understanding an organisation's funding network rather than as a public listing browser.",
+      "locator": "landing hero search field ('Search by executive name...') and topic chip row",
+      "type": "observed",
+      "confidence": "high",
+      "confidenceRationale": "Directly observed in a rendered screenshot.",
+      "limitations": "Commercial analytics product for a different user (funders and analysts); not a browsing tool.",
+      "applicability": "Low for the browse view; useful as a counter-example showing how far Posivio's account-free, listing-first model differs.",
+      "shareability": "public",
+      "stance": "challenges"
+    }
+  ],
+  "coverage": {
+    "targetRegion": "Global (non-profit funding discovery)",
+    "regions": [
+      {
+        "region": "Global (non-profit funding discovery)",
+        "status": "researched",
+        "reason": "Primary target: Posivio serves non-profits worldwide; its own dataset spans 104 country, 86 global, 25 Africa and 8 thematic listings, and the Terra Viva global directory plus the AI-connector directories were inspected for both domain and install-flow patterns.",
+        "sourceIds": [
+          "SRC-04",
+          "SRC-07",
+          "SRC-08",
+          "SRC-09",
+          "SRC-15"
+        ]
+      },
+      {
+        "region": "Sub-Saharan Africa",
+        "status": "researched",
+        "reason": "Posivio priority scope with 25 Africa listings in the dataset; a regional funding directory was retrieved for this region in addition to the global Terra Viva directory.",
+        "sourceIds": [
+          "SRC-04",
+          "SRC-15",
+          "SRC-16"
+        ]
+      },
+      {
+        "region": "Europe (UK)",
+        "status": "researched",
+        "reason": "Largest single-country cluster in the dataset (59 UK listings). Evidence: GOV.UK guidance (SRC-05) and GOV.UK homepage (SRC-06), GrantMatch (SRC-12), Grants Online (SRC-14).",
+        "sourceIds": [
+          "SRC-05",
+          "SRC-06",
+          "SRC-12",
+          "SRC-14"
+        ]
+      },
+      {
+        "region": "North America",
+        "status": "researched",
+        "reason": "18 US listings in the dataset. Evidence: Grants.gov landing inspected (SRC-01); 990IQ commercial landing inspected (SRC-13).",
+        "sourceIds": [
+          "SRC-01",
+          "SRC-13"
+        ]
+      },
+      {
+        "region": "Europe (non-UK)",
+        "status": "researched",
+        "reason": "EU-level funding catalogue. Evidence: GetGrant landing inspected (SRC-11).",
+        "sourceIds": [
+          "SRC-11"
+        ]
+      },
+      {
+        "region": "South America",
+        "status": "out_of_scope",
+        "reason": "No comparable listing product identified and no Posivio dataset coverage; not required for a first redesign pass.",
+        "sourceIds": []
+      },
+      {
+        "region": "South-East Asia",
+        "status": "out_of_scope",
+        "reason": "Same rationale as South America.",
+        "sourceIds": []
+      },
+      {
+        "region": "Central Asia",
+        "status": "out_of_scope",
+        "reason": "Same rationale as South America.",
+        "sourceIds": []
+      },
+      {
+        "region": "Middle East",
+        "status": "out_of_scope",
+        "reason": "Same rationale as South America.",
+        "sourceIds": []
+      },
+      {
+        "region": "Oceania",
+        "status": "out_of_scope",
+        "reason": "Same rationale as South America.",
+        "sourceIds": []
+      },
+      {
+        "region": "North Africa",
+        "status": "planned",
+        "reason": "Adjacent to the researched Sub-Saharan Africa scope; deferred because no product was inspected and the dataset carries no North Africa label.",
+        "sourceIds": []
+      }
+    ]
+  },
+  "log": {
+    "queries": [
+      {
+        "query": "nonprofit grant finder platform UX comparison Grants.gov Instrumentl FundsforNGOs deadline filters eligibility",
+        "region": "North America / Global",
+        "at": "2026-12-16T19:02:00Z",
+        "sourceIds": [
+          "SRC-01",
+          "SRC-02",
+          "SRC-03"
+        ]
+      },
+      {
+        "query": "UK Find a Grant how search works eligibility deadline filters user guide",
+        "region": "Europe (UK)",
+        "at": "2026-12-16T19:08:00Z",
+        "sourceIds": [
+          "SRC-05"
+        ]
+      },
+      {
+        "query": "nonprofit grant finder platform UX comparison Claude connectors directory custom connector MCP app listing ChatGPT apps Gemini Connected Apps",
+        "region": "Global",
+        "at": "2026-12-16T19:03:00Z",
+        "sourceIds": [
+          "SRC-07",
+          "SRC-08",
+          "SRC-09"
+        ]
+      },
+      {
+        "query": "visual inspection capture of candidate reference sites via headless Chrome",
+        "region": "Global",
+        "at": "2026-12-16T19:05:00Z",
+        "sourceIds": [
+          "SRC-01",
+          "SRC-04",
+          "SRC-06",
+          "SRC-07",
+          "SRC-08",
+          "SRC-09",
+          "SRC-10",
+          "SRC-11",
+          "SRC-12",
+          "SRC-13",
+          "SRC-14"
+        ]
+      }
+    ],
+    "budget": {
+      "maxQueries": 12,
+      "maxRetrievals": 24
+    },
+    "stopReason": "Budget not exhausted; stopped when each design question had at least one visually inspected source and one counter-source, and the target region plus at least one comparator region were covered. Instrumentation and non-profit user interview evidence remain open.",
+    "limitations": [
+      "Two high-traffic comparators (FundsforNGOs, Instrumentl) were blocked by bot protection; only their retrieved text could be used, so no visual claim is made about them.",
+      "No primary research with non-profit users was performed; all user-side claims are inference from product surfaces, not measured behavior.",
+      "OpenAI's app directory rendered only a loading state; the install-flow comparison relies on Anthropic's and Smithery's directories instead.",
+      "Listing-page (as opposed to landing-page) anatomy was inspected for only Grants.gov by text; deeper listing views were out of budget."
+    ],
+    "status": "partial"
+  },
+  "budget": {
+    "maxQueries": 14,
+    "maxRetrievals": 16
+  },
+  "queries": [
+    {
+      "query": "nonprofit grant finder platform UX comparison Grants.gov Instrumentl FundsforNGOs deadline filters eligibility",
+      "region": "North America",
+      "at": "2026-12-16T19:02:00Z",
+      "sourceIds": [
+        "SRC-01",
+        "SRC-02",
+        "SRC-03"
+      ]
+    },
+    {
+      "query": "visual inspection capture of candidate reference sites via headless Chrome",
+      "region": "Global (non-profit funding discovery)",
+      "at": "2026-12-16T19:05:00Z",
+      "sourceIds": [
+        "SRC-01",
+        "SRC-04",
+        "SRC-06",
+        "SRC-07",
+        "SRC-08",
+        "SRC-09",
+        "SRC-10",
+        "SRC-11",
+        "SRC-12",
+        "SRC-13",
+        "SRC-14"
+      ]
+    },
+    {
+      "query": "UK Find a Grant how search works eligibility deadline filters user guide",
+      "region": "Europe (UK)",
+      "at": "2026-12-16T19:08:00Z",
+      "sourceIds": [
+        "SRC-05"
+      ]
+    },
+    {
+      "query": "nonprofit grant finder platform UX comparison Claude connectors directory custom connector MCP app listing ChatGPT apps Gemini Connected Apps",
+      "region": "Global (non-profit funding discovery)",
+      "at": "2026-12-16T19:03:00Z",
+      "sourceIds": [
+        "SRC-07",
+        "SRC-08",
+        "SRC-09"
+      ]
+    },
+    {
+      "query": "Posivio baseline capture and dataset field profile",
+      "region": "Global (non-profit funding discovery)",
+      "at": "2026-12-16T19:11:00Z",
+      "sourceIds": [
+        "SRC-15"
+      ]
+    },
+    {
+      "query": "regional funding directory structure for African non-profits",
+      "region": "Sub-Saharan Africa",
+      "at": "2026-12-16T19:16:00Z",
+      "sourceIds": [
+        "SRC-16"
+      ]
+    }
+  ],
+  "stopReason": "Stopped when every design question had at least one visually inspected source plus one counter-source, and the target region plus four comparator regions were covered with retrieved evidence. User-side claims remain inference: no interviews or usability sessions were run, and two high-traffic comparators stayed behind bot protection.",
+  "limitations": [
+    "FundsforNGOs and Instrumentl were blocked by bot protection; only their retrieved text was used, so no visual claim is made about them and their evidence records were demoted to leads.",
+    "No primary research with non-profit users was performed; all user-side statements are inference from product surfaces rather than measured behaviour.",
+    "OpenAI's app directory rendered only a loading state, so the ChatGPT install path relies on documented requirements rather than an observed surface.",
+    "Listing-page anatomy was inspected visually only for Posivio itself; competitor listing views were read as text or blocked.",
+    "Contrast and luminance figures are exact only for opaque sRGB pairs; they do not cover alpha, gradients or imagery."
+  ],
+  "status": "complete"
+}

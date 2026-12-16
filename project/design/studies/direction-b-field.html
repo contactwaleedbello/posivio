@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction B — The Field</title>
+<style>
+  /* DIRECTION B: "The Field" — warm civic, generous, human, large type and air.
+     Hypothesis: the audience is field-based NGOs; warmth and dignity come from
+     space, colour and a humanist scale, not from photography. */
+
+  :root{
+    --brand:#102C23;
+    --brand-tint:#1B5642;
+    --sand:#F6F1E7;
+    --sand-2:#EFE7D8;
+    --paper:#FFFDF8;
+    --ink:#13211C;
+    --muted:#5A635B;
+    --green:#16503C;
+    --green-wash:#E8F0EA;
+    --amber:#8A5A00;
+    --amber-wash:#F7EDD8;
+    --line:#DCD3C2;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--sand);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+
+  header{background:var(--paper);border-bottom:1px solid var(--line)}
+  .head{display:flex;align-items:center;justify-content:space-between;padding:20px 0}
+  .brand{display:flex;align-items:center;gap:11px;color:var(--brand);text-decoration:none}
+  .mark{width:26px;height:26px;border-radius:50%;background:var(--brand);position:relative;flex:none}
+  .mark::after{content:"";position:absolute;inset:7px 6px auto 6px;height:12px;background:var(--sand);border-radius:50% 50% 50% 50%/60% 60% 40% 40%}
+  .brand b{font-family:var(--display);font-size:24px;font-weight:600;letter-spacing:-.01em}
+  nav{display:flex;gap:28px;font-size:15px}
+  nav a{color:var(--ink);text-decoration:none}
+  nav a.cta{background:var(--brand);color:#FBF8F0;padding:10px 18px;border-radius:999px;font-weight:600;font-size:14px}
+
+  /* hero: warm, open, large */
+  .hero{background:var(--brand);color:#F4F1E6;padding:68px 0 76px;position:relative;overflow:hidden}
+  .hero::after{content:"";position:absolute;right:-140px;top:-160px;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle at 30% 30%, rgba(111,183,154,.30), rgba(16,44,35,0) 68%)}
+  .hero .wrap{position:relative;z-index:1;max-width:900px;text-align:center}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9FC7B2;margin:0 0 18px}
+  h1{font-family:var(--display);font-size:clamp(38px,5.4vw,62px);line-height:1.05;letter-spacing:-.02em;font-weight:600;margin:0 0 20px;max-width:16ch}
+  .lede{font-size:19px;max-width:60ch;margin:0 auto 30px;color:#D7E3DA}
+  .searchrow{display:flex;max-width:640px;margin:0 auto;background:#FFFDF8;border-radius:999px;padding:6px;gap:6px;box-shadow:0 14px 34px rgba(6,20,15,.28)}
+  .searchrow input{flex:1;border:0;background:transparent;padding:14px 18px;font-size:16px;font-family:var(--sans);color:var(--ink);outline:none}
+  .searchrow button{border:0;border-radius:999px;background:var(--brand-tint);color:#F4F1E6;font-family:var(--sans);font-size:15px;font-weight:600;padding:14px 26px;cursor:pointer}
+  .themes{margin-top:22px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .themes a{font-size:14px;color:#CBE0D3;text-decoration:none;border-bottom:1px solid rgba(203,224,211,.45);padding-bottom:2px}
+  .figures{display:flex;gap:0;justify-content:center;margin-top:44px;border-top:1px solid rgba(244,241,230,.2);padding-top:26px;flex-wrap:wrap}
+  .figures div{padding:0 34px;border-right:1px solid rgba(244,241,230,.16)}
+  .figures div:last-child{border-right:0}
+  .figures b{display:block;font-family:var(--display);font-size:38px;line-height:1;color:#F4F1E6}
+  .figures span{font-size:13px;color:#9FC7B2;letter-spacing:.04em}
+
+  /* toolbar */
+  .toolbar{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .bar{display:flex;align-items:center;gap:14px;padding:15px 0;flex-wrap:wrap}
+  .bar select{font-family:var(--sans);font-size:14px;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink)}
+  .bar .pill{font-size:13px;color:var(--muted);background:var(--sand-2);padding:8px 14px;border-radius:999px}
+  .bar .grow{flex:1}
+  .bar a{font-size:13px;color:var(--green)}
+
+  /* cards */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;padding:38px 0 20px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:12px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .pill{font-size:11px;letter-spacing:.09em;text-transform:uppercase;padding:5px 10px;border-radius:999px;background:var(--green-wash);color:var(--green);font-weight:600}
+  .pill.type{background:var(--sand-2);color:var(--muted)}
+  .card h3{font-family:var(--display);font-size:23px;line-height:1.22;font-weight:600;margin:0;letter-spacing:-.01em}
+  .org{font-size:14px;color:var(--muted)}
+  .desc{font-size:14.5px;color:#3D463F;margin:0}
+  .facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:2px;border-top:1px solid var(--line);padding-top:14px}
+  .facts div{display:flex;flex-direction:column;gap:3px}
+  .facts dt{font-size:11px;letter-spacing:.11em;text-transform:uppercase;color:var(--muted)}
+  .facts dd{margin:0;font-size:15px;font-weight:600}
+  .facts dd.money{font-family:var(--display);font-size:19px;font-weight:600}
+  .note{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .note i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block;flex:none}
+  .note.rolling i{background:var(--amber)}
+  .note.unknown i{background:transparent;border:1.5px dashed var(--amber)}
+  .note.listing i{background:var(--amber)}
+  .cta{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+  .cta a{font-size:15px;font-weight:600;color:var(--green);text-decoration:none}
+  .cta span{font-size:12px;color:var(--muted)}
+  .banner{background:var(--amber-wash);border:1px solid #E4D3AC;border-radius:14px;padding:18px 22px;margin:12px 0 8px;font-size:14.5px;color:#5C4410}
+  footer{background:var(--brand);color:#C6D8CC;margin-top:44px;padding:36px 0 46px;font-size:14px}
+  footer b{color:#F4F1E6}
+  @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:680px){
+    .grid{grid-template-columns:1fr;gap:16px}
+    .facts{grid-template-columns:1fr;gap:10px}
+    .facts dd.money{font-size:17px}
+    .card{padding:20px;border-radius:14px}
+    h1{font-size:34px}
+    .lede{font-size:17px}
+    .figures div{padding:0 18px}
+    .figures b{font-size:30px}
+    nav a:not(.cta){display:none}
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <a class="brand" href="#"><span class="mark" aria-hidden="true"></span><b>Posivio</b></a>
+      <nav><a href="#">Browse</a><a href="#">Install</a><a href="#">GitHub</a><a class="cta" href="#">Connect to your AI</a></nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Funding for non-profits</p>
+      <h1>Find the funding that fits your work.</h1>
+      <p class="lede">Fellowships, grants and events for non-profits — with eligibility, deadlines and application tips. Search here, or ask Claude, ChatGPT and Gemini directly.</p>
+      <div class="searchrow">
+        <input type="search" placeholder="Try “climate”, “women in Nigeria”, “fellowship”…" aria-label="Search opportunities" />
+        <button type="button">Search</button>
+      </div>
+      <div class="themes">
+        <a href="#">Climate</a><a href="#">Education</a><a href="#">Leadership</a><a href="#">Women</a><a href="#">Entrepreneurship</a><a href="#">Community</a>
+      </div>
+      <div class="figures">
+        <div><b>223</b><span>open listings</span></div>
+        <div><b>104</b><span>countries &amp; regions</span></div>
+        <div><b>6</b><span>AI tools</span></div>
+        <div><b>0</b><span>tracking, always</span></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toolbar">
+    <div class="wrap bar">
+      <span class="pill">223 opportunities</span>
+      <select aria-label="Type"><option>All types</option><option>Grant</option><option>Fellowship</option></select>
+      <select aria-label="Scope"><option>All scopes</option><option>Global</option><option>Africa</option><option>Country</option></select>
+      <select aria-label="Sort"><option>Recommended</option><option>Deadline</option></select>
+      <span class="grow"></span>
+      <a href="#">Clear filters</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="banner"><strong>Deadlines change and some listings have none published.</strong> Where a date is missing we say so rather than guessing — always confirm on the official portal.</div>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <footer><div class="wrap"><b>Posivio</b> is free and open source (MIT). Deadlines and eligibility change — always verify on the official application portal before applying.</div></footer>
+
+<script src="./content.js"></script>
+<script>
+  const DATA = window.DATA;
+  const grid = document.getElementById("grid");
+  for (const o of DATA.opportunities) {
+    const cls = o.deadline ? "open" : (o.verify === "listing" ? "listing" : (o.deadlineLabel.includes("Rolling") ? "rolling" : "unknown"));
+    const noteText = o.verify === "verified" ? "Details checked by the community" : o.verify === "listing" ? "Source listing — portal unverified" : "Portal not yet checked";
+    const dlText = o.deadlineLabel;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="top"><span class="pill">${o.scope}</span><span class="pill type">${o.type}</span></div>
+      <h3>${o.title}</h3>
+      <div class="org">${o.org}</div>
+      <p class="desc">${o.desc}</p>
+      <dl class="facts">
+        <div><dt>Funding</dt><dd class="money">${o.funding || "Not stated"}</dd></div>
+        <div><dt>Deadline</dt><dd>${dlText}</dd></div>
+      </dl>
+      <div class="note ${cls}"><i></i>${noteText}</div>
+      <div class="cta"><a href="#">Open listing ↗</a><span>${o.eligibility.length ? o.eligibility.length + " eligibility criteria" : "eligibility not published"}</span></div>`;
+    grid.appendChild(card);
+  }
+</script>
+</body>
+</html>

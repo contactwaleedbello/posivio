@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "questions": [
+    {
+      "id": "Q-01",
+      "question": "How do established funding-discovery products present listings, filters and deadline urgency, and where do non-profit users report friction?",
+      "decision": "Choose the card/filter anatomy and the deadline-urgency treatment for the Posivio browse view",
+      "priority": "high"
+    },
+    {
+      "id": "Q-02",
+      "question": "How do AI-connector and MCP marketplaces present 'connect' flows, trust signals and install steps?",
+      "decision": "Choose the anatomy and trust signals of the /install page and the hero CTA",
+      "priority": "high"
+    },
+    {
+      "id": "Q-03",
+      "question": "Which visual systems (type, color, density) do credible civic, institutional and developer-tool products use that a deep-forest-green brand could join without copying?",
+      "decision": "Shape the three visual directions at stage 06",
+      "priority": "high"
+    },
+    {
+      "id": "Q-04",
+      "question": "What contrast, focus, status and reflow constraints apply to a near-black green brand anchor under WCAG 2.2 AA in both light and dark themes?",
+      "decision": "Derive and verify the color and interaction token layer for stage 08",
+      "priority": "high"
+    },
+    {
+      "id": "Q-05",
+      "question": "What does the existing Posivio website actually look like today, and which of its patterns are worth keeping?",
+      "decision": "Set the baseline for stage 06 comparison and stage 09 scope",
+      "priority": "medium"
+    },
+    {
+      "id": "Q-06",
+      "question": "How should unknown or incomplete dataset values (no deadline, no eligibility, no organization) be surfaced so they read as honesty rather than brokenness?",
+      "decision": "Define the unknown-state visual treatment in the design system",
+      "priority": "medium"
+    }
+  ]
+}

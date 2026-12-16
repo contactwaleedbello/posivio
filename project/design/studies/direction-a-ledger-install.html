@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — The Ledger — install</title>
+<link rel="stylesheet" href="./ledger-tokens.css" />
+<style>
+  /* The install page is a different grammar from browse (F-06): the reader is
+     setting up a tool, so this page is a procedure, not a listing. Same tokens,
+     different component: numbered steps and a copyable command. */
+  .install .wrap { padding-top: 40px; padding-bottom: 30px; }
+  .install h1 { font-size: 40px; max-width: 18ch; }
+  .install .lede { max-width: 60ch; margin-bottom: 30px; }
+
+  .steps { counter-reset: step; border-top: 1px solid var(--rule); margin-top: 8px; }
+  .step {
+    display: grid; grid-template-columns: 56px 1fr; gap: 22px;
+    border-bottom: 1px solid var(--rule); padding: 26px 0;
+  }
+  .step::before {
+    counter-increment: step; content: counter(step);
+    font-family: var(--serif); font-size: 30px; line-height: 1; color: var(--accent);
+    border-right: 1px solid var(--rule); padding-right: 22px;
+  }
+  .step h2 { font-family: var(--sans); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .step h3 { font-family: var(--serif); font-size: 21px; font-weight: 600; margin: 0 0 10px; color: var(--ink); }
+  .step p { margin: 0 0 14px; color: var(--ink-2); font-size: 15px; max-width: 68ch; }
+  .step pre {
+    margin: 0; background: var(--bg-2); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+    padding: 14px 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; color: var(--ink);
+  }
+  .copyrow { display: flex; align-items: stretch; max-width: 640px; }
+  .copyrow pre { flex: 1; margin: 0; border-right: 0; }
+  .copyrow button {
+    font-family: var(--sans); font-size: 13px; font-weight: 600; padding: 0 18px;
+    background: var(--ink); color: var(--on-brand); border: 1px solid var(--ink); cursor: pointer;
+  }
+  .hosts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .hosts a {
+    font-size: 14px; color: var(--ink); text-decoration: none;
+    border: 1px solid var(--rule); padding: 9px 15px; background: var(--surface);
+  }
+  .hosts a:hover { border-color: var(--ink); }
+  .hosts a span { color: var(--muted); font-size: 12px; margin-left: 6px; }
+
+  .note2 { border-top: 2px solid var(--rule-strong); margin-top: 10px; }
+  .note2 .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; padding-top: 26px; padding-bottom: 26px; }
+  .note2 h2 { font-family: var(--sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 10px; }
+  .note2 p { margin: 0 0 10px; font-size: 14px; color: var(--ink-2); }
+  .note2 ul { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); }
+
+  @media (max-width: 900px) {
+    .install .wrap { padding-top: 26px; }
+    .install h1 { font-size: 30px; }
+    .step { grid-template-columns: 40px 1fr; gap: 14px; }
+    .step::before { font-size: 24px; padding-right: 14px; }
+    .note2 .wrap { grid-template-columns: 1fr; gap: 22px; }
+  }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#"><b>Posivio</b><span>Funding register</span></a>
+      <nav><a href="#">Browse</a><a href="#">Register</a><a href="#">Install</a><a href="#">Source</a></nav>
+    </div>
+  </header>
+
+  <main class="install">
+    <div class="wrap">
+      <h1>Add Posivio to your AI assistant.</h1>
+      <p class="lede">Posivio is a read-only MCP server over an open dataset of non-profit funding. Ask your assistant for grants, fellowships and deadlines in plain language and get back sourced listings with live deadlines.</p>
+
+      <div class="steps">
+        <div class="step">
+          <div>
+            <h2>Step one</h2>
+            <h3>Point your assistant at the endpoint</h3>
+            <p>Add Posivio as an MCP server over HTTP. It is read-only and needs no account, key or paid plan.</p>
+            <div class="copyrow">
+              <pre id="cmd">https://posivio.example/mcp</pre>
+              <button type="button">Copy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h2>Step two</h2>
+            <h3>Connect it in your assistant</h3>
+            <p>Paste the endpoint where your assistant asks for MCP servers. It exposes six read-only tools for searching, reading and listing opportunities.</p>
+            <div class="hosts">
+              <a href="#">Claude<span>Desktop</span></a>
+              <a href="#">Claude Code<span>CLI</span></a>
+              <a href="#">ChatGPT<span>Connectors</span></a>
+              <a href="#">Gemini<span>Extensions</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="step">
+          <div>
+            <h2>Step three</h2>
+            <h3>Ask in plain language</h3>
+            <p>Ask for what fits, not for a query. The server resolves the filters for you and returns listings with their deadlines and verification state.</p>
+            <pre>Find climate fellowships for African women under 35 with deadlines this year</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="note2">
+    <div class="wrap">
+      <div>
+        <h2>What you get</h2>
+        <ul>
+          <li>223 verified-sourced opportunities</li>
+          <li>104 countries and regions</li>
+          <li>Live deadlines, not a cached PDF</li>
+          <li>No accounts, no tracking, no paid tier</li>
+        </ul>
+      </div>
+      <div>
+        <h2>What it is not</h2>
+        <p>Posivio points at official portals; it does not apply on your behalf, and it never guesses a deadline that a funder has not published.</p>
+        <p>Where the dataset has no date, the listing says so. Confirm eligibility and deadlines on the official portal before you apply.</p>
+      </div>
+    </div>
+  </div>
+
+  <footer><div class="wrap">Posivio — free and open source (MIT). Deadlines change; verify on the official portal.</div></footer>
+</body>
+</html>

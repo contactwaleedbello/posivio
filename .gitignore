@@ -9,3 +9,7 @@ dist/
 .env
 .claude/
 .workbuddy-ai/
+
+# GPFE design-taste reference captures: third-party pages reviewed as reference-only
+# evidence during stage 06. Not redistributable, so they are not tracked in git.
+project/design/references/

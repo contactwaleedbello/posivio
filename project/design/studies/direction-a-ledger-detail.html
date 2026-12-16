@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — The Ledger — opportunity detail</title>
+<link rel="stylesheet" href="./ledger-tokens.css" />
+<style>
+  /* Detail view keeps the register grammar: a ruled record sheet, not a landing page. */
+  .crumbs { border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .crumbs .wrap { padding-top: 14px; padding-bottom: 14px; font-size: 13px; color: var(--muted); }
+  .crumbs a { color: var(--accent); text-decoration: none; }
+  .crumbs span { margin: 0 8px; }
+
+  .record .wrap { display: grid; grid-template-columns: 1.35fr 0.65fr; gap: 56px; padding-top: 40px; padding-bottom: 20px; }
+  .record h1 { font-size: 40px; margin-bottom: 10px; }
+  .record .org { font-size: 15px; color: var(--muted); margin-bottom: 18px; }
+  .record .desc { font-size: 17px; line-height: 1.6; color: var(--ink-2); max-width: 62ch; margin: 0 0 26px; }
+  .section { border-top: 1px solid var(--rule); padding: 22px 0; }
+  .section h2 {
+    font-family: var(--sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; margin: 0 0 14px;
+  }
+  .section ul { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 15px; }
+  .section li { margin-bottom: 7px; }
+  .tip { font-size: 15px; color: var(--ink-2); border-left: 3px solid var(--accent); padding-left: 14px; margin: 0; }
+
+  .facts { border-top: 2px solid var(--rule-strong); }
+  .facts h2 { font-family: var(--sans); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 4px; padding-top: 18px; }
+  .facts dl { margin: 0; }
+  .facts div { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+  .facts dt { font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .facts dd { margin: 3px 0 0; font-size: 15px; color: var(--ink); }
+  .facts dd.money { font-family: var(--serif); font-size: 19px; }
+  .facts dd.deadline { font-family: var(--mono); font-size: 14px; }
+  .facts dd small { display: block; font-family: var(--sans); color: var(--muted); font-size: 12px; margin-top: 3px; }
+  .applybtn {
+    display: block; text-align: center; margin-top: 20px; padding: 14px 18px;
+    background: var(--ink); color: var(--on-brand); text-decoration: none;
+    font-weight: 600; font-size: 15px; border: 1px solid var(--ink);
+  }
+  .applybtn:hover { background: var(--accent); border-color: var(--accent); }
+  .verif {
+    margin-top: 16px; border: 1px solid var(--rule); background: var(--bg-2);
+    padding: 13px 15px; font-size: 13px; color: var(--muted);
+  }
+  .verif strong { color: var(--ink); display: block; margin-bottom: 3px; }
+  .verif.unverified { border-color: var(--warn); background: var(--warn-soft); }
+  .verif.unverified strong { color: var(--warn); }
+  .addcal { display: inline-block; margin-top: 14px; font-size: 13px; color: var(--accent); border-bottom: 1px solid currentColor; text-decoration: none; }
+
+  @media (max-width: 900px) {
+    .record .wrap { grid-template-columns: 1fr; gap: 28px; padding-top: 26px; }
+    .record h1 { font-size: 30px; }
+  }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#"><b>Posivio</b><span>Funding register</span></a>
+      <nav><a href="#">Browse</a><a href="#">Register</a><a href="#">Install</a><a href="#">Source</a></nav>
+    </div>
+  </header>
+
+  <div class="crumbs">
+    <div class="wrap">
+      <a href="#">Register</a><span>›</span><a href="#">Fellowships</a><span>›</span><span>Rhodes Scholarship</span>
+    </div>
+  </div>
+
+  <main class="record">
+    <div class="wrap">
+      <div>
+        <h1>Rhodes Scholarship</h1>
+        <div class="org">Rhodes Trust</div>
+        <div>
+          <span class="tag scope">Global</span><span class="tag">Fellowship</span>
+          <span class="tag">Postgraduate scholarship</span>
+        </div>
+        <p class="desc">Fully-funded postgraduate study at the University of Oxford for outstanding young leaders committed to making a difference in the world.</p>
+
+        <div class="section">
+          <h2>Eligibility</h2>
+          <ul>
+            <li>Age 18–23 (varies by constituency)</li>
+            <li>Academic excellence</li>
+            <li>Leadership and commitment to service</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h2>Application tips</h2>
+          <p class="tip">Demonstrate a clear through-line between your past work and your future vision for social impact.</p>
+        </div>
+
+        <div class="section">
+          <h2>Themes</h2>
+          <ul>
+            <li>Education</li>
+            <li>Leadership</li>
+          </ul>
+        </div>
+      </div>
+
+      <aside>
+        <div class="facts">
+          <h2>Record</h2>
+          <dl>
+            <div><dt>Funding</dt><dd class="money">Full tuition + living stipend</dd></div>
+            <div><dt>Deadline</dt><dd class="deadline">1 Aug 2027<small>228 days left</small></dd></div>
+            <div><dt>Status</dt><dd>Upcoming<small>Listed as upcoming in the dataset</small></dd></div>
+            <div><dt>Country</dt><dd>Not stated<small>No country published in this listing</small></dd></div>
+          </dl>
+          <a class="applybtn" href="#">Open official listing ↗</a>
+          <a class="addcal" href="#">Add deadline to calendar</a>
+          <div class="verif">
+            <strong>Details checked</strong>
+            Verified by a person against the official portal. Re-check before you apply.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="note">
+    <div class="wrap">
+      <span><strong>Verification.</strong> 47 entries are curated by the community; the rest are collected from public listings and are checked by nobody.</span>
+      <span>Always confirm deadlines and eligibility on the official portal before applying.</span>
+    </div>
+  </div>
+
+  <footer><div class="wrap">Posivio — free and open source (MIT). Deadlines change; verify on the official portal.</div></footer>
+</body>
+</html>

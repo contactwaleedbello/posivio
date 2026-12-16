@@ -1,0 +1,838 @@
+{
+  "schemaVersion": "1.0",
+  "projectId": "posivio",
+  "stage": 7,
+  "revision": 7,
+  "sequence": 19,
+  "status": "in_progress",
+  "approvals": [
+    {
+      "stage": 1,
+      "revision": 1,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "context/project-brief.md",
+          "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+        },
+        {
+          "path": "context/capabilities.json",
+          "sha256": "49c7756c09b3965387135f0025c3a6949d25cb8e8a57ed437b830999d8f8c5be"
+        },
+        {
+          "path": "context/risks.json",
+          "sha256": "9bbf405cb748b730b1c777f19ccedfe6ed34b4f94558d8e39a0e3d8dcc8927b1"
+        },
+        {
+          "path": "context/decisions.jsonl",
+          "sha256": "4f300da28e71e098bf174a0bb02646c9b7a38e7595d2ba7ce6b7b08fa0ae63ca"
+        },
+        {
+          "path": "publishing/linkedin/stage-01.md",
+          "sha256": "4264a8c20da57142af91cef8ea08f9550e5ad3ea9c7109b401d5d721948d8bf5"
+        }
+      ],
+      "gateIds": [
+        "scope",
+        "assumptions",
+        "capabilities"
+      ]
+    },
+    {
+      "stage": 2,
+      "revision": 2,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "research/questions.json",
+          "sha256": "5cd4a4e4b2442c543193c2af4a6a1d3eeae373fa3bf5aaf0470e46135e3002ec"
+        },
+        {
+          "path": "research/bundle.json",
+          "sha256": "362b729e2487d5303227c5a28d3d004c226237dca728603fc943ea6fc94df9af"
+        },
+        {
+          "path": "research/report.md",
+          "sha256": "8cc9b2e133dd3d1d404266b623254b4f7f9456d86d8a794dc5866394a2657fec"
+        },
+        {
+          "path": "publishing/linkedin/stage-02.md",
+          "sha256": "6f72d7183569c32e659a1d92e503baa6cd2f4382109c0078a5672505801f4058"
+        }
+      ],
+      "gateIds": [
+        "research-performed",
+        "traceability",
+        "coverage-limitations"
+      ]
+    },
+    {
+      "stage": 3,
+      "revision": 3,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "research/synthesis.json",
+          "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+        },
+        {
+          "path": "research/synthesis.md",
+          "sha256": "d9c23fb74894f6123f25abaf1fe3e4bf1f295622687e47f6389cc53ab2174fae"
+        },
+        {
+          "path": "publishing/linkedin/stage-03.md",
+          "sha256": "4942418caa1d2d55cd8462b4d4aae74b806cc18798926dcb781240bce3bc33e3"
+        }
+      ],
+      "gateIds": [
+        "evidence-synthesis",
+        "alternatives"
+      ]
+    },
+    {
+      "stage": 4,
+      "revision": 4,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "product/product.json",
+          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+        },
+        {
+          "path": "research/synthesis.json",
+          "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+        },
+        {
+          "path": "publishing/linkedin/stage-04.md",
+          "sha256": "ccbc892eb0911c62b10abb47f870bb268be84a9860e521391ceed9cb84e68ce2"
+        },
+        {
+          "path": "publishing/medium/stages-01-04.md",
+          "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+        }
+      ],
+      "gateIds": [
+        "requirements",
+        "success-criteria"
+      ]
+    },
+    {
+      "stage": 5,
+      "revision": 5,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "product/ux.json",
+          "sha256": "295915b46ce7a6922872ea48eb42224333883e370729dee9b1cd6d2b1d508db3"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+        },
+        {
+          "path": "publishing/linkedin/stage-05.md",
+          "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+        }
+      ],
+      "gateIds": [
+        "critical-journeys",
+        "recovery-paths"
+      ]
+    },
+    {
+      "stage": 6,
+      "revision": 6,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "manifest": [
+        {
+          "path": "design/bundle.json",
+          "sha256": "279574b431e9791ff9d64d464a130222401031774eac25b6f738ce8a561c54ac"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+        },
+        {
+          "path": "design/studies/dir-a.png",
+          "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+        },
+        {
+          "path": "design/studies/dir-a-mobile.png",
+          "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+        },
+        {
+          "path": "design/studies/dir-a-dark.png",
+          "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
+        },
+        {
+          "path": "design/studies/dir-a-detail.png",
+          "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
+        },
+        {
+          "path": "design/studies/dir-a-install.png",
+          "sha256": "1d6a857c092a51c1e334f142a072a2dcbbb9bb1b47f9304582779e44ba97017d"
+        },
+        {
+          "path": "design/studies/ledger-tokens.css",
+          "sha256": "1bd1ab81a62fc71162ef7b24e7cba36e100a7b5fcd5eeca88dacd1218b9520e9"
+        },
+        {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+        }
+      ],
+      "gateIds": [
+        "visual-directions",
+        "visual-calibration",
+        "rights-accessibility"
+      ]
+    }
+  ],
+  "packet": null,
+  "batches": [
+    {
+      "endStage": 4,
+      "revisions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "article": {
+        "path": "publishing/medium/stages-01-04.md",
+        "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+      }
+    }
+  ],
+  "history": [
+    {
+      "type": "close",
+      "expectedSequence": 0,
+      "expectedStage": 1,
+      "expectedRevision": 1,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "context/project-brief.md",
+            "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+          },
+          {
+            "path": "context/capabilities.json",
+            "sha256": "49c7756c09b3965387135f0025c3a6949d25cb8e8a57ed437b830999d8f8c5be"
+          },
+          {
+            "path": "context/risks.json",
+            "sha256": "9bbf405cb748b730b1c777f19ccedfe6ed34b4f94558d8e39a0e3d8dcc8927b1"
+          },
+          {
+            "path": "context/decisions.jsonl",
+            "sha256": "4f300da28e71e098bf174a0bb02646c9b7a38e7595d2ba7ce6b7b08fa0ae63ca"
+          },
+          {
+            "path": "publishing/linkedin/stage-01.md",
+            "sha256": "4264a8c20da57142af91cef8ea08f9550e5ad3ea9c7109b401d5d721948d8bf5"
+          }
+        ],
+        "gates": [
+          {
+            "id": "scope",
+            "status": "pass",
+            "evidence": {
+              "path": "context/project-brief.md",
+              "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+            }
+          },
+          {
+            "id": "assumptions",
+            "status": "pass",
+            "evidence": {
+              "path": "context/capabilities.json",
+              "sha256": "49c7756c09b3965387135f0025c3a6949d25cb8e8a57ed437b830999d8f8c5be"
+            }
+          },
+          {
+            "id": "capabilities",
+            "status": "pass",
+            "evidence": {
+              "path": "context/risks.json",
+              "sha256": "9bbf405cb748b730b1c777f19ccedfe6ed34b4f94558d8e39a0e3d8dcc8927b1"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-01.md",
+          "sha256": "4264a8c20da57142af91cef8ea08f9550e5ad3ea9c7109b401d5d721948d8bf5"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 1,
+      "expectedStage": 1,
+      "expectedRevision": 1,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "context/project-brief.md",
+          "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+        },
+        {
+          "path": "context/capabilities.json",
+          "sha256": "49c7756c09b3965387135f0025c3a6949d25cb8e8a57ed437b830999d8f8c5be"
+        },
+        {
+          "path": "context/risks.json",
+          "sha256": "9bbf405cb748b730b1c777f19ccedfe6ed34b4f94558d8e39a0e3d8dcc8927b1"
+        },
+        {
+          "path": "context/decisions.jsonl",
+          "sha256": "4f300da28e71e098bf174a0bb02646c9b7a38e7595d2ba7ce6b7b08fa0ae63ca"
+        },
+        {
+          "path": "publishing/linkedin/stage-01.md",
+          "sha256": "4264a8c20da57142af91cef8ea08f9550e5ad3ea9c7109b401d5d721948d8bf5"
+        }
+      ],
+      "gateIds": [
+        "scope",
+        "assumptions",
+        "capabilities"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 2,
+      "expectedStage": 1,
+      "expectedRevision": 1,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 3,
+      "expectedStage": 2,
+      "expectedRevision": 2,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "research/questions.json",
+            "sha256": "5cd4a4e4b2442c543193c2af4a6a1d3eeae373fa3bf5aaf0470e46135e3002ec"
+          },
+          {
+            "path": "research/bundle.json",
+            "sha256": "362b729e2487d5303227c5a28d3d004c226237dca728603fc943ea6fc94df9af"
+          },
+          {
+            "path": "research/report.md",
+            "sha256": "8cc9b2e133dd3d1d404266b623254b4f7f9456d86d8a794dc5866394a2657fec"
+          },
+          {
+            "path": "publishing/linkedin/stage-02.md",
+            "sha256": "6f72d7183569c32e659a1d92e503baa6cd2f4382109c0078a5672505801f4058"
+          }
+        ],
+        "gates": [
+          {
+            "id": "research-performed",
+            "status": "pass",
+            "evidence": {
+              "path": "research/questions.json",
+              "sha256": "5cd4a4e4b2442c543193c2af4a6a1d3eeae373fa3bf5aaf0470e46135e3002ec"
+            }
+          },
+          {
+            "id": "traceability",
+            "status": "pass",
+            "evidence": {
+              "path": "research/bundle.json",
+              "sha256": "362b729e2487d5303227c5a28d3d004c226237dca728603fc943ea6fc94df9af"
+            }
+          },
+          {
+            "id": "coverage-limitations",
+            "status": "pass",
+            "evidence": {
+              "path": "research/report.md",
+              "sha256": "8cc9b2e133dd3d1d404266b623254b4f7f9456d86d8a794dc5866394a2657fec"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-02.md",
+          "sha256": "6f72d7183569c32e659a1d92e503baa6cd2f4382109c0078a5672505801f4058"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 4,
+      "expectedStage": 2,
+      "expectedRevision": 2,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "research/questions.json",
+          "sha256": "5cd4a4e4b2442c543193c2af4a6a1d3eeae373fa3bf5aaf0470e46135e3002ec"
+        },
+        {
+          "path": "research/bundle.json",
+          "sha256": "362b729e2487d5303227c5a28d3d004c226237dca728603fc943ea6fc94df9af"
+        },
+        {
+          "path": "research/report.md",
+          "sha256": "8cc9b2e133dd3d1d404266b623254b4f7f9456d86d8a794dc5866394a2657fec"
+        },
+        {
+          "path": "publishing/linkedin/stage-02.md",
+          "sha256": "6f72d7183569c32e659a1d92e503baa6cd2f4382109c0078a5672505801f4058"
+        }
+      ],
+      "gateIds": [
+        "research-performed",
+        "traceability",
+        "coverage-limitations"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 5,
+      "expectedStage": 2,
+      "expectedRevision": 2,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 6,
+      "expectedStage": 3,
+      "expectedRevision": 3,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "research/synthesis.json",
+            "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+          },
+          {
+            "path": "research/synthesis.md",
+            "sha256": "d9c23fb74894f6123f25abaf1fe3e4bf1f295622687e47f6389cc53ab2174fae"
+          },
+          {
+            "path": "publishing/linkedin/stage-03.md",
+            "sha256": "4942418caa1d2d55cd8462b4d4aae74b806cc18798926dcb781240bce3bc33e3"
+          }
+        ],
+        "gates": [
+          {
+            "id": "evidence-synthesis",
+            "status": "pass",
+            "evidence": {
+              "path": "research/synthesis.json",
+              "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+            }
+          },
+          {
+            "id": "alternatives",
+            "status": "pass",
+            "evidence": {
+              "path": "research/synthesis.md",
+              "sha256": "d9c23fb74894f6123f25abaf1fe3e4bf1f295622687e47f6389cc53ab2174fae"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-03.md",
+          "sha256": "4942418caa1d2d55cd8462b4d4aae74b806cc18798926dcb781240bce3bc33e3"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 7,
+      "expectedStage": 3,
+      "expectedRevision": 3,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "research/synthesis.json",
+          "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+        },
+        {
+          "path": "research/synthesis.md",
+          "sha256": "d9c23fb74894f6123f25abaf1fe3e4bf1f295622687e47f6389cc53ab2174fae"
+        },
+        {
+          "path": "publishing/linkedin/stage-03.md",
+          "sha256": "4942418caa1d2d55cd8462b4d4aae74b806cc18798926dcb781240bce3bc33e3"
+        }
+      ],
+      "gateIds": [
+        "evidence-synthesis",
+        "alternatives"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 8,
+      "expectedStage": 3,
+      "expectedRevision": 3,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 9,
+      "expectedStage": 4,
+      "expectedRevision": 4,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/product.json",
+            "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+          },
+          {
+            "path": "research/synthesis.json",
+            "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+          },
+          {
+            "path": "publishing/linkedin/stage-04.md",
+            "sha256": "ccbc892eb0911c62b10abb47f870bb268be84a9860e521391ceed9cb84e68ce2"
+          },
+          {
+            "path": "publishing/medium/stages-01-04.md",
+            "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+          }
+        ],
+        "gates": [
+          {
+            "id": "requirements",
+            "status": "pass",
+            "evidence": {
+              "path": "product/product.json",
+              "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+            }
+          },
+          {
+            "id": "success-criteria",
+            "status": "pass",
+            "evidence": {
+              "path": "research/synthesis.json",
+              "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-04.md",
+          "sha256": "ccbc892eb0911c62b10abb47f870bb268be84a9860e521391ceed9cb84e68ce2"
+        },
+        "provisionalMedium": {
+          "path": "publishing/medium/stages-01-04.md",
+          "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 10,
+      "expectedStage": 4,
+      "expectedRevision": 4,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "product/product.json",
+          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+        },
+        {
+          "path": "research/synthesis.json",
+          "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+        },
+        {
+          "path": "publishing/linkedin/stage-04.md",
+          "sha256": "ccbc892eb0911c62b10abb47f870bb268be84a9860e521391ceed9cb84e68ce2"
+        },
+        {
+          "path": "publishing/medium/stages-01-04.md",
+          "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+        }
+      ],
+      "gateIds": [
+        "requirements",
+        "success-criteria"
+      ]
+    },
+    {
+      "type": "finalizeMedium",
+      "expectedSequence": 11,
+      "expectedStage": 4,
+      "expectedRevision": 4,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "revisions": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "article": {
+        "path": "publishing/medium/stages-01-04.md",
+        "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+      }
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 12,
+      "expectedStage": 4,
+      "expectedRevision": 4,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 13,
+      "expectedStage": 5,
+      "expectedRevision": 5,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/ux.json",
+            "sha256": "295915b46ce7a6922872ea48eb42224333883e370729dee9b1cd6d2b1d508db3"
+          },
+          {
+            "path": "product/product.json",
+            "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+          },
+          {
+            "path": "publishing/linkedin/stage-05.md",
+            "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+          }
+        ],
+        "gates": [
+          {
+            "id": "critical-journeys",
+            "status": "pass",
+            "evidence": {
+              "path": "product/ux.json",
+              "sha256": "295915b46ce7a6922872ea48eb42224333883e370729dee9b1cd6d2b1d508db3"
+            }
+          },
+          {
+            "id": "recovery-paths",
+            "status": "pass",
+            "evidence": {
+              "path": "product/product.json",
+              "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-05.md",
+          "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 14,
+      "expectedStage": 5,
+      "expectedRevision": 5,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "product/ux.json",
+          "sha256": "295915b46ce7a6922872ea48eb42224333883e370729dee9b1cd6d2b1d508db3"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+        },
+        {
+          "path": "publishing/linkedin/stage-05.md",
+          "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+        }
+      ],
+      "gateIds": [
+        "critical-journeys",
+        "recovery-paths"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 15,
+      "expectedStage": 5,
+      "expectedRevision": 5,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 16,
+      "expectedStage": 6,
+      "expectedRevision": 6,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "design/bundle.json",
+            "sha256": "279574b431e9791ff9d64d464a130222401031774eac25b6f738ce8a561c54ac"
+          },
+          {
+            "path": "design/DESIGN.md",
+            "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+          },
+          {
+            "path": "design/studies/dir-a.png",
+            "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+          },
+          {
+            "path": "design/studies/dir-a-mobile.png",
+            "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+          },
+          {
+            "path": "design/studies/dir-a-dark.png",
+            "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
+          },
+          {
+            "path": "design/studies/dir-a-detail.png",
+            "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
+          },
+          {
+            "path": "design/studies/dir-a-install.png",
+            "sha256": "1d6a857c092a51c1e334f142a072a2dcbbb9bb1b47f9304582779e44ba97017d"
+          },
+          {
+            "path": "design/studies/ledger-tokens.css",
+            "sha256": "1bd1ab81a62fc71162ef7b24e7cba36e100a7b5fcd5eeca88dacd1218b9520e9"
+          },
+          {
+            "path": "publishing/linkedin/stage-06.md",
+            "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+          }
+        ],
+        "gates": [
+          {
+            "id": "visual-directions",
+            "status": "pass",
+            "evidence": {
+              "path": "design/bundle.json",
+              "sha256": "279574b431e9791ff9d64d464a130222401031774eac25b6f738ce8a561c54ac"
+            }
+          },
+          {
+            "id": "visual-calibration",
+            "status": "pass",
+            "evidence": {
+              "path": "design/DESIGN.md",
+              "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+            }
+          },
+          {
+            "id": "rights-accessibility",
+            "status": "pass",
+            "evidence": {
+              "path": "design/studies/dir-a.png",
+              "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+        },
+        "design": {
+          "path": "design/DESIGN.md",
+          "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 17,
+      "expectedStage": 6,
+      "expectedRevision": 6,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z",
+      "explicit": true,
+      "manifest": [
+        {
+          "path": "design/bundle.json",
+          "sha256": "279574b431e9791ff9d64d464a130222401031774eac25b6f738ce8a561c54ac"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+        },
+        {
+          "path": "design/studies/dir-a.png",
+          "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+        },
+        {
+          "path": "design/studies/dir-a-mobile.png",
+          "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+        },
+        {
+          "path": "design/studies/dir-a-dark.png",
+          "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
+        },
+        {
+          "path": "design/studies/dir-a-detail.png",
+          "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
+        },
+        {
+          "path": "design/studies/dir-a-install.png",
+          "sha256": "1d6a857c092a51c1e334f142a072a2dcbbb9bb1b47f9304582779e44ba97017d"
+        },
+        {
+          "path": "design/studies/ledger-tokens.css",
+          "sha256": "1bd1ab81a62fc71162ef7b24e7cba36e100a7b5fcd5eeca88dacd1218b9520e9"
+        },
+        {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+        }
+      ],
+      "gateIds": [
+        "visual-directions",
+        "visual-calibration",
+        "rights-accessibility"
+      ],
+      "approvedDesign": {
+        "path": "design/DESIGN.md",
+        "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+      }
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 18,
+      "expectedStage": 6,
+      "expectedRevision": 6,
+      "actor": "owner",
+      "timestamp": "2026-12-16T19:36:28Z"
+    }
+  ]
+}
