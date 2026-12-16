@@ -26,10 +26,11 @@ const mcpUrl = new URL(`${publicUrl}/mcp`);
 
 const provider = createPosivioAuthProvider();
 
-const allowedHosts = Array.from(
-  new Set([publicUrlObj.hostname, "localhost", "127.0.0.1", "[::1]"].filter(Boolean)),
-);
-const app = createMcpExpressApp({ host, allowedHosts });
+// Host-header validation (DNS-rebinding protection) is applied by the SDK only
+// when binding to loopback. Deployed instances (HOST=:: / 0.0.0.0) sit behind
+// the platform proxy, whose health checks address the machine by raw IP, and
+// /mcp is protected by bearer auth rather than by the Host header.
+const app = createMcpExpressApp({ host });
 
 // Behind a hosting proxy (Fly/Render) so rate limiting sees the real client IP.
 app.set("trust proxy", 1);
@@ -126,6 +127,7 @@ app.all("/mcp", (_req, res) => {
 const httpServer = app.listen(port, host, () => {
   const address = httpServer.address();
   const boundPort = typeof address === "object" && address ? address.port : port;
-  console.error(`Posivio read-only MCP: http://${host}:${boundPort}/mcp`);
+  const displayHost = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
+  console.error(`Posivio read-only MCP: http://${displayHost}:${boundPort}/mcp`);
   console.error(`Public URL: ${publicUrl}/mcp (OAuth 2.1 + DCR enabled)`);
 });
