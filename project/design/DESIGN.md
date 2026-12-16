@@ -73,18 +73,18 @@ The selection is not a clean sweep, and the trade-off is real:
 
 ## Color
 
-The brand hue #102C23 has a relative luminance of 0.0203: **14.93:1 on white**, 13.88:1 on the warm paper #F6F7F4. It is superb as an ink and a light-theme ground, and unusable as text on a dark surface (finding F-05, decision D-01). The dark theme therefore does not invert the brand colour — it rebuilds the palette around a deep green-black ground (#0C1614) with the brand hue surviving as a tint accent.
+The brand hue #102C23 has a relative luminance of 0.0203: **14.93:1 on white**, 14.30:1 on the warm paper #FCFAF4. It is superb as an ink and a light-theme ground, and unusable as text on a dark surface (finding F-05, decision D-01). The dark theme therefore does not invert the brand colour — it rebuilds the palette around a deep green-black ground (#0C1614) with the brand hue surviving as a tint accent.
 
 **Light theme roles**
 
 | Role | Value | Contrast evidence |
 |---|---|---|
-| `--bg` page ground | #FBFAF6 | — |
-| `--bg-2` banded ground | #F3F1E8 | — |
+| `--bg` page ground | #FCFAF4 | — |
+| `--bg-2` banded ground | #F5F1E4 | — |
 | `--surface` input/card | #FFFFFF | — |
 | `--ink` primary text | #102C23 | 14.29:1 on --bg, 13.19:1 on --bg-2 |
-| `--ink-2` secondary text | #3A4136 | 10.11:1 on --bg |
-| `--muted` labels | #5E6558 | 5.78:1 on --bg, 5.34:1 on --bg-2 |
+| `--ink-2` secondary text | #3E4438 | 9.63:1 on --bg |
+| `--muted` labels | #5F6355 | 5.91:1 on --bg, 5.46:1 on --bg-2 |
 | `--accent` links, scope tags | #1B5642 | 8.19:1 on --bg, 8.55:1 on --surface |
 | `--warn` urgency, unverified | #8A5A00 | 5.67:1 on --bg, 5.01:1 on --warn-soft #F6EBD5 |
 | `--rule` hairline | #91856B | 3.48:1 on --bg, 3.22:1 on --bg-2 (non-text, structural) |
@@ -170,16 +170,16 @@ All captures were visually inspected as rendered pixels, not read as source.
 
 | Pair | Kind | Level | Ratio | Threshold |
 |---|---|---|---|---|
-| #102C23 on #FBFAF6 | normal_text | AA | 14.29 | 4.5 |
-| #102C23 on #F3F1E8 | normal_text | AA | 13.19 | 4.5 |
+| #102C23 on #FCFAF4 | normal_text | AA | 14.30 | 4.5 |
+| #102C23 on #F5F1E4 | normal_text | AA | 13.21 | 4.5 |
 | #102C23 on #FFFFFF | normal_text | AAA | 14.93 | 7 |
-| #5E6558 on #FBFAF6 | normal_text | AA | 5.78 | 4.5 |
-| #5E6558 on #F3F1E8 | normal_text | AA | 5.34 | 4.5 |
-| #3A4136 on #FBFAF6 | normal_text | AAA | 10.11 | 7 |
-| #1B5642 on #FBFAF6 | normal_text | AAA | 8.19 | 7 |
+| #5F6355 on #FCFAF4 | normal_text | AA | 5.91 | 4.5 |
+| #5F6355 on #F5F1E4 | normal_text | AA | 5.46 | 4.5 |
+| #3E4438 on #FCFAF4 | normal_text | AAA | 9.63 | 7 |
+| #1B5642 on #FCFAF4 | normal_text | AAA | 8.19 | 7 |
 | #1B5642 on #E7EFE9 | normal_text | AA | 7.30 | 4.5 |
 | #8A5A00 on #F6EBD5 | normal_text | AA | 5.01 | 4.5 |
-| #8A5A00 on #FBFAF6 | normal_text | AA | 5.67 | 4.5 |
+| #8A5A00 on #FCFAF4 | normal_text | AA | 5.69 | 4.5 |
 | #F6F4EA on #102C23 | normal_text | AAA | 13.54 | 7 |
 | #E8EDE9 on #0C1614 | normal_text | AAA | 15.54 | 7 |
 | #A9B8B0 on #0C1614 | normal_text | AAA | 8.92 | 7 |
@@ -188,13 +188,30 @@ All captures were visually inspected as rendered pixels, not read as source.
 | #7FD6A5 on #16241F | normal_text | AAA | 9.24 | 7 |
 | #E0B25A on #16241F | normal_text | AAA | 8.18 | 7 |
 | #08110E on #7FD6A5 | normal_text | AAA | 10.58 | 7 |
-| #91856B on #FBFAF6 | non_text | AA | 3.48 | 3 |
-| #91856B on #F3F1E8 | non_text | AA | 3.22 | 3 |
+| #91856B on #FCFAF4 | non_text | AA | 3.49 | 3 |
+| #91856B on #F5F1E4 | non_text | AA | 3.22 | 3 |
 | #91856B on #E7EFE9 | non_text | AA | 3.11 | 3 |
 | #5E7B6F on #0C1614 | non_text | AA | 3.98 | 3 |
 | #5E7B6F on #16241F | non_text | AA | 3.47 | 3 |
 
-**Critique and retest.** The first-pass mobile capture (CR-01, major, resolved) showed the stacked table losing its column semantics because the `<thead>` was `display: none` and the cells carried no labels. Remediation: the header row was moved to a visually-hidden-but-present position, each `<td>` gained a `data-label`, and a `::before` rule renders that label in the micro-label style above the stacked cell. Retest artifact: `design/studies/dir-a-mobile.png`, where FUNDING, DEADLINE and ACTION now label their cells. CR-05 (major, resolved) records that the original hairline rule #D8D3C4 measured only 1.43:1 against the page ground, far below the 3:1 required of a non-text contrast element that carries structure; the rule was darkened to #91856B in light and lightened to #5E7B6F in dark, all five calibration targets were re-rendered, and the recaptured study shows the separators now legible while the page keeps its refined character. CR-02 (minor, open) records that the register voice can read formal to a first-time visitor; the resolution is copy tone in stage 07, not a layout change. CR-03 (minor, open) records that the dark-theme search input paints white rather than the surface token; CR-04 (advisory, open) records the unbalanced detail-page column.
+**Critique and retest.** The first-pass mobile capture (CR-01, major, resolved) showed the stacked table losing its column semantics because the `<thead>` was `display: none` and the cells carried no labels. Remediation: the header row was moved to a visually-hidden-but-present position, each `<td>` gained a `data-label`, and a `::before` rule renders that label in the micro-label style above the stacked cell. Retest artifact: `design/studies/dir-a-mobile.png`, where FUNDING, DEADLINE and ACTION now label their cells. CR-05 (major, resolved) records that the original hairline rule #D8D3C4 measured only 1.43:1 against the page ground, far below the 3:1 required of a non-text contrast element that carries structure; the rule was darkened to #91856B in light and lightened to #5E7B6F in dark, all five calibration targets were re-rendered, and the recaptured study shows the separators now legible while the page keeps its refined character. CR-02 (minor, **resolved in revision 2**) records that the register voice can read formal to a first-time visitor. The revision warmed the copy without touching the structure: the hero headline became "Find the funding you can actually apply for", the lede explains what each entry shows and why it can be trusted, and the verification band was rewritten as "What 'checked' means" — 47 entries verified by a person against the funder's own page, 176 from public listings and unchecked, so the reader is told what the number does and does not mean. The table itself was left untouched: the authority of the record is the product's differentiator. Retest artifact: `design/studies/dir-a.png`. CR-03 (minor, **resolved in revision 2**) recorded that the dark-theme search input painted white rather than the surface token; the cause was the UA's native search widget forcing its own canvas over the token, remediated with `appearance: none` on the search input so `--surface` governs. Retest artifact: `design/studies/dir-a-dark.png`, where the field now renders on the dark surface (#16241F). CR-04 (advisory, open) records the unbalanced detail-page column.
+
+## Revision 2 — copy warmth and a softer register
+
+Revision 2 answers the stage-06 critique (CR-02) without changing the direction's structure. The brief was: warm the copy, keep the structure.
+
+**What changed**
+
+- **Copy.** The hero headline moved from a description of the dataset to a promise the reader cares about: *Find the funding you can actually apply for.* The lede now says what every entry carries (deadline, amount, verification status) and why that matters — so you know what to trust before you spend an evening on an application. The verification band was rewritten from a bare "Verification" label into *"What 'checked' means"*, which states the 47/176 split in full and tells the reader to treat unchecked entries as a starting point rather than a fact. The footer states the same caveat in one line.
+- **Ground.** The paper warmed from `#FBFAF6` / `#F3F1E8` to `#FCFAF4` / `#F5F1E4`, the secondary ink moved from `#3A4136` to `#3E4438`, and the muted label colour from `#5E6558` to `#5F6355`. The hero gained a soft mint wash (`--hero-wash`, a radial gradient at 20% of the brand-300) so the page has a warm centre of gravity instead of a flat field. All ratios were recomputed; every pair still passes at its recorded level.
+- **Register feel.** Rows gained vertical breathing room (16 → 18 px), row titles grew from 19 px to 20 px, and the alternating wash is now a token (`--row-wash`) rather than an inline rgba. The table's rules, column structure, status dots and tags are unchanged — the register still reads as a document.
+- **Dark theme.** The wash and row tokens were derived for the dark surface as well, so the two themes share one system.
+
+**What deliberately did not change**
+
+The table itself. The type hierarchy, the column set, the status vocabulary, the figure strip, and the fact that the table is the page surface are all as approved in revision 1. Revision 2 makes the register *inviting*; it does not make it less authoritative.
+
+**Token discipline.** `design/studies/ledger-tokens.css` is now the single source of truth for all five calibration targets. The revision-2 token file was promoted into it and the temporary duplicates removed, so the studies cannot drift apart again.
 
 ## Acceptance and handoff
 
@@ -217,4 +234,4 @@ All captures were visually inspected as rendered pixels, not read as source.
 
 **Stage 08 scope.** The token set in `design/studies/ledger-tokens.css` becomes the design system: the full brand ramp with documented roles, spacing and type scales, component contracts for the table row, status dot, tag, tag pair, toolbar, disclaimer band and step block, and the light/dark theme pair.
 
-**Approved direction reference.** DIR-A "The Ledger — civic register on ink", bundle revision 1, artifact `design/DESIGN.md` at the digest recorded in `design/bundle.json`. No production frontend until stages 06, 07 and 08 are approved.
+**Approved direction reference.** DIR-A "The Ledger — civic register on ink", bundle revision 2, artifact `design/DESIGN.md` at the digest recorded in `design/bundle.json`. No production frontend until stages 06, 07 and 08 are approved.

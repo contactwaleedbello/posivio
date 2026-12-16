@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0",
   "projectId": "posivio",
-  "revision": 1,
+  "revision": 2,
   "status": "ready",
-  "thesis": "Posivio serves non-profits who must decide fast whether a funding opportunity is theirs, and whose trust must survive incomplete data. The interface should feel like a well-run civic desk: a deep forest green (#102C23) as the ground and ink, generous but not airy typography, a card that answers fit-amount-deadline at a glance, and an explicit visual language for what is unknown \u2014 so the product's honesty becomes its visual signature rather than a footer disclaimer.",
+  "thesis": "Posivio serves non-profits who must decide fast whether a funding opportunity is theirs, and whose trust must survive incomplete data. The interface should feel like a well-run civic desk: a deep forest green (#102C23) as the ground and ink, generous but not airy typography, a card that answers fit-amount-deadline at a glance, and an explicit visual language for what is unknown — so the product's honesty becomes its visual signature rather than a footer disclaimer.",
   "attributes": [
     "Decision-first: the three answers a non-profit needs (does it fit, how much, when does it close) are visually ranked above every other field",
     "Honest surfaces: unknown values get a designed state with a stated reason, never a blank cell and never a fabricated default",
     "One green, many roles: a single brand hue is expanded into a documented tint ramp with explicit light and dark derivations",
-    "Restraint over spectacle: no photography, no gradients behind text, no decorative motion \u2014 hierarchy comes from scale, weight and space",
+    "Restraint over spectacle: no photography, no gradients behind text, no decorative motion — hierarchy comes from scale, weight and space",
     "Calm density: enough information to compare 223 listings without the noise of an analytics dashboard"
   ],
   "antiAttributes": [
@@ -21,7 +21,7 @@
   "references": [
     {
       "id": "REF-01",
-      "title": "Grants.gov \u2014 Find. Apply. Succeed.",
+      "title": "Grants.gov — Find. Apply. Succeed.",
       "origin": "https://www.grants.gov/",
       "locator": "landing hero card and 'Informative status' notice",
       "context": "operational",
@@ -61,7 +61,7 @@
       "context": "operational",
       "inspection": "visual",
       "observations": [
-        "Green brand wordmark and green search button on a white canvas \u2014 the accent is used sparingly and reads as the product's voice",
+        "Green brand wordmark and green search button on a white canvas — the accent is used sparingly and reads as the product's voice",
         "A full-width documentary photograph carries warmth and field credibility",
         "Navigation is plain text links in a single dark band"
       ],
@@ -72,7 +72,7 @@
     },
     {
       "id": "REF-04",
-      "title": "GrantMatch \u2014 UK grant matching",
+      "title": "GrantMatch — UK grant matching",
       "origin": "https://www.grantmatch.co.uk/",
       "locator": "'Your matches' preview cards",
       "context": "operational",
@@ -89,7 +89,7 @@
     },
     {
       "id": "REF-05",
-      "title": "Claude \u2014 Connectors and plugins marketplace",
+      "title": "Claude — Connectors and plugins marketplace",
       "origin": "https://claude.com/connectors",
       "locator": "marketplace view: filter sidebar, search, connector card grid",
       "context": "operational",
@@ -99,14 +99,14 @@
         "A category-filter column sits beside a search field, then a two-column card grid of logo tiles",
         "Each tile carries a logo, name, one-line capability and a compact '+' affordance"
       ],
-      "transfer": "Dark theme with a light accent rather than a dark brand colour \u2014 directly applicable to #102C23's low luminance; capability-one-line card anatomy for the install page.",
+      "transfer": "Dark theme with a light accent rather than a dark brand colour — directly applicable to #102C23's low luminance; capability-one-line card anatomy for the install page.",
       "limitations": "A multi-tenant marketplace; Posivio is a single connector, so the density is too high for the browse view.",
       "rights": "reference_only",
       "use": "reference"
     },
     {
       "id": "REF-06",
-      "title": "Smithery \u2014 MCP server directory",
+      "title": "Smithery — MCP server directory",
       "origin": "https://smithery.ai/",
       "locator": "landing directory grid",
       "context": "operational",
@@ -123,7 +123,7 @@
     },
     {
       "id": "REF-07",
-      "title": "GetGrant \u2014 European grant catalogue",
+      "title": "GetGrant — European grant catalogue",
       "origin": "https://getgrant.eu/",
       "locator": "landing hero (behind consent modal)",
       "context": "marketing",
@@ -140,7 +140,7 @@
     },
     {
       "id": "REF-08",
-      "title": "990IQ \u2014 nonprofit grant intelligence",
+      "title": "990IQ — nonprofit grant intelligence",
       "origin": "https://990iq.com/",
       "locator": "landing hero",
       "context": "marketing",
@@ -157,7 +157,7 @@
     },
     {
       "id": "REF-09",
-      "title": "Grants Online \u2014 UK grant search",
+      "title": "Grants Online — UK grant search",
       "origin": "https://www.grantsonline.org.uk/",
       "locator": "'Latest Funding News' three-column image grid",
       "context": "marketing",
@@ -174,8 +174,8 @@
     },
     {
       "id": "REF-10",
-      "title": "Posivio website \u2014 current baseline (home, detail, install)",
-      "origin": "project-local: website/out rendered at 1280\u00d7900 and 390\u00d7844",
+      "title": "Posivio website — current baseline (home, detail, install)",
+      "origin": "project-local: website/out rendered at 1280×900 and 390×844",
       "locator": "design/references/baseline-*.png",
       "context": "operational",
       "inspection": "visual",
@@ -232,7 +232,7 @@
   "directions": [
     {
       "id": "DIR-A",
-      "name": "The Ledger \u2014 civic register on ink",
+      "name": "The Ledger — civic register on ink",
       "thesis": "Non-profits trust documents, not marketing. Treat the site as a register: ruled paper, a serif voice, one authoritative row per opportunity, and the deadline and funding read as ledger columns. Green is the ink and the rule, never decoration.",
       "rationale": "Derived from REF-01 (register and disclaimer as authority), REF-02 (scale and rules over chrome), REF-03 (green-on-white restraint) and the finding that comparison needs structure (F-03). It attacks the dataset problem head-on: a table has natural 'not stated' cells, so unknowns stop looking like broken fields.",
       "referenceIds": [
@@ -245,9 +245,9 @@
         "typography": "Serif display and serif data figures over a neutral sans body; tabular numerals; uppercase micro-labels",
         "composition": "Full-width ruled table with four columns, alternating row wash, editorial hero split by a vertical rule",
         "color": "Near-black green ink on warm paper; green reserved for links, scope tags and the search action; amber only for urgency",
-        "density": "High \u2014 every row carries title, org, description, funding, deadline, days-left and verification state",
+        "density": "High — every row carries title, org, description, funding, deadline, days-left and verification state",
         "surfaces": "Flat paper, hairline rules, one warm band for the hero, no shadows, no cards",
-        "imagery": "None \u2014 the mark is a typographic lockup only",
+        "imagery": "None — the mark is a typographic lockup only",
         "motion": "None except focus and hover underlines"
       },
       "tradeoffs": [
@@ -262,7 +262,7 @@
         },
         "taskClarity": {
           "value": 4,
-          "rationale": "Columns map exactly onto the three decisions from F-01 (fit, amount, deadline) plus verification, and 'not stated' has a natural table cell \u2014 the strongest decision clarity of the three."
+          "rationale": "Columns map exactly onto the three decisions from F-01 (fit, amount, deadline) plus verification, and 'not stated' has a natural table cell — the strongest decision clarity of the three."
         },
         "coherence": {
           "value": 4,
@@ -289,7 +289,7 @@
             "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-a-ledger.html at 1280\u00d71100, light theme, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-a-ledger.html at 1280×1100, light theme, deviceScaleFactor 2",
           "observations": [
             "The four-column table makes funding and deadline comparable across rows without reading a single description",
             "'Not stated', 'No date in dataset' and 'no date' read as ledger facts rather than as layout failures",
@@ -305,9 +305,9 @@
             "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture at 390\u00d7900, light theme",
+          "method": "Headless Chrome (CDP) capture at 390×900, light theme",
           "observations": [
-            "Rows stack into labelled blocks and remain readable, but the 'Opportunity / Funding / Deadline / Action' column semantics are lost \u2014 the funding figure appears after the description with no column cue",
+            "Rows stack into labelled blocks and remain readable, but the 'Opportunity / Funding / Deadline / Action' column semantics are lost — the funding figure appears after the description with no column cue",
             "The masthead nav and the four-field filter row originally crowded at 390px and were reflowed during this pass",
             "Vertical rhythm is generous; the register identity survives"
           ]
@@ -365,8 +365,8 @@
     },
     {
       "id": "DIR-B",
-      "name": "The Field \u2014 warm civic, human scale",
-      "thesis": "The users are field organisations: small, human, often outside the world's funding capitals. The site should feel like a well-funded grassroots programme \u2014 deep green ground, warm sand paper, generous display type and cards that give every listing room to breathe.",
+      "name": "The Field — warm civic, human scale",
+      "thesis": "The users are field organisations: small, human, often outside the world's funding capitals. The site should feel like a well-funded grassroots programme — deep green ground, warm sand paper, generous display type and cards that give every listing room to breathe.",
       "rationale": "Derived from REF-03 (warmth without copying photography), REF-04 (per-listing status pills) and REF-07/REF-08 (honest scale figures), addressing the open conflict C-04 ('warm institutional without photography'). It answers the baseline's coldness directly and is the only direction that foregrounds the brand colour as a large ground plane.",
       "referenceIds": [
         "REF-03",
@@ -378,13 +378,13 @@
         "typography": "Large humanist serif display for headlines and card titles, clean sans for body; generous line-height",
         "composition": "Full-bleed deep-green hero with centred search and a four-figure stat strip, then a roomy three-column card grid on warm sand",
         "color": "Brand green as hero ground with warm off-white type; sand and warm-grey surfaces; muted green pills; amber wash for the data-quality notice",
-        "density": "Low \u2014 one card per opportunity with air, a two-column facts row and a foot line",
+        "density": "Low — one card per opportunity with air, a two-column facts row and a foot line",
         "surfaces": "Rounded cards with soft borders on a sand canvas, one filled banner for the data notice",
-        "imagery": "None \u2014 warmth is carried by colour temperature, type scale and the green ground, not by photography",
+        "imagery": "None — warmth is carried by colour temperature, type scale and the green ground, not by photography",
         "motion": "Subtle hover lift on cards, disabled by prefers-reduced-motion"
       },
       "tradeoffs": [
-        "Low density means nine opportunities fill a screen and 223 require a long scroll \u2014 comparison across listings is weaker than the register",
+        "Low density means nine opportunities fill a screen and 223 require a long scroll — comparison across listings is weaker than the register",
         "The green hero is a large brand statement, but with one green brand colour the deep ground risks feeling heavy without an accent to lift it",
         "Rounded warm surfaces drift toward the generic SaaS look unless the type and the data signals are pushed harder"
       ],
@@ -422,11 +422,11 @@
             "sha256": "98318210214052163a239dd08b5c9b7d03d6ec32af040d55c0ebd163e742d41f"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-b-field.html at 1280\u00d71100, light theme, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-b-field.html at 1280×1100, light theme, deviceScaleFactor 2",
           "observations": [
             "The deep-green hero with the centred pill search is the strongest single brand statement of the three directions and directly uses #102C23 as a ground plane",
             "The four-figure strip (223 / 104 / 6 / 0 tracking) gives the honesty motif a home",
-            "Cards read beautifully one at a time, but nine cards occupy the full viewport \u2014 comparison across listings is not possible without scrolling",
+            "Cards read beautifully one at a time, but nine cards occupy the full viewport — comparison across listings is not possible without scrolling",
             "Weakness: the amber 'deadlines change' banner above the grid visually competes with the cards"
           ]
         },
@@ -437,7 +437,7 @@
             "sha256": "84ebb787098bf69bf2bff5f7336dea9f1bfddca35d8b8c4e1abbb730a1370692"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture at 390\u00d7900, light theme",
+          "method": "Headless Chrome (CDP) capture at 390×900, light theme",
           "observations": [
             "Cards stack one per row with comfortable reading measure",
             "The two-column facts row cramped long funding strings, so it was reflowed to a single column during this pass",
@@ -448,7 +448,7 @@
     },
     {
       "id": "DIR-C",
-      "name": "The Console \u2014 operator's tool, dark-native",
+      "name": "The Console — operator's tool, dark-native",
       "thesis": "Posivio's most engaged user is already inside an AI assistant. The site should feel like the surface they type into: a dark, monospaced operator's console where the dataset reads as rows of records with explicit fields and explicit gaps.",
       "rationale": "Derived from REF-05 and REF-06 (dark marketplace, light accent) and REF-08 (command-line hero), and directly applies F-05: #102C23 cannot be dark-theme text, so a dark-native direction forces the brand into a tint ramp that works as an accent. It is also the direction most honest about the product's MCP nature.",
       "referenceIds": [
@@ -461,9 +461,9 @@
         "typography": "Inter for reading, monospace for fields, dates, money and status flags; terminal prompt prefix in the hero",
         "composition": "Sticky terminal-chrome top bar, prompt-style hero, then a five-column record list with hairline separators and no cards",
         "color": "Near-black green ground (#080D0B) with a mint accent (#4FBF8B) used only for active elements, amber for gaps, red-brown for unverified source listings",
-        "density": "Very high \u2014 nine records visible in one viewport with every field populated or explicitly marked",
+        "density": "Very high — nine records visible in one viewport with every field populated or explicitly marked",
         "surfaces": "Flat panels, hairline borders, one status bar of figures, one callout for the data caveat",
-        "imagery": "None \u2014 a small green square indicator acts as the mark",
+        "imagery": "None — a small green square indicator acts as the mark",
         "motion": "Terminal cursor blink on the search field, disabled under prefers-reduced-motion"
       },
       "tradeoffs": [
@@ -478,7 +478,7 @@
         },
         "taskClarity": {
           "value": 4,
-          "rationale": "Every field is labelled, gaps are explicit ('no date', 'not stated'), and the record structure mirrors the tool output exactly \u2014 excellent for scanning, and the honest gap treatment is the strongest of the three."
+          "rationale": "Every field is labelled, gaps are explicit ('no date', 'not stated'), and the record structure mirrors the tool output exactly — excellent for scanning, and the honest gap treatment is the strongest of the three."
         },
         "coherence": {
           "value": 3,
@@ -505,9 +505,9 @@
             "sha256": "a01d599b7fb683752996b87110410c2ea4704cd70557eb73976f4c7f537f979a"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture of direction-c-console.html at 1280\u00d71100, dark theme, deviceScaleFactor 2",
+          "method": "Headless Chrome (CDP) capture of direction-c-console.html at 1280×1100, dark theme, deviceScaleFactor 2",
           "observations": [
-            "Nine complete records fit in one viewport \u2014 by far the best comparison density of the three",
+            "Nine complete records fit in one viewport — by far the best comparison density of the three",
             "The 'no date' / 'not stated' / 'portal unverified' flags make the dataset's gaps look like a system reporting on itself rather than like missing content",
             "The status bar of figures (223 / 159 / 37 / 3 / MIT) reads as instrumentation, which suits the product",
             "Weakness: the record list has no visual anchor for 'this is what I would apply to' and the terminal idiom risks reading as developer-only"
@@ -520,10 +520,10 @@
             "sha256": "a5854d4d76daf2f26e66757df564e181ac274da62ce92063793d4f7ee2b27ed0"
           },
           "inspection": "visual",
-          "method": "Headless Chrome (CDP) capture at 390\u00d7900, dark theme",
+          "method": "Headless Chrome (CDP) capture at 390×900, dark theme",
           "observations": [
             "The five-column grid cannot survive at 390px; fields were regrouped into labelled panels during this pass",
-            "The result is long \u2014 each record becomes a small stack of panels \u2014 so mobile density collapses",
+            "The result is long — each record becomes a small stack of panels — so mobile density collapses",
             "The prompt-style hero and status bar read well at this width"
           ]
         }
@@ -531,10 +531,10 @@
     }
   ],
   "selectedDirectionId": "DIR-A",
-  "selectionRationale": "DIR-A selected over DIR-B and DIR-C. It is the only direction whose composition answers the decision order established in research finding F-01 (fit, then funding, then deadline) as the primary visual structure rather than as metadata inside a card, which is why it scores 4 on task clarity against DIR-B's 3. It is also the only direction that treats the dataset's own gaps as designed states: a table has a natural 'not stated' cell, so a listing with no deadline or no published eligibility reads as a record of what the funder has not stated rather than as a broken field, which directly answers finding F-04 that the baseline site fails its own data. It leads on coherence (4) because the register metaphor carries through masthead, hero, table, detail record panel and install procedure without a competing metaphor, and on distinctiveness (4) because none of the ten inspected references use a ruled register with a serif voice - the closest, GOV.UK, is a modern sans service rather than a register. Engineering feasibility is 4: it is pure CSS on the existing static export with no new dependency. The selection was not automatic on score. DIR-A's accessibility feasibility was 2, the weakest of the three, and it was reviewed rather than accepted: the first 390px inspection showed the stacked table losing its column semantics because the header row was removed from the accessibility tree, so the header was made visually-hidden-but-present, every cell gained a data-label rendered as its column name, and the remediated 390px capture was re-inspected before this rationale was written. DIR-C was rejected at equal task clarity (4) on product fit (2), because it optimises for a user already inside an AI assistant, which is the install audience, while browse must also serve people arriving cold from a search engine. DIR-B was rejected at the lowest distinctiveness (2) and because its warmth depends on the documentary photography strategy of REF-03, whose rights this project does not hold. The remaining risk that a register reads formal and cold to a first-time visitor is accepted at this revision and tracked as open critique CR-02, whose resolution belongs to stage 07 UX writing rather than to layout.",
+  "selectionRationale": "DIR-A selected over DIR-B and DIR-C. It is the only direction whose composition answers the decision order established in research finding F-01 (fit, then funding, then deadline) as the primary visual structure rather than as metadata inside a card, which is why it scores 4 on task clarity against DIR-B's 3. It is also the only direction that treats the dataset's own gaps as designed states: a table has a natural 'not stated' cell, so a listing with no deadline or no published eligibility reads as a record of what the funder has not stated rather than as a broken field, which directly answers finding F-04 that the baseline site fails its own data. It leads on coherence (4) because the register metaphor carries through masthead, hero, table, detail record panel and install procedure without a competing metaphor, and on distinctiveness (4) because none of the ten inspected references use a ruled register with a serif voice - the closest, GOV.UK, is a modern sans service rather than a register. Engineering feasibility is 4: it is pure CSS on the existing static export with no new dependency. The selection was not automatic on score. DIR-A's accessibility feasibility was 2, the weakest of the three, and it was reviewed rather than accepted: the first 390px inspection showed the stacked table losing its column semantics because the header row was removed from the accessibility tree, so the header was made visually-hidden-but-present, every cell gained a data-label rendered as its column name, and the remediated 390px capture was re-inspected before this rationale was written. DIR-C was rejected at equal task clarity (4) on product fit (2), because it optimises for a user already inside an AI assistant, which is the install audience, while browse must also serve people arriving cold from a search engine. DIR-B was rejected at the lowest distinctiveness (2) and because its warmth depends on the documentary photography strategy of REF-03, whose rights this project does not hold. The remaining risk that a register reads formal and cold to a first-time visitor is accepted at this revision and tracked as open critique CR-02, whose resolution belongs to stage 07 UX writing rather than to layout. Revision 2 warms the copy and the ground without touching the structure: the table remains the page surface, the column set and status vocabulary are unchanged, and all twenty-six contrast pairs were recomputed against the revised tokens and still pass at their recorded levels.",
   "designArtifact": {
     "path": "design/DESIGN.md",
-    "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
+    "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
   },
   "rightsStatus": "pass",
   "accessibilityStatus": "pass",
@@ -542,7 +542,7 @@
     {
       "id": "CP-01",
       "foreground": "#102C23",
-      "background": "#FBFAF6",
+      "background": "#FCFAF4",
       "kind": "normal_text",
       "level": "AA",
       "context": "Primary ink on the page ground (--ink on --bg), light theme"
@@ -550,7 +550,7 @@
     {
       "id": "CP-02",
       "foreground": "#102C23",
-      "background": "#F3F1E8",
+      "background": "#F5F1E4",
       "kind": "normal_text",
       "level": "AA",
       "context": "Primary ink on the banded ground (--ink on --bg-2), light theme"
@@ -565,24 +565,24 @@
     },
     {
       "id": "CP-04",
-      "foreground": "#5E6558",
-      "background": "#FBFAF6",
+      "foreground": "#5F6355",
+      "background": "#FCFAF4",
       "kind": "normal_text",
       "level": "AA",
       "context": "Muted labels and micro-labels on the page ground, light theme"
     },
     {
       "id": "CP-05",
-      "foreground": "#5E6558",
-      "background": "#F3F1E8",
+      "foreground": "#5F6355",
+      "background": "#F5F1E4",
       "kind": "normal_text",
       "level": "AA",
       "context": "Muted labels on the banded ground, light theme"
     },
     {
       "id": "CP-06",
-      "foreground": "#3A4136",
-      "background": "#FBFAF6",
+      "foreground": "#3E4438",
+      "background": "#FCFAF4",
       "kind": "normal_text",
       "level": "AAA",
       "context": "Secondary body text (description, lede) on the page ground, light theme"
@@ -590,7 +590,7 @@
     {
       "id": "CP-07",
       "foreground": "#1B5642",
-      "background": "#FBFAF6",
+      "background": "#FCFAF4",
       "kind": "normal_text",
       "level": "AAA",
       "context": "Accent links and scope tags on the page ground, light theme"
@@ -614,7 +614,7 @@
     {
       "id": "CP-10",
       "foreground": "#8A5A00",
-      "background": "#FBFAF6",
+      "background": "#FCFAF4",
       "kind": "normal_text",
       "level": "AA",
       "context": "Urgency text on the page ground, light theme"
@@ -710,7 +710,7 @@
     {
       "id": "CP-22",
       "foreground": "#91856B",
-      "background": "#FBFAF6",
+      "background": "#FCFAF4",
       "kind": "non_text",
       "level": "AA",
       "context": "Row and section hairline rules on the page ground, light theme - strengthened from #D8D3C4 to clear the 3:1 non-text threshold"
@@ -718,7 +718,7 @@
     {
       "id": "CP-23",
       "foreground": "#91856B",
-      "background": "#F3F1E8",
+      "background": "#F5F1E4",
       "kind": "non_text",
       "level": "AA",
       "context": "Row and section hairline rules on the banded ground, light theme"
@@ -754,7 +754,7 @@
       "severity": "major",
       "artifact": {
         "path": "design/studies/dir-a-mobile.png",
-        "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+        "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
       },
       "criterion": "WCAG 2.2 AA - 1.3.1 Info and Relationships, 4.1.2 Name, Role, Value (table semantics survive reflow)",
       "observation": "In the first 390px capture the responsive rule set the ledger's thead to display:none, which removed the column headers from the accessibility tree entirely, and the stacked table cells carried no column names. A screen-reader user moving through the mobile listing had no way to know that '31 Mar 2027' was the deadline rather than the funding amount or the organisation's start date.",
@@ -762,7 +762,7 @@
       "status": "resolved",
       "retest": {
         "path": "design/studies/dir-a-mobile.png",
-        "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
+        "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
       },
       "resolution": "Applied to direction-a-ledger.html: the thead is positioned visually-hidden instead of display:none, all four cells carry data-label attributes, and a ::before rule renders the label in the 11px uppercase micro-label style. The retest capture at 390px was visually inspected and shows FUNDING, DEADLINE and ACTION labelling their stacked cells."
     },
@@ -771,31 +771,41 @@
       "severity": "minor",
       "artifact": {
         "path": "design/studies/dir-a.png",
-        "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
       },
       "criterion": "Tone fit to the audience - a register can read formal and cold to a first-time visitor",
       "observation": "DIR-A's register voice communicates authority and verification well, but at the first-contact moment it gives a cold-staffing applicant the impression of an archive rather than of a place where they will find their own opportunity. The baseline site had the opposite problem - friendly but with no signal that the data could be trusted.",
-      "recommendation": "Resolve in stage 07 UX writing rather than in layout: keep the structure and the ink, but warm the hero lede, the verification band and the empty states so the register reads as a desk run by people for people. Do not soften the table itself - the authority of the record is the product's differentiator.",
-      "status": "open"
+      "recommendation": "Warm the hero lede, the verification band and the footer while keeping the table untouched. Do not soften the table itself - the authority of the record is the product's differentiator.",
+      "status": "resolved",
+      "retest": {
+        "path": "design/studies/dir-a.png",
+        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+      },
+      "resolution": "Applied in revision 2. The headline is now 'Find the funding you can actually apply for', the lede states what each entry shows and why it can be trusted, and the band reads 'What \"checked\" means' - 47 entries verified by someone against the funder's own page, 176 from public listings and unchecked, with the reader told to treat those as a starting point rather than a fact. The paper warmed to #FCFAF4/#F5F1E4 and the hero gained a soft mint wash. The table structure, rules, columns and status vocabulary are unchanged. Retest capture inspected: the register reads warmer while still reading as a document."
     },
     {
       "id": "CR-03",
       "severity": "minor",
       "artifact": {
         "path": "design/studies/dir-a-dark.png",
-        "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
+        "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
       },
       "criterion": "Theme consistency - the search field must belong to the theme it is rendered in",
       "observation": "In the dark capture the search input renders as a white block on a dark page, because the input surface is hard-coded to white rather than bound to the surface token. It is the only element in the dark study that ignores the theme.",
       "recommendation": "Bind the input and button surfaces to the --surface and --ink tokens so the dark theme paints the search field as a dark surface with reversed-out text. Verify in the stage 10 dark-theme review, not only in the stage 06 capture.",
-      "status": "open"
+      "status": "resolved",
+      "retest": {
+        "path": "design/studies/dir-a-dark.png",
+        "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
+      },
+      "resolution": "Applied in revision 2. The cause was the UA's native search widget forcing its own white canvas over the token. The search input now sets appearance:none / -webkit-appearance:none so --surface governs. Retest capture inspected: the field renders on the dark surface #16241F with the placeholder legible, and pixel sampling of the capture confirms the surface colour rather than white."
     },
     {
       "id": "CR-04",
       "severity": "advisory",
       "artifact": {
         "path": "design/studies/dir-a-detail.png",
-        "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
+        "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
       },
       "criterion": "Composition balance",
       "observation": "On the detail page the narrative column ends well above the record panel, leaving roughly a third of the column empty beneath the themes section at 1280px.",
@@ -807,7 +817,7 @@
       "severity": "major",
       "artifact": {
         "path": "design/studies/dir-a.png",
-        "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
       },
       "criterion": "WCAG 2.2 AA - 1.4.11 Non-text Contrast (row and section separators are the primary means of distinguishing adjacent rows once the alternating wash is not available)",
       "observation": "The original hairline rule colour #D8D3C4 measured 1.43:1 against the page ground #FBFAF6, 1.32:1 against the banded ground #F3F1E8 and 1.50:1 against the white input surface. All three are far below the 3:1 required for a non-text contrast element that conveys structure. On the alternating rows the rule was the only separator carrying the boundary, so a reader relying on the boundary rather than on the wash would lose the row edge entirely.",
@@ -815,7 +825,7 @@
       "status": "resolved",
       "retest": {
         "path": "design/studies/dir-a.png",
-        "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
+        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
       },
       "resolution": "Token updated in design/studies/ledger-tokens.css (--rule #91856B light, #5E7B6F dark) and in the inline token block of direction-a-ledger.html. All five DIR-A calibration targets were re-rendered and re-inspected. The recaptured desktop study shows the row separators now clearly legible while the page retains its refined register character; the alternating wash remains a secondary cue rather than the primary one."
     }

@@ -15,12 +15,12 @@
   --brand-050: #EEF7F3;
 
   /* semantic — light */
-  --bg: #FBFAF6;
-  --bg-2: #F3F1E8;
+  --bg: #FCFAF4;
+  --bg-2: #F5F1E4;
   --surface: #FFFFFF;
   --ink: #102C23;
-  --ink-2: #3A4136;
-  --muted: #5E6558;
+  --ink-2: #3E4438;
+  --muted: #5F6355;
   --rule: #91856B;
   --rule-strong: #102C23;
   --accent: #1B5642;
@@ -28,11 +28,23 @@
   --warn: #8A5A00;
   --warn-soft: #F6EBD5;
   --on-brand: #F6F4EA;
+  --row-wash: rgba(245,241,228,0.55);
+  --hero-wash: radial-gradient(1100px 460px at 12% -10%, rgba(111,183,154,0.20), rgba(111,183,154,0) 62%);
 
   /* type */
   --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
+
+  /* aliases matching the study's inline token names */
+  --paper: var(--bg);
+  --paper-2: var(--bg-2);
+  --brand: var(--ink);
+  --green: var(--accent);
+  --green-soft: var(--accent-soft);
+  --amber: var(--warn);
+  --amber-soft: var(--warn-soft);
+  --sans: var(--sans);
 }
 
 /* Dark derivation — applied when the reader asks for dark, or prefers dark.
@@ -52,6 +64,8 @@
     --warn: #E0B25A;
     --warn-soft: #241D12;
     --on-brand: #08110E;
+    --row-wash: rgba(22,36,31,0.60);
+    --hero-wash: radial-gradient(1100px 460px at 12% -10%, rgba(127,214,165,0.16), rgba(127,214,165,0) 62%);
   }
 }
 
@@ -70,6 +84,8 @@ html[data-theme="dark"] {
   --warn: #E0B25A;
   --warn-soft: #241D12;
   --on-brand: #08110E;
+  --row-wash: rgba(22,36,31,0.60);
+  --hero-wash: radial-gradient(1100px 460px at 12% -10%, rgba(127,214,165,0.16), rgba(127,214,165,0) 62%);
 }
 
 /* shared primitives */
@@ -97,7 +113,12 @@ nav { display: flex; gap: 26px; font-size: 14px; }
 nav a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
 nav a:hover { border-bottom-color: var(--ink); }
 
-.hero { border-bottom: 1px solid var(--rule); background: var(--bg-2); }
+.hero { border-bottom: 1px solid var(--rule); background: var(--bg-2); position: relative; overflow: hidden; }
+.hero::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: var(--hero-wash);
+}
+.hero .wrap { position: relative; z-index: 1; }
 .hero .wrap {
   display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 48px;
   padding-top: 44px; padding-bottom: 40px;
@@ -108,6 +129,9 @@ h1 { font-family: var(--serif); font-size: 46px; line-height: 1.08; letter-spaci
 .searchrow input {
   flex: 1; font-family: var(--sans); font-size: 15px; padding: 13px 15px;
   border: 1px solid var(--ink); border-right: 0; background: var(--surface); color: var(--ink);
+  /* CR-03: the native search widget forces its own white canvas and paints
+     over the dark surface. Drop the UA appearance so the token governs. */
+  appearance: none; -webkit-appearance: none;
 }
 .searchrow button {
   font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
@@ -148,9 +172,9 @@ footer { border-top: 2px solid var(--rule-strong); padding: 26px 0 40px; font-si
   color: var(--muted); font-weight: 600; padding: 14px 16px; border-bottom: 1px solid var(--rule-strong);
   background: var(--bg);
 }
-.ledger tbody td { padding: 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.ledger tbody td { padding: 18px 16px; border-bottom: 1px solid var(--rule); vertical-align: top; }
 .ledger tbody tr:nth-child(even) { background: var(--bg-2); }
-.ledger .t-title { font-family: var(--serif); font-size: 19px; line-height: 1.25; color: var(--ink); text-decoration: none; display: block; }
+.ledger .t-title { font-family: var(--serif); font-size: 20px; line-height: 1.25; color: var(--ink); text-decoration: none; display: block; }
 .ledger .t-title:hover { text-decoration: underline; }
 .ledger .t-org { font-size: 13px; color: var(--muted); margin-top: 3px; }
 .ledger .t-meta { font-size: 13px; color: var(--ink-2); max-width: 42ch; margin-top: 8px; }

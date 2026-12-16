@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0",
   "projectId": "posivio",
-  "stage": 7,
-  "revision": 7,
-  "sequence": 19,
-  "status": "in_progress",
+  "stage": 6,
+  "revision": 8,
+  "sequence": 22,
+  "status": "awaiting_approval",
   "approvals": [
     {
       "stage": 1,
@@ -143,58 +143,98 @@
         "critical-journeys",
         "recovery-paths"
       ]
-    },
-    {
-      "stage": 6,
-      "revision": 6,
-      "actor": "owner",
-      "timestamp": "2026-12-16T19:36:28Z",
-      "manifest": [
-        {
-          "path": "design/bundle.json",
-          "sha256": "279574b431e9791ff9d64d464a130222401031774eac25b6f738ce8a561c54ac"
-        },
-        {
-          "path": "design/DESIGN.md",
-          "sha256": "76c92e88671cce746eb6db003f0feaaa2f46c17e343cb9b6763fe48cb025e115"
-        },
-        {
-          "path": "design/studies/dir-a.png",
-          "sha256": "0687fe6a36f9d0e725206d20308d015a096e023cc132fda8e46ed3b195651ef6"
-        },
-        {
-          "path": "design/studies/dir-a-mobile.png",
-          "sha256": "d04104791e4563ce1a8760dc5b328a4b44686961229ad3d42d93e5805e0e035a"
-        },
-        {
-          "path": "design/studies/dir-a-dark.png",
-          "sha256": "412ad197caaaacf579f5c197d7895af056e7ea204cd667773fd2361eebaf2fd7"
-        },
-        {
-          "path": "design/studies/dir-a-detail.png",
-          "sha256": "b14040af96151451cc8e9abe908ac7b4d7a21495c85fb64b16290ecfeb08be0b"
-        },
-        {
-          "path": "design/studies/dir-a-install.png",
-          "sha256": "1d6a857c092a51c1e334f142a072a2dcbbb9bb1b47f9304582779e44ba97017d"
-        },
-        {
-          "path": "design/studies/ledger-tokens.css",
-          "sha256": "1bd1ab81a62fc71162ef7b24e7cba36e100a7b5fcd5eeca88dacd1218b9520e9"
-        },
-        {
-          "path": "publishing/linkedin/stage-06.md",
-          "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
-        }
-      ],
-      "gateIds": [
-        "visual-directions",
-        "visual-calibration",
-        "rights-accessibility"
-      ]
     }
   ],
-  "packet": null,
+  "packet": {
+    "manifest": [
+      {
+        "path": "design/bundle.json",
+        "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+      },
+      {
+        "path": "design/DESIGN.md",
+        "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+      },
+      {
+        "path": "design/studies/ledger-tokens.css",
+        "sha256": "247901711ad7172aeb07c93885cdb7f000140d05187e793a438f307663085a6e"
+      },
+      {
+        "path": "design/studies/direction-a-ledger.html",
+        "sha256": "334375dbbde82bdd90d8993327a5e9e149754f4b2c0f2335c66713e69c6fb0b1"
+      },
+      {
+        "path": "design/studies/direction-a-ledger-dark.html",
+        "sha256": "726b0e5b4c9b1782b586560910b4e23a9dbae49b1e2372aa3639033f0df4776c"
+      },
+      {
+        "path": "design/studies/direction-a-ledger-detail.html",
+        "sha256": "39aab46b85c41be36dff50468f8c80c7bc2c29802dc913435d0dcacad789aec0"
+      },
+      {
+        "path": "design/studies/direction-a-ledger-install.html",
+        "sha256": "2fe2eca761df72fb7fba390f09bb897f45e888d1f6232b873346be2680c91341"
+      },
+      {
+        "path": "design/studies/dir-a.png",
+        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+      },
+      {
+        "path": "design/studies/dir-a-mobile.png",
+        "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
+      },
+      {
+        "path": "design/studies/dir-a-dark.png",
+        "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
+      },
+      {
+        "path": "design/studies/dir-a-detail.png",
+        "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
+      },
+      {
+        "path": "design/studies/dir-a-install.png",
+        "sha256": "f92e2687ba741722f5bac4f33026585e007475f9508afedfe31ecc1338b48fb0"
+      },
+      {
+        "path": "publishing/linkedin/stage-06.md",
+        "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
+      }
+    ],
+    "gates": [
+      {
+        "id": "visual-directions",
+        "status": "pass",
+        "evidence": {
+          "path": "design/bundle.json",
+          "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+        }
+      },
+      {
+        "id": "visual-calibration",
+        "status": "pass",
+        "evidence": {
+          "path": "design/DESIGN.md",
+          "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+        }
+      },
+      {
+        "id": "rights-accessibility",
+        "status": "pass",
+        "evidence": {
+          "path": "design/studies/dir-a.png",
+          "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+        }
+      }
+    ],
+    "linkedin": {
+      "path": "publishing/linkedin/stage-06.md",
+      "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
+    },
+    "design": {
+      "path": "design/DESIGN.md",
+      "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+    }
+  },
   "batches": [
     {
       "endStage": 4,
@@ -833,6 +873,212 @@
       "expectedRevision": 6,
       "actor": "owner",
       "timestamp": "2026-12-16T19:36:28Z"
+    },
+    {
+      "type": "revise",
+      "expectedSequence": 19,
+      "expectedStage": 7,
+      "expectedRevision": 7,
+      "targetStage": 6,
+      "reason": "Owner chose to revise DIR-A before approving stage 06: warm the copy (hero headline and lede, verification and scope copy) and soften the register visual feel, keeping the structure unchanged.",
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:07:41Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 20,
+      "expectedStage": 6,
+      "expectedRevision": 8,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:08:04Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "design/bundle.json",
+            "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+          },
+          {
+            "path": "design/DESIGN.md",
+            "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+          },
+          {
+            "path": "design/studies/ledger-tokens.css",
+            "sha256": "247901711ad7172aeb07c93885cdb7f000140d05187e793a438f307663085a6e"
+          },
+          {
+            "path": "design/studies/direction-a-ledger.html",
+            "sha256": "334375dbbde82bdd90d8993327a5e9e149754f4b2c0f2335c66713e69c6fb0b1"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-dark.html",
+            "sha256": "726b0e5b4c9b1782b586560910b4e23a9dbae49b1e2372aa3639033f0df4776c"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-detail.html",
+            "sha256": "39aab46b85c41be36dff50468f8c80c7bc2c29802dc913435d0dcacad789aec0"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-install.html",
+            "sha256": "2fe2eca761df72fb7fba390f09bb897f45e888d1f6232b873346be2680c91341"
+          },
+          {
+            "path": "design/studies/dir-a.png",
+            "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+          },
+          {
+            "path": "design/studies/dir-a-mobile.png",
+            "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
+          },
+          {
+            "path": "design/studies/dir-a-dark.png",
+            "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
+          },
+          {
+            "path": "design/studies/dir-a-detail.png",
+            "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
+          },
+          {
+            "path": "design/studies/dir-a-install.png",
+            "sha256": "f92e2687ba741722f5bac4f33026585e007475f9508afedfe31ecc1338b48fb0"
+          },
+          {
+            "path": "publishing/linkedin/stage-06.md",
+            "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+          }
+        ],
+        "gates": [
+          {
+            "id": "visual-directions",
+            "status": "pass",
+            "evidence": {
+              "path": "design/bundle.json",
+              "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+            }
+          },
+          {
+            "id": "visual-calibration",
+            "status": "pass",
+            "evidence": {
+              "path": "design/DESIGN.md",
+              "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+            }
+          },
+          {
+            "id": "rights-accessibility",
+            "status": "pass",
+            "evidence": {
+              "path": "design/studies/dir-a.png",
+              "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "8c0c3120589f73bba366e5863a31d2bc901408af8162d9f0980162c48cf739e7"
+        },
+        "design": {
+          "path": "design/DESIGN.md",
+          "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+        }
+      }
+    },
+    {
+      "type": "close",
+      "expectedSequence": 21,
+      "expectedStage": 6,
+      "expectedRevision": 8,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:08:32Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "design/bundle.json",
+            "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+          },
+          {
+            "path": "design/DESIGN.md",
+            "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+          },
+          {
+            "path": "design/studies/ledger-tokens.css",
+            "sha256": "247901711ad7172aeb07c93885cdb7f000140d05187e793a438f307663085a6e"
+          },
+          {
+            "path": "design/studies/direction-a-ledger.html",
+            "sha256": "334375dbbde82bdd90d8993327a5e9e149754f4b2c0f2335c66713e69c6fb0b1"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-dark.html",
+            "sha256": "726b0e5b4c9b1782b586560910b4e23a9dbae49b1e2372aa3639033f0df4776c"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-detail.html",
+            "sha256": "39aab46b85c41be36dff50468f8c80c7bc2c29802dc913435d0dcacad789aec0"
+          },
+          {
+            "path": "design/studies/direction-a-ledger-install.html",
+            "sha256": "2fe2eca761df72fb7fba390f09bb897f45e888d1f6232b873346be2680c91341"
+          },
+          {
+            "path": "design/studies/dir-a.png",
+            "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+          },
+          {
+            "path": "design/studies/dir-a-mobile.png",
+            "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
+          },
+          {
+            "path": "design/studies/dir-a-dark.png",
+            "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
+          },
+          {
+            "path": "design/studies/dir-a-detail.png",
+            "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
+          },
+          {
+            "path": "design/studies/dir-a-install.png",
+            "sha256": "f92e2687ba741722f5bac4f33026585e007475f9508afedfe31ecc1338b48fb0"
+          },
+          {
+            "path": "publishing/linkedin/stage-06.md",
+            "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
+          }
+        ],
+        "gates": [
+          {
+            "id": "visual-directions",
+            "status": "pass",
+            "evidence": {
+              "path": "design/bundle.json",
+              "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+            }
+          },
+          {
+            "id": "visual-calibration",
+            "status": "pass",
+            "evidence": {
+              "path": "design/DESIGN.md",
+              "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+            }
+          },
+          {
+            "id": "rights-accessibility",
+            "status": "pass",
+            "evidence": {
+              "path": "design/studies/dir-a.png",
+              "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
+        },
+        "design": {
+          "path": "design/DESIGN.md",
+          "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+        }
+      }
     }
   ]
 }

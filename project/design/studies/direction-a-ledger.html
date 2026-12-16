@@ -3,26 +3,12 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="stylesheet" href="./ledger-tokens.css" />
 <title>Direction A — The Ledger</title>
 <style>
   /* DIRECTION A: "The Ledger" — civic register, ink-on-paper, rules and data.
      Hypothesis: non-profits trust a document, not a marketing page. Dense, ruled,
      typographic, monochrome-with-green; hierarchy from rules and numerals. */
-  :root{
-    --brand:#102C23;
-    --ink:#102C23;
-    --paper:#FBFAF6;
-    --paper-2:#F3F1E8;
-    --rule:#91856B;
-    --muted:#5E6558;
-    --green:#1B5642;
-    --green-soft:#E7EFE9;
-    --amber:#8A5A00;
-    --amber-soft:#F6EBD5;
-    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --mono: "SFMono-Regular", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  }
   *{box-sizing:border-box}
   body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
   .wrap{max-width:1180px;margin:0 auto;padding:0 32px}
@@ -41,12 +27,12 @@
   .hero{border-bottom:1px solid var(--rule);background:var(--paper-2)}
   .hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:48px;padding-top:44px;padding-bottom:40px}
   h1{font-family:var(--serif);font-size:46px;line-height:1.08;letter-spacing:-0.015em;font-weight:600;margin:0 0 14px}
-  .lede{font-size:17px;color:#3A4136;max-width:52ch;margin:0 0 22px}
+  .lede{font-size:17px;color:var(--ink-2);max-width:52ch;margin:0 0 22px}
   .searchrow{display:flex;gap:0;max-width:560px}
-  .searchrow input{flex:1;font-family:var(--sans);font-size:15px;padding:13px 15px;border:1px solid var(--brand);border-right:0;background:#fff;color:var(--ink)}
-  .searchrow button{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:.02em;padding:13px 20px;background:var(--brand);color:#F6F4EA;border:1px solid var(--brand);cursor:pointer}
+  .searchrow input{flex:1;font-family:var(--sans);font-size:15px;padding:13px 15px;border:1px solid var(--brand);border-right:0;background:var(--surface);color:var(--ink);appearance:none;-webkit-appearance:none}
+  .searchrow button{font-family:var(--sans);font-size:14px;font-weight:600;letter-spacing:.02em;padding:13px 20px;background:var(--brand);color:var(--on-brand);border:1px solid var(--brand);cursor:pointer}
   .chips{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;color:var(--muted)}
-  .chips a{color:var(--green);text-decoration:none;border-bottom:1px solid rgba(27,86,66,.3)}
+  .chips a{color:var(--green);text-decoration:none;border-bottom:1px solid currentColor}
   .hero-side{border-left:1px solid var(--rule);padding-left:28px}
   .hero-side dl{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
   .hero-side dt{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
@@ -57,7 +43,7 @@
   .toolbar{border-bottom:1px solid var(--rule);background:var(--paper)}
   .toolbar .wrap{display:flex;align-items:center;gap:20px;padding-top:14px;padding-bottom:14px;font-size:13px}
   .toolbar .count{font-family:var(--mono);font-size:12px;color:var(--muted)}
-  .toolbar select,.toolbar input[type=checkbox]{font-family:var(--sans);font-size:13px;padding:6px 9px;border:1px solid var(--rule);background:#fff;color:var(--ink)}
+  .toolbar select,.toolbar input[type=checkbox]{font-family:var(--sans);font-size:13px;padding:6px 9px;border:1px solid var(--rule);background:var(--surface);color:var(--ink)}
   .toolbar label{display:flex;align-items:center;gap:7px;color:var(--muted)}
   .toolbar .sep{flex:1}
 
@@ -65,17 +51,17 @@
   .ledger{width:100%;border-collapse:collapse;margin-top:0}
   .ledger thead th{text-align:left;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;padding:14px 16px;border-bottom:1px solid var(--brand);background:var(--paper)}
   .ledger tbody td{padding:16px;border-bottom:1px solid var(--rule);vertical-align:top}
-  .ledger tbody tr:nth-child(even){background:rgba(243,241,232,.55)}
+  .ledger tbody tr:nth-child(even){background:var(--row-wash)}
   .ledger .t-title{font-family:var(--serif);font-size:19px;line-height:1.25;color:var(--brand);text-decoration:none;display:block}
   .ledger .t-title:hover{text-decoration:underline}
   .ledger .t-org{font-size:13px;color:var(--muted);margin-top:3px}
-  .ledger .t-meta{font-size:13px;color:#3A4136;max-width:42ch;margin-top:8px}
+  .ledger .t-meta{font-size:13px;color:var(--ink-2);max-width:42ch;margin-top:8px}
   .ledger .t-fund{font-family:var(--serif);font-size:16px;color:var(--ink)}
   .ledger .t-dl{font-family:var(--mono);font-size:13px}
   .ledger .t-dl span{display:block;color:var(--muted);font-size:11px;margin-top:3px}
   .ledger .t-act{white-space:nowrap}
   .tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border:1px solid var(--rule);color:var(--muted);margin-right:5px}
-  .tag.scope{border-color:rgba(27,86,66,.45);color:var(--green);background:var(--green-soft)}
+  .tag.scope{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
   .status{display:inline-flex;align-items:center;gap:6px;font-size:12px;margin-top:8px}
   .status i{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block}
   .status.rolling i{background:var(--amber)}
@@ -104,7 +90,7 @@
       text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:2px;
     }
     .ledger tbody td[data-label]:empty{display:none}
-    .ledger tbody tr:nth-child(even){background:rgba(243,241,232,.55)}
+    .ledger tbody tr:nth-child(even){background:var(--row-wash)}
   }
 </style>
 </head>
@@ -119,8 +105,8 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <h1>Every funding opportunity we can verify, in one register.</h1>
-        <p class="lede">Search fellowships, grants and events for non-profits. Every entry shows its deadline, its funding and whether the application details have been checked by a person.</p>
+        <h1>Find the funding you can actually apply for.</h1>
+        <p class="lede">Fellowships, grants and events for non-profits. Every entry shows the deadline, the amount, and whether someone has checked the details against the funder's own site — so you know what to trust before you spend an evening on an application.</p>
         <div class="searchrow">
           <input type="search" placeholder="Search by theme, funder or country…" aria-label="Search opportunities" />
           <button type="button">Search</button>
@@ -137,7 +123,7 @@
           <div><dt>Tools</dt><dd>6</dd></div>
           <div><dt>Cost</dt><dd>Free</dd></div>
         </dl>
-        <p>Open source under MIT. No accounts, no tracking, no paid tier.</p>
+        <p>Free and open source. No sign-up, no tracking, no paid tier — anyone can use it.</p>
       </aside>
     </div>
   </section>
@@ -165,12 +151,12 @@
 
   <div class="note">
     <div class="wrap">
-      <span><strong>Verification.</strong> 47 entries are curated by the community; the rest are collected from public listings and are checked by nobody.</span>
-      <span>Always confirm deadlines and eligibility on the official portal before applying.</span>
+      <span><strong>What "checked" means.</strong> 47 entries have been verified by someone against the funder's own page. The other 176 come straight from public listings and have not been checked by a person — treat those as a starting point, not a fact.</span>
+      <span>Deadlines and eligibility change. Check the official portal before you apply.</span>
     </div>
   </div>
 
-  <footer><div class="wrap">Posivio — free and open source (MIT). Deadlines change; verify on the official portal.</div></footer>
+  <footer><div class="wrap">Posivio is free and open source (MIT). Deadlines and eligibility change without warning — always confirm on the funder's official page before you apply.</div></footer>
 
 <script src="./content.js"></script>
 <script>
