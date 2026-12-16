@@ -41,6 +41,14 @@ For example, in Cursor's `.cursor/mcp.json`:
 }
 ```
 
+## Read-only HTTP preview (source build)
+
+For the read-only Streamable HTTP preview, build the current `server/` source,
+then run `npm run start:http` from that directory. Connect an MCP client to
+`http://127.0.0.1:3000/mcp` (set `PORT` to change the port). This loopback
+endpoint exposes search, details and tips; it excludes local saves. It is
+separate from the v0.1.1 desktop release.
+
 ## Building the `.mcpb` bundle yourself
 
 ```bash

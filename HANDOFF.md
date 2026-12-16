@@ -1,6 +1,6 @@
 # Handoff Notes — Posivio
 
-## Status: v0.1.0 published; Claude Desktop installation test pending
+## Status: v0.1.1 published; read-only HTTP tested locally; Claude Desktop installation test deferred
 
 ## What this project is
 An open-source MCP server that surfaces fellowships, grants, seminars, and events
@@ -50,10 +50,9 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 
 ## Immediate next steps (in order)
 1. Install `posivio.mcpb` in Claude Desktop and smoke-test in chat.
-2. Package the next release after desktop validation. In the working tree, Inspector verified that refreshing the public dataset twice preserved one local save (223 remote + 1 local) and an invalid remote response left the data file unchanged. Undated records now show “Unknown” unless explicitly rolling, and RSS articles are labeled as source listings.
+2. v0.1.1 is published. Inspector verified that refreshing twice from the unpacked release preserved one local save (223 remote + 1 local). The downloaded release matched the tested asset byte-for-byte.
 3. Grow the dataset via community PRs (Phase 5).
-4. Phase 6: add streaming-HTTP transport + OAuth DCR, deploy, then publish ChatGPT
-   plugin + Gemini Connected App + install website.
+4. Phase 6: `npm run start:http` in `server/` runs the loopback-only Streamable HTTP endpoint. Inspector verified search, details and tips; private local saves were hidden and refresh was unavailable. Public hosting, authentication, platform integrations and the website are still pending.
 
 ## Important notes
 - **Seed data is illustrative:** deadlines/eligibility MUST be verified on the
