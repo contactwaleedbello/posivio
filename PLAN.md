@@ -144,7 +144,8 @@ Each opportunity in `data/opportunities.json`:
   "category": "string",
   "description": "string",
   "eligibility": ["string"],             // structured criteria
-  "deadline": "YYYY-MM-DD | null",       // null = rolling
+  "deadline": "YYYY-MM-DD | null",       // null = no known date
+  "rolling": "boolean (optional)",       // true only if confirmed rolling
   "application_link": "url",
   "funding_amount": "string | null",     // e.g. "up to $50,000"
   "tips": ["string"],                    // success suggestions
@@ -282,5 +283,5 @@ current without reinstalling.
 - [ ] `save_opportunity` persists a new entry locally.
 - [ ] `schedule_application` produces a valid `.ics` + Google Calendar link.
 - [ ] `get_application_tips` returns useful suggestions.
-- [ ] MCP Inspector confirms all tools work with no errors.
+- [x] MCP Inspector CLI exercised all six tools in the published v0.1.0 bundle (2026-12-16; results and refresh limitation in `HANDOFF.md`).
 - [ ] `mcpb pack` produces a `.mcpb` file that installs and runs in Claude Desktop.

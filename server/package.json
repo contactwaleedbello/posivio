@@ -1,6 +1,6 @@
 {
   "name": "posivio-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "MCP server for discovering non-profit opportunities: fellowships, grants, seminars, and events.",
   "type": "module",
   "license": "MIT",

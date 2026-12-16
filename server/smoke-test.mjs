@@ -2,7 +2,8 @@
 // Run: node smoke-test.mjs
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +19,8 @@ copyFileSync(DATA_SRC, DATA_TMP);
 const transport = new StdioClientTransport({
   command: "node",
   args: [path.resolve(__dirname, "build/index.js")],
-  env: { ...process.env, OPPORTUNITIES_DATA_PATH: DATA_TMP },
+  env: { ...process.env, HOME: tmpDir, OPPORTUNITIES_DATA_PATH: DATA_TMP,
+    OPPORTUNITIES_DATA_URL: `data:application/json;base64,${readFileSync(DATA_SRC).toString("base64")}` },
 });
 
 const client = new Client({ name: "smoke-test", version: "1.0.0" });
@@ -72,8 +74,13 @@ show("save_opportunity", await client.callTool({ name: "save_opportunity", argum
   theme: "climate",
 } }));
 
-// 8. refresh_data (no URL set -> should return guidance)
-show("refresh_data (no URL)", await client.callTool({ name: "refresh_data", arguments: {} }));
+// Refresh twice: a local save must survive, without creating duplicates.
+for (let i = 0; i < 2; i++) {
+  const refreshed = await client.callTool({ name: "refresh_data", arguments: {} });
+  assert.ok(!refreshed.isError, JSON.stringify(refreshed.content));
+  const rows = JSON.parse(readFileSync(DATA_TMP, "utf8")).opportunities;
+  assert.equal(rows.filter(o => o.id === "test-grant-for-clean-water").length, 1);
+}
 
 await client.close();
 rmSync(tmpDir, { recursive: true, force: true });

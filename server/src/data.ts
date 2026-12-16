@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync, renameSync, rmSync } from "node:fs";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Opportunity } from "./types.js";
@@ -42,7 +43,13 @@ export function saveOpportunities(opportunities: Opportunity[]): void {
     note: "Community-maintained dataset. Verify deadlines and eligibility on the official portal before applying.",
     opportunities,
   };
-  writeFileSync(p, JSON.stringify(dataset, null, 2) + "\n", "utf-8");
+  const temp = `${p}.${randomUUID()}.tmp`;
+  try {
+    writeFileSync(temp, JSON.stringify(dataset, null, 2) + "\n", { flag: "wx" });
+    renameSync(temp, p);
+  } finally {
+    rmSync(temp, { force: true });
+  }
 }
 
 export function addOpportunity(opportunity: Opportunity): { saved: boolean; path: string; duplicate: boolean } {

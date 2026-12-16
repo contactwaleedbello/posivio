@@ -50,7 +50,7 @@ entry looks like this:
   - `africa` — for African applicants or organizations.
   - `thematic` — focused on a theme (climate, health, women, tech, education, media).
   - `country` — restricted to one country (set `country`).
-- **`deadline`** is `YYYY-MM-DD`, or `null` if rolling. **Verify before submitting.**
+- **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.
 - **`application_link`** must be the official portal (not a blog or news article).
 - **`source`** is where you found it (official site preferred).
 - Keep descriptions concise and eligibility as short bullet strings.
@@ -61,7 +61,7 @@ entry looks like this:
 2. Keep the file valid JSON (run `node -e "JSON.parse(require('fs').readFileSync('data/opportunities.json'))"` to check).
 3. Open a pull request with a short description of what you added and your source.
 
-You can also [open an issue](https://github.com/posivio/posivio/issues/new)
+You can also [open an issue](https://github.com/contactwaleedbello/posivio/issues/new)
 with the title "Add opportunity: <name>" and paste the details — a maintainer will
 add it.
 

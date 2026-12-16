@@ -15,6 +15,7 @@ export interface Opportunity {
   description: string;
   eligibility: string[];
   deadline: string | null;
+  rolling?: boolean;
   application_link: string;
   funding_amount: string | null;
   tips: string[];
@@ -28,3 +29,15 @@ export interface Opportunity {
 export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "other"] as const;
 export const SCOPES = ["global", "africa", "thematic", "country"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
+
+export function deadlineLabel(o: Opportunity): string {
+  return o.deadline ?? (o.rolling ? "Rolling" : "Unknown — check the listing");
+}
+
+export function linkLabel(o: Opportunity): string {
+  // RSS records store the article in application_link and the feed in source.
+  if (o.added_by === "collector" && /\/feed(?:\.xml|\/)?$/i.test(o.source)) {
+    return "Source listing (application portal unverified)";
+  }
+  return "Application information";
+}

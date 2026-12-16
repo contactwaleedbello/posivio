@@ -3,21 +3,22 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod";
 import {
   loadOpportunities,
+  saveOpportunities,
   addOpportunity,
   findOpportunity,
   slugify,
 } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { OPPORTUNITY_TYPES, SCOPES } from "./types.js";
+import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { buildCalendarEvent } from "./calendar.js";
 import { getTips } from "./tips.js";
 
 const SERVER_NAME = "posivio";
-const SERVER_VERSION = "0.1.0";
+const SERVER_VERSION = "0.1.1";
 
 function formatSummary(o: Opportunity): string {
-  const deadline = o.deadline || "Rolling / not set";
+  const deadline = deadlineLabel(o);
   const funding = o.funding_amount || "Not stated";
   return [
     `• ${o.title}`,
@@ -26,7 +27,7 @@ function formatSummary(o: Opportunity): string {
     `    organization: ${o.organization}`,
     `    deadline: ${deadline}`,
     `    funding: ${funding}`,
-    `    apply: ${o.application_link}`,
+    `    ${linkLabel(o)}: ${o.application_link}`,
   ].join("\n");
 }
 
@@ -38,7 +39,7 @@ function formatDetail(o: Opportunity): string {
     `Type: ${o.type}`,
     `Scope: ${o.scope}${o.country ? ` — ${o.country}` : ""}${o.region ? ` (${o.region})` : ""}`,
     `Category: ${o.category}`,
-    `Deadline: ${o.deadline || "Rolling / not set"}`,
+    `Deadline: ${deadlineLabel(o)}`,
     `Funding: ${o.funding_amount || "Not stated"}`,
     `Status: ${o.status}`,
     ``,
@@ -48,7 +49,7 @@ function formatDetail(o: Opportunity): string {
     `## Eligibility`,
     ...(o.eligibility?.length ? o.eligibility.map((e) => `- ${e}`) : ["- Not specified"]),
     ``,
-    `## Apply`,
+    `## ${linkLabel(o)}`,
     o.application_link,
     ``,
     `## Themes`,
@@ -72,7 +73,7 @@ server.registerTool(
       "Search for available fellowships, grants, seminars, and events that a person or non-profit is eligible to apply for. " +
       "Returns results in priority order: global → africa → thematic → country, so a user is never limited to their own country. " +
       "Use this whenever someone wants to find funding or development opportunities. " +
-      "Results include a direct application link and deadline for each match.",
+      "Results identify source listings and unknown deadlines when application details are unavailable.",
     inputSchema: {
       query: z
         .string()
@@ -156,7 +157,7 @@ server.registerTool(
   {
     title: "Get opportunity details",
     description:
-      "Get the full details of a single opportunity, including a description of eligibility and the direct application link. " +
+      "Get full details, eligibility, and application information or a source listing for a single opportunity. " +
       "Use this after search_opportunities, or when someone asks about a specific program by name.",
     inputSchema: {
       opportunity_id: z
@@ -211,9 +212,9 @@ server.registerTool(
       description: z.string().describe("A short description of the opportunity."),
       eligibility: z.string().describe("Eligibility criteria, as a short sentence or semicolon-separated list."),
       deadline: z
-        .string()
+        .union([z.string().date(), z.literal("rolling")])
         .optional()
-        .describe("Deadline as YYYY-MM-DD, or omit if rolling."),
+        .describe("YYYY-MM-DD, or 'rolling' if confirmed by the funder. Omit if unknown."),
       application_link: z.string().describe("The official application/portal URL."),
       funding_amount: z.string().optional().describe("Funding amount, e.g. 'up to $50,000'."),
       country: z.string().optional().describe("Country restriction, if scope is 'country'."),
@@ -238,7 +239,8 @@ server.registerTool(
         .split(";")
         .map((s) => s.trim())
         .filter(Boolean),
-      deadline: args.deadline ?? null,
+      deadline: args.deadline === "rolling" ? null : args.deadline ?? null,
+      ...(args.deadline === "rolling" ? { rolling: true } : {}),
       application_link: args.application_link,
       funding_amount: args.funding_amount ?? null,
       tips: args.tips
@@ -347,8 +349,8 @@ server.registerTool(
           {
             type: "text" as const,
             text:
-              `"${opp.title}" has no deadline set (rolling). I can't create a deadline reminder without a date. ` +
-              `You can still visit the application link: ${opp.application_link || "not available"}.`,
+              `"${opp.title}" has no fixed deadline recorded (${deadlineLabel(opp)}). A reminder needs a date. ` +
+              `${linkLabel(opp)}: ${opp.application_link || "not available"}.`,
           },
         ],
       };
@@ -413,39 +415,41 @@ server.registerTool(
   {
     title: "Refresh opportunity data",
     description:
-      "Pull the latest opportunity dataset from a remote URL (set via the OPPORTUNITIES_DATA_URL environment variable) and save it locally. " +
+      "Refresh from Posivio's public GitHub dataset (or OPPORTUNITIES_DATA_URL) and keep locally saved opportunities. " +
       "Use this to keep the dataset current without reinstalling.",
     inputSchema: {},
   },
   async () => {
-    const url = process.env.OPPORTUNITIES_DATA_URL;
-    if (!url) {
-      return {
-        content: [
-          {
-            type: "text" as const,
-            text:
-              "No OPPORTUNITIES_DATA_URL is set. This is a Phase 1.5 feature: once the dataset is hosted (e.g. GitHub raw), set that env var and this tool will download the latest data.",
-          },
-        ],
-      };
-    }
-
-    const res = await fetch(url);
+    const url = process.env.OPPORTUNITIES_DATA_URL ||
+      "https://raw.githubusercontent.com/contactwaleedbello/posivio/main/data/opportunities.json";
+    const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
     if (!res.ok) {
       return {
-        content: [{ type: "text" as const, text: `Failed to fetch data: HTTP ${res.status}.` }],
+        isError: true, content: [{ type: "text" as const, text: `Failed to fetch data: HTTP ${res.status}.` }],
       };
     }
     const json = await res.json();
-    const opportunities: Opportunity[] = Array.isArray(json) ? json : json.opportunities ?? [];
-    const { saveOpportunities } = await import("./data.js");
-    saveOpportunities(opportunities);
+    const strings = z.array(z.string());
+    const record = z.object({
+      id: z.string().min(1), title: z.string().min(1), type: z.string(), scope: z.string(),
+      organization: z.string(), category: z.string(), description: z.string(),
+      country: z.string().nullable(), region: z.string().nullable(), theme: strings,
+      eligibility: strings, tips: strings, tags: strings, deadline: z.string().date().nullable(),
+      rolling: z.boolean().optional(), application_link: z.string(), source: z.string(),
+      funding_amount: z.string().nullable(), added_by: z.string().nullable(),
+      added_at: z.string(), status: z.string(),
+    }).passthrough();
+    const opportunities = z.array(record).min(1).parse(Array.isArray(json) ? json : json?.opportunities);
+    const byId = new Map<string, Opportunity>(opportunities.map(o => [o.id, o]));
+    if (byId.size !== opportunities.length) throw new Error("Duplicate IDs in remote dataset; refresh cancelled.");
+    const local = loadOpportunities().filter(o => o.added_by === "local-mcp-user");
+    for (const saved of local) byId.set(saved.id, saved);
+    saveOpportunities([...byId.values()]);
     return {
       content: [
         {
           type: "text" as const,
-          text: `Refreshed data: loaded ${opportunities.length} opportunity(s).`,
+          text: `Refreshed ${opportunities.length} remote opportunities; kept ${local.length} local saves. Total: ${byId.size}.`,
         },
       ],
     };

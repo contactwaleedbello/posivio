@@ -58,6 +58,12 @@ By default the server reads `data/opportunities.json`. Override it with the
 `OPPORTUNITIES_DATA_PATH` environment variable if you keep the dataset elsewhere
 (e.g. a shared, writable location).
 
+In builds after v0.1.0, ask Posivio to `refresh_data` to download the latest
+public dataset from GitHub. Locally saved entries take precedence on matching
+IDs. To use another compatible dataset, set `OPPORTUNITIES_DATA_URL`.
+The published v0.1.0 bundle replaces the local file when refreshing; back up
+local saves first if using that version.
+
 ## Signing (optional)
 
 For distribution, sign the bundle so others can verify it:

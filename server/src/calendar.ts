@@ -2,6 +2,7 @@ import { writeFileSync, mkdirSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Opportunity } from "./types.js";
+import { linkLabel } from "./types.js";
 import { slugify } from "./data.js";
 
 function pad(n: number): string {
@@ -49,7 +50,7 @@ export function buildCalendarEvent(opp: Opportunity, reminderDays: number[] = [1
     `Organization: ${opp.organization}`,
     `Type: ${opp.type}`,
     opp.eligibility?.length ? `Eligibility: ${opp.eligibility.join("; ")}` : null,
-    `Application link: ${opp.application_link}`,
+    `${linkLabel(opp)}: ${opp.application_link}`,
     opp.funding_amount ? `Funding: ${opp.funding_amount}` : null,
   ]
     .filter(Boolean)

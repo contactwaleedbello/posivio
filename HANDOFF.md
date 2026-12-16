@@ -1,6 +1,6 @@
 # Handoff Notes — Posivio
 
-## Status: Phases 0–4 complete ✅ — ready to install & use, then move to Phase 5–6
+## Status: v0.1.0 published; Claude Desktop installation test pending
 
 ## What this project is
 An open-source MCP server that surfaces fellowships, grants, seminars, and events
@@ -22,7 +22,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
   `data/opportunities.json` with 77 opportunities (47 curated + 30 collected).
 - **Phase 1:** `server/` TypeScript + `@modelcontextprotocol/sdk` stdio server.
 - **Phase 2:** calendar (`.ics` + Google Calendar link + reminders) and tips tools.
-- **Phase 3:** all 6 tools verified via a programmatic stdio client (`server/smoke-test.mjs`).
+- **Phase 3:** On 2026-12-16 the published GitHub release asset matched the local bundle byte-for-byte. MCP Inspector CLI exercised all six tools against the unpacked release with a temporary dataset and home directory. Climate grant search returned results; the Echoing Green detail and tips tools returned eligibility and application guidance. A saved test grant was available to a new server process, and its calendar export contained the requested deadline and 14-, 7-, and 2-day alarms. With `OPPORTUNITIES_DATA_URL` set to the public raw dataset, refresh loaded 223 records and replaced the temporary dataset, dropping the local test entry.
 - **Phase 4:** `manifest.json` validated, `.mcpb` bundle built and runtime-tested.
 - **Phase 3 (collector):** `collector/` ingestion pipeline — Grants.gov keyless API +
   4 RSS feeds (FundsforNGOs, Opportunities for Africans, Opportunity Desk,
@@ -34,7 +34,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 3. `save_opportunity` (append locally + PR snippet)
 4. `schedule_application` (.ics + Google Calendar link + reminders)
 5. `get_application_tips` (curated by type + theme)
-6. `refresh_data` (pull latest dataset — needs OPPORTUNITIES_DATA_URL env var)
+6. `refresh_data` (current source defaults to GitHub and preserves local saves; v0.1.0 requires a URL and replaces the file)
 
 ## Build artifacts (in this folder)
 - `posivio.mcpb` — the packaged Claude Desktop extension (gitignored).
@@ -50,8 +50,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 
 ## Immediate next steps (in order)
 1. Install `posivio.mcpb` in Claude Desktop and smoke-test in chat.
-2. Push to GitHub; enable `refresh_data` by setting `OPPORTUNITIES_DATA_URL` to the
-   raw `data/opportunities.json` URL (Phase 1.5).
+2. Package the next release after desktop validation. In the working tree, Inspector verified that refreshing the public dataset twice preserved one local save (223 remote + 1 local) and an invalid remote response left the data file unchanged. Undated records now show “Unknown” unless explicitly rolling, and RSS articles are labeled as source listings.
 3. Grow the dataset via community PRs (Phase 5).
 4. Phase 6: add streaming-HTTP transport + OAuth DCR, deploy, then publish ChatGPT
    plugin + Gemini Connected App + install website.

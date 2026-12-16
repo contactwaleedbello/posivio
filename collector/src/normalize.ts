@@ -82,7 +82,7 @@ export function extractDeadline(text: string): string | null {
     const d = parseDate(window);
     if (d) return d;
   }
-  return parseDate(text);
+  return null;
 }
 
 export function inferType(title: string, desc: string): string {
@@ -144,7 +144,7 @@ export function buildOpportunity(input: RawOpportunity): Opportunity {
   const inferred = input.scope
     ? { scope: normalizeScope(input.scope), country: input.country ?? null }
     : inferScopeAndCountry(input.title, description);
-  const deadline = input.deadline ?? extractDeadline(description);
+  const deadline = input.deadline === undefined ? extractDeadline(description) : input.deadline;
 
   return {
     id: slugify(input.title),

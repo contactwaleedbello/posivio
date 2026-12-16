@@ -65,7 +65,8 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
   const hasQuery = queryTokens.length > 0;
 
   if (opts.openOnly !== false) {
-    results = results.filter((o) => o.status !== "closed");
+    const today = new Date().toISOString().slice(0, 10);
+    results = results.filter((o) => o.status !== "closed" && (!o.deadline || o.deadline >= today));
   }
   if (opts.type) {
     results = results.filter((o) => o.type === opts.type);

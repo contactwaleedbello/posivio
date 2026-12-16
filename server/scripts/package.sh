@@ -26,21 +26,10 @@ cp "$ROOT/data/opportunities.json" "$STAGING/data/"
 cp "$ROOT/manifest.json" "$STAGING/manifest.json"
 
 echo "==> Writing bundle package.json..."
-cat > "$STAGING/package.json" <<'EOF'
-{
-  "name": "posivio",
-  "version": "0.1.0",
-  "private": true,
-  "type": "module",
-  "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.0.0",
-    "zod": "^3.23.8"
-  }
-}
-EOF
+cp "$SERVER/package.json" "$SERVER/package-lock.json" "$STAGING/"
 
 echo "==> Installing production dependencies..."
-( cd "$STAGING" && npm install --omit=dev --no-audit --no-fund )
+( cd "$STAGING" && npm ci --omit=dev --no-audit --no-fund )
 
 echo "==> Validating manifest..."
 npx --yes @anthropic-ai/mcpb validate "$STAGING/manifest.json"
