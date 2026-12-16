@@ -57,3 +57,14 @@ Manuscript digest recorded in `publishing/ledger/`. Review status: pending. No p
 
 ### Visual plan
 Optional: an original traceability diagram, requirement → finding → acceptance criterion, showing the sixteen requirements hanging off seven findings and three decisions, with the excluded requirement drawn as a deliberate off-ramp. Original, no third-party assets. Alt text describing the structure and the excluded branch. Rights: original.
+
+
+---
+
+## Revision 2 addendum — the owner changed the job
+
+Halfway through the design stage the owner read the approved direction back and re-framed the product: the website's job is to get Posivio into the visitor's AI assistant, not to be a search directory. Copy the link, open your agent, ask.
+
+That invalidated the approved design direction, so the requirements were rewritten: a new primary actor (ROLE-05, the first-time visitor with an assistant), the install requirement re-ranked to the homepage's reason to exist, a new requirement that the lazy path is the default path (R-17), and a new requirement that collection sources never appear in the public interface (R-18). Search was demoted from the homepage to a secondary route.
+
+*The hardest requirement to write was the one that says "do not show them where it came from" — because the honesty posture of the whole product is built on showing your sources. The resolution: the sources stay in the dataset and the MCP output; they are a presentation rule, not a data loss. The visitor gets sent to the funder's own page to apply. Honesty about what we know, silence about how we know it.*

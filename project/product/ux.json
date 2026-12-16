@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "projectId": "posivio",
   "stage": 5,
-  "revision": 1,
+  "revision": 2,
   "entities": [
     {
       "id": "OBJ-01",
@@ -102,18 +102,16 @@
   "routes": [
     {
       "id": "RT-01",
-      "path": "/",
-      "title": "Browse the register",
+      "path": "/browse/",
+      "title": "Browse the register (secondary)",
       "roleIds": [
         "ROLE-01",
-        "ROLE-02",
-        "ROLE-03"
+        "ROLE-02"
       ],
       "requirementIds": [
         "R-01",
         "R-02",
         "R-03",
-        "R-05",
         "R-07",
         "R-08",
         "R-11",
@@ -147,9 +145,10 @@
     },
     {
       "id": "RT-03",
-      "path": "/install/",
-      "title": "Install the endpoint",
+      "path": "/",
+      "title": "Home — connect Posivio to your assistant",
       "roleIds": [
+        "ROLE-05",
         "ROLE-03"
       ],
       "requirementIds": [
@@ -158,9 +157,30 @@
         "R-08",
         "R-10",
         "R-12",
-        "R-13"
+        "R-13",
+        "R-17",
+        "R-18"
       ],
       "parentId": null
+    },
+    {
+      "id": "RT-04",
+      "path": "/install/",
+      "title": "Install the connector (per-agent steps)",
+      "roleIds": [
+        "ROLE-05",
+        "ROLE-03"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-06",
+        "R-08",
+        "R-10",
+        "R-12",
+        "R-13",
+        "R-17"
+      ],
+      "parentId": "RT-03"
     }
   ],
   "flows": [
@@ -887,6 +907,165 @@
           "from": "N-55",
           "to": "N-58",
           "event": "seeker confirms on the official portal",
+          "kind": "normal"
+        }
+      ]
+    },
+    {
+      "id": "FL-07",
+      "actorId": "ROLE-05",
+      "requirementIds": [
+        "R-05",
+        "R-06",
+        "R-17",
+        "R-18"
+      ],
+      "entryId": "N-60",
+      "nodes": [
+        {
+          "id": "N-60",
+          "kind": "entry",
+          "routeId": "RT-03",
+          "label": "Land on the homepage"
+        },
+        {
+          "id": "N-61",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Read the one-line promise: funding inside your AI assistant"
+        },
+        {
+          "id": "N-62",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Activate the copy-link button"
+        },
+        {
+          "id": "N-63",
+          "kind": "success",
+          "routeId": "RT-03",
+          "label": "Link copied; confirmation announced in text"
+        },
+        {
+          "id": "N-64",
+          "kind": "error",
+          "routeId": "RT-03",
+          "label": "Clipboard unavailable — the link stays selectable with a manual-copy instruction"
+        },
+        {
+          "id": "N-65",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Open their AI assistant (Claude, ChatGPT, Gemini, Claude Code, Cursor)"
+        },
+        {
+          "id": "N-66",
+          "kind": "action",
+          "routeId": "RT-04",
+          "label": "Follow the agent-specific steps on the install page"
+        },
+        {
+          "id": "N-67",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Read 'How it works' — what happens after install, what it will not do"
+        },
+        {
+          "id": "N-68",
+          "kind": "success",
+          "routeId": "RT-04",
+          "label": "Connector installed and answering questions"
+        },
+        {
+          "id": "N-69",
+          "kind": "action",
+          "routeId": "RT-03",
+          "label": "Fall back to search if installation is not possible"
+        },
+        {
+          "id": "N-70",
+          "kind": "exit",
+          "routeId": null,
+          "label": "Leave for the funder's own page to apply"
+        }
+      ],
+      "edges": [
+        {
+          "from": "N-60",
+          "to": "N-61",
+          "event": "page loads",
+          "kind": "normal"
+        },
+        {
+          "from": "N-61",
+          "to": "N-62",
+          "event": "visitor takes the primary action",
+          "kind": "normal"
+        },
+        {
+          "from": "N-62",
+          "to": "N-63",
+          "event": "clipboard write succeeds",
+          "kind": "normal"
+        },
+        {
+          "from": "N-62",
+          "to": "N-64",
+          "event": "clipboard write rejected or unavailable",
+          "kind": "failure"
+        },
+        {
+          "from": "N-64",
+          "to": "N-62",
+          "event": "visitor copies manually and retries",
+          "kind": "recovery"
+        },
+        {
+          "from": "N-63",
+          "to": "N-65",
+          "event": "visitor opens their assistant",
+          "kind": "normal"
+        },
+        {
+          "from": "N-65",
+          "to": "N-66",
+          "event": "visitor opens the install steps",
+          "kind": "normal"
+        },
+        {
+          "from": "N-66",
+          "to": "N-68",
+          "event": "connector answers a question",
+          "kind": "normal"
+        },
+        {
+          "from": "N-61",
+          "to": "N-67",
+          "event": "visitor wants to understand first",
+          "kind": "normal"
+        },
+        {
+          "from": "N-67",
+          "to": "N-62",
+          "event": "visitor returns to the primary action",
+          "kind": "normal"
+        },
+        {
+          "from": "N-63",
+          "to": "N-69",
+          "event": "visitor cannot install",
+          "kind": "normal"
+        },
+        {
+          "from": "N-69",
+          "to": "N-70",
+          "event": "visitor searches and leaves for the funder page",
+          "kind": "normal"
+        },
+        {
+          "from": "N-68",
+          "to": "N-70",
+          "event": "visitor applies via the funder page",
           "kind": "normal"
         }
       ]

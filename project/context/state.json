@@ -2,9 +2,9 @@
   "schemaVersion": "1.0",
   "projectId": "posivio",
   "stage": 6,
-  "revision": 8,
-  "sequence": 22,
-  "status": "awaiting_approval",
+  "revision": 12,
+  "sequence": 32,
+  "status": "in_progress",
   "approvals": [
     {
       "stage": 1,
@@ -94,13 +94,17 @@
     },
     {
       "stage": 4,
-      "revision": 4,
+      "revision": 10,
       "actor": "owner",
-      "timestamp": "2026-12-16T19:36:28Z",
+      "timestamp": "2026-12-16T20:26:11Z",
       "manifest": [
         {
           "path": "product/product.json",
-          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
         },
         {
           "path": "research/synthesis.json",
@@ -108,11 +112,15 @@
         },
         {
           "path": "publishing/linkedin/stage-04.md",
-          "sha256": "ccbc892eb0911c62b10abb47f870bb268be84a9860e521391ceed9cb84e68ce2"
+          "sha256": "fb40d40c32becd3d09766f3d2154f867f612ee30e61d01cbe8c095910cbea65b"
         },
         {
           "path": "publishing/medium/stages-01-04.md",
-          "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+          "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
+        },
+        {
+          "path": "context/project-brief.md",
+          "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
         }
       ],
       "gateIds": [
@@ -122,17 +130,17 @@
     },
     {
       "stage": 5,
-      "revision": 5,
+      "revision": 11,
       "actor": "owner",
-      "timestamp": "2026-12-16T19:36:28Z",
+      "timestamp": "2026-12-16T20:26:31Z",
       "manifest": [
         {
           "path": "product/ux.json",
-          "sha256": "295915b46ce7a6922872ea48eb42224333883e370729dee9b1cd6d2b1d508db3"
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
         },
         {
           "path": "product/product.json",
-          "sha256": "aec98c1588fef0b427693ff9ec525b3a8e60efa3217684836543e16c1fdd470c"
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
         },
         {
           "path": "publishing/linkedin/stage-05.md",
@@ -145,96 +153,7 @@
       ]
     }
   ],
-  "packet": {
-    "manifest": [
-      {
-        "path": "design/bundle.json",
-        "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
-      },
-      {
-        "path": "design/DESIGN.md",
-        "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
-      },
-      {
-        "path": "design/studies/ledger-tokens.css",
-        "sha256": "247901711ad7172aeb07c93885cdb7f000140d05187e793a438f307663085a6e"
-      },
-      {
-        "path": "design/studies/direction-a-ledger.html",
-        "sha256": "334375dbbde82bdd90d8993327a5e9e149754f4b2c0f2335c66713e69c6fb0b1"
-      },
-      {
-        "path": "design/studies/direction-a-ledger-dark.html",
-        "sha256": "726b0e5b4c9b1782b586560910b4e23a9dbae49b1e2372aa3639033f0df4776c"
-      },
-      {
-        "path": "design/studies/direction-a-ledger-detail.html",
-        "sha256": "39aab46b85c41be36dff50468f8c80c7bc2c29802dc913435d0dcacad789aec0"
-      },
-      {
-        "path": "design/studies/direction-a-ledger-install.html",
-        "sha256": "2fe2eca761df72fb7fba390f09bb897f45e888d1f6232b873346be2680c91341"
-      },
-      {
-        "path": "design/studies/dir-a.png",
-        "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
-      },
-      {
-        "path": "design/studies/dir-a-mobile.png",
-        "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
-      },
-      {
-        "path": "design/studies/dir-a-dark.png",
-        "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
-      },
-      {
-        "path": "design/studies/dir-a-detail.png",
-        "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
-      },
-      {
-        "path": "design/studies/dir-a-install.png",
-        "sha256": "f92e2687ba741722f5bac4f33026585e007475f9508afedfe31ecc1338b48fb0"
-      },
-      {
-        "path": "publishing/linkedin/stage-06.md",
-        "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
-      }
-    ],
-    "gates": [
-      {
-        "id": "visual-directions",
-        "status": "pass",
-        "evidence": {
-          "path": "design/bundle.json",
-          "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
-        }
-      },
-      {
-        "id": "visual-calibration",
-        "status": "pass",
-        "evidence": {
-          "path": "design/DESIGN.md",
-          "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
-        }
-      },
-      {
-        "id": "rights-accessibility",
-        "status": "pass",
-        "evidence": {
-          "path": "design/studies/dir-a.png",
-          "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
-        }
-      }
-    ],
-    "linkedin": {
-      "path": "publishing/linkedin/stage-06.md",
-      "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
-    },
-    "design": {
-      "path": "design/DESIGN.md",
-      "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
-    }
-  },
+  "packet": null,
   "batches": [
     {
       "endStage": 4,
@@ -242,11 +161,11 @@
         1,
         2,
         3,
-        4
+        10
       ],
       "article": {
         "path": "publishing/medium/stages-01-04.md",
-        "sha256": "0ae1c9621321ddc2845ded8ee2e6e7595f551d1be4ebe6dad805a3ebc0a04228"
+        "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
       }
     }
   ],
@@ -1079,6 +998,304 @@
           "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
         }
       }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 22,
+      "expectedStage": 6,
+      "expectedRevision": 8,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-16T20:22:26Z",
+      "manifest": [
+        {
+          "path": "design/bundle.json",
+          "sha256": "a5eaf7504d1c0dcb58401ff9db7bb00353f97892f5d7bd1d7882392077897c52"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+        },
+        {
+          "path": "design/studies/ledger-tokens.css",
+          "sha256": "247901711ad7172aeb07c93885cdb7f000140d05187e793a438f307663085a6e"
+        },
+        {
+          "path": "design/studies/direction-a-ledger.html",
+          "sha256": "334375dbbde82bdd90d8993327a5e9e149754f4b2c0f2335c66713e69c6fb0b1"
+        },
+        {
+          "path": "design/studies/direction-a-ledger-dark.html",
+          "sha256": "726b0e5b4c9b1782b586560910b4e23a9dbae49b1e2372aa3639033f0df4776c"
+        },
+        {
+          "path": "design/studies/direction-a-ledger-detail.html",
+          "sha256": "39aab46b85c41be36dff50468f8c80c7bc2c29802dc913435d0dcacad789aec0"
+        },
+        {
+          "path": "design/studies/direction-a-ledger-install.html",
+          "sha256": "2fe2eca761df72fb7fba390f09bb897f45e888d1f6232b873346be2680c91341"
+        },
+        {
+          "path": "design/studies/dir-a.png",
+          "sha256": "410f9add5877686eed2f0476dbcbf6f27b875bdfeb20b6b7ea66c8fa33b6b172"
+        },
+        {
+          "path": "design/studies/dir-a-mobile.png",
+          "sha256": "35e02abbd4f43873ee356dfa6f7fe9d87845247227d705a564c0a7340e46906d"
+        },
+        {
+          "path": "design/studies/dir-a-dark.png",
+          "sha256": "b4184ca22ad1f449f9aeb83cd1cfdef963c4b4f9d3200c12d9443af7ce450882"
+        },
+        {
+          "path": "design/studies/dir-a-detail.png",
+          "sha256": "3b928c372682d9ef37e0195be8ac1c1ca6bc017c7f5b434603aa93c07c565e33"
+        },
+        {
+          "path": "design/studies/dir-a-install.png",
+          "sha256": "f92e2687ba741722f5bac4f33026585e007475f9508afedfe31ecc1338b48fb0"
+        },
+        {
+          "path": "publishing/linkedin/stage-06.md",
+          "sha256": "e46286e02e7bb54527981152b40630b0c6dc1a2484645528aef7ce10e265011b"
+        }
+      ],
+      "gateIds": [
+        "visual-directions",
+        "visual-calibration",
+        "rights-accessibility"
+      ],
+      "approvedDesign": {
+        "path": "design/DESIGN.md",
+        "sha256": "3e1043454801f02d73a05898a38ffed0a7982a70127975fe31e42cb0a20ae297"
+      }
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 23,
+      "expectedStage": 6,
+      "expectedRevision": 8,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:22:26Z"
+    },
+    {
+      "type": "revise",
+      "expectedSequence": 24,
+      "expectedStage": 7,
+      "expectedRevision": 9,
+      "targetStage": 4,
+      "reason": "Owner re-framed the product as install-first: the site should get Posivio into the visitor's AI assistant (copy link, go to agent, ask), with search as a secondary option, a How it works section, a visible install-and-use process, minimal UI and a lazier user journey. Source URLs to be hidden from public pages. This changes the requirements and the information architecture, so the approved stage-06 design direction no longer answers the job.",
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:23:48Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 25,
+      "expectedStage": 4,
+      "expectedRevision": 10,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:26:11Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/product.json",
+            "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+          },
+          {
+            "path": "product/ux.json",
+            "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+          },
+          {
+            "path": "research/synthesis.json",
+            "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+          },
+          {
+            "path": "publishing/linkedin/stage-04.md",
+            "sha256": "fb40d40c32becd3d09766f3d2154f867f612ee30e61d01cbe8c095910cbea65b"
+          },
+          {
+            "path": "publishing/medium/stages-01-04.md",
+            "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
+          },
+          {
+            "path": "context/project-brief.md",
+            "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+          }
+        ],
+        "gates": [
+          {
+            "id": "requirements",
+            "status": "pass",
+            "evidence": {
+              "path": "product/product.json",
+              "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+            }
+          },
+          {
+            "id": "success-criteria",
+            "status": "pass",
+            "evidence": {
+              "path": "product/ux.json",
+              "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-04.md",
+          "sha256": "fb40d40c32becd3d09766f3d2154f867f612ee30e61d01cbe8c095910cbea65b"
+        },
+        "provisionalMedium": {
+          "path": "publishing/medium/stages-01-04.md",
+          "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 26,
+      "expectedStage": 4,
+      "expectedRevision": 10,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-16T20:26:11Z",
+      "manifest": [
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "research/synthesis.json",
+          "sha256": "a63c1e4b43e770b083b9033c173d3aab3726e2336822581d3ea8d24616f9abed"
+        },
+        {
+          "path": "publishing/linkedin/stage-04.md",
+          "sha256": "fb40d40c32becd3d09766f3d2154f867f612ee30e61d01cbe8c095910cbea65b"
+        },
+        {
+          "path": "publishing/medium/stages-01-04.md",
+          "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
+        },
+        {
+          "path": "context/project-brief.md",
+          "sha256": "650853cb71d94e93252a9cde7248d2fc1d4f8e5dd9ee9e2070f04cb7e8510389"
+        }
+      ],
+      "gateIds": [
+        "requirements",
+        "success-criteria"
+      ]
+    },
+    {
+      "type": "finalizeMedium",
+      "expectedSequence": 27,
+      "expectedStage": 4,
+      "expectedRevision": 10,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:26:20Z",
+      "revisions": [
+        1,
+        2,
+        3,
+        10
+      ],
+      "article": {
+        "path": "publishing/medium/stages-01-04.md",
+        "sha256": "061032b6a5f5d69d1d63dcf651bce02c57615b178dee04b17d136133ff72a220"
+      }
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 28,
+      "expectedStage": 4,
+      "expectedRevision": 10,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:26:20Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 29,
+      "expectedStage": 5,
+      "expectedRevision": 11,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:26:27Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/ux.json",
+            "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+          },
+          {
+            "path": "product/product.json",
+            "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+          },
+          {
+            "path": "publishing/linkedin/stage-05.md",
+            "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+          }
+        ],
+        "gates": [
+          {
+            "id": "critical-journeys",
+            "status": "pass",
+            "evidence": {
+              "path": "product/ux.json",
+              "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+            }
+          },
+          {
+            "id": "recovery-paths",
+            "status": "pass",
+            "evidence": {
+              "path": "product/ux.json",
+              "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-05.md",
+          "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 30,
+      "expectedStage": 5,
+      "expectedRevision": 11,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-16T20:26:31Z",
+      "manifest": [
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "publishing/linkedin/stage-05.md",
+          "sha256": "3c384c3a4cdcd568788dbd60d03bfdc72f5c73ce5444bd200e84fb6ca6dc5ee7"
+        }
+      ],
+      "gateIds": [
+        "critical-journeys",
+        "recovery-paths"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 31,
+      "expectedStage": 5,
+      "expectedRevision": 11,
+      "actor": "owner",
+      "timestamp": "2026-12-16T20:26:31Z"
     }
   ]
 }

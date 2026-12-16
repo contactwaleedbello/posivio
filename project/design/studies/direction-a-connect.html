@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Direction A — The Ledger — connect (revision 2)</title>
+<link rel="stylesheet" href="./ledger-tokens.css" />
+<style>
+  /* DIRECTION A / revision 2 — "The Ledger, turned outward".
+     The approved register survives as the surface language, but the homepage is
+     now an install page: one copyable link, one sentence of promise, and the
+     search demoted to a quiet secondary door. */
+
+  .hero { border-bottom: 1px solid var(--rule); background: var(--bg-2); position: relative; overflow: hidden; }
+  .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--hero-wash); }
+  /* the install hero is a single column: one promise, one action, one strip.
+     The token sheet's 1.25fr/0.75fr hero grid is for the register, not for this. */
+  .hero .wrap { position: relative; z-index: 1; padding-top: 52px; padding-bottom: 44px; display: block; max-width: 880px; }
+  .hero h1, .hero .promise, .hero .copyline, .hero .copyhint, .hero .steps3 { max-width: 760px; }
+
+  .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
+  .hero h1 { font-family: var(--serif); font-size: 52px; line-height: 1.05; letter-spacing: -.02em; font-weight: 600; margin: 0 0 16px; max-width: 20ch; }
+  .hero .promise { font-size: 18px; line-height: 1.5; color: var(--ink-2); max-width: 56ch; margin: 0 0 28px; }
+
+  /* the one action */
+  .copyline { display: flex; align-items: stretch; max-width: 640px; border: 1px solid var(--ink); background: var(--surface); }
+  .copyline code {
+    flex: 1; font-family: var(--mono); font-size: 15px; color: var(--ink);
+    padding: 16px 18px; display: flex; align-items: center; overflow-x: auto; white-space: nowrap;
+  }
+  .copyline button {
+    font-family: var(--sans); font-size: 14px; font-weight: 600; letter-spacing: .02em;
+    padding: 0 22px; background: var(--ink); color: var(--on-brand); border: 0; cursor: pointer;
+    white-space: nowrap;
+  }
+  .copyline button:hover { background: var(--brand-800); }
+  .copyhint { font-size: 13px; color: var(--muted); margin: 12px 0 0; max-width: 60ch; }
+  .copyhint strong { color: var(--ink); font-weight: 600; }
+
+  /* the steps, as a horizontal numbered strip */
+  .steps3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--rule); margin-top: 36px; }
+  .step { padding: 20px 24px 4px 0; border-right: 1px solid var(--rule); }
+  .step:last-child { border-right: 0; padding-right: 0; }
+  .step .n { font-family: var(--serif); font-size: 28px; line-height: 1; color: var(--accent); display: block; margin-bottom: 10px; }
+  .step h2 { font-family: var(--sans); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 6px; }
+  .step p { font-size: 14px; color: var(--ink-2); margin: 0; max-width: 34ch; }
+
+  /* agents strip */
+  .agents { border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .agents .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; padding-top: 14px; padding-bottom: 14px; font-size: 13px; color: var(--muted); }
+  .agents a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 1px; font-weight: 600; }
+  .agents a:hover { border-bottom-color: var(--ink); }
+  .agents .sep { flex: 1; }
+  .agents .more { color: var(--accent); border-bottom: 1px solid currentColor; font-weight: 600; }
+
+  /* how it works — three ruled columns, no cards */
+  .how { border-bottom: 1px solid var(--rule); background: var(--bg); }
+  .how .wrap { padding-top: 40px; padding-bottom: 40px; }
+  .how h2 { font-family: var(--serif); font-size: 30px; font-weight: 600; margin: 0 0 6px; }
+  .how .sub { font-size: 15px; color: var(--ink-2); margin: 0 0 24px; max-width: 60ch; }
+  .howgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 2px solid var(--rule-strong); }
+  .howcol { padding: 18px 26px 0 0; border-right: 1px solid var(--rule); }
+  .howcol:last-child { border-right: 0; padding-right: 0; }
+  .howcol h3 { font-family: var(--sans); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 8px; }
+  .howcol p { font-size: 14px; color: var(--ink-2); margin: 0; max-width: 32ch; }
+
+  /* the honest band */
+  .honest { border-bottom: 1px solid var(--rule); background: var(--bg-2); }
+  .honest .wrap { display: flex; gap: 26px; padding-top: 18px; padding-bottom: 18px; font-size: 13px; color: var(--muted); }
+  .honest strong { color: var(--ink); }
+
+  /* secondary door: search, clearly subordinate */
+  .door { background: var(--bg); }
+  .door .wrap { padding-top: 36px; padding-bottom: 44px; }
+  .door .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 10px; }
+  .door h2 { font-family: var(--serif); font-size: 26px; font-weight: 600; margin: 0 0 6px; }
+  .door p { font-size: 14px; color: var(--ink-2); margin: 0 0 18px; max-width: 62ch; }
+  .door .searchrow { max-width: 560px; }
+  .door .chips { margin-top: 14px; }
+
+  footer { border-top: 2px solid var(--rule-strong); padding: 26px 0 40px; font-size: 13px; color: var(--muted); }
+
+  @media (max-width: 900px) {
+    /* the masthead must not let the tagline and the nav fight for one line */
+    .masthead .wrap { flex-wrap: wrap; gap: 10px 18px; padding-top: 16px; padding-bottom: 12px; }
+    .brand { flex-wrap: wrap; gap: 8px; }
+    .brand b { font-size: 26px; }
+    nav { gap: 16px; font-size: 13px; }
+    .hero h1 { font-size: 36px; }
+    .hero .wrap { padding-top: 36px; padding-bottom: 32px; }
+    .steps3 { grid-template-columns: 1fr; }
+    .step { border-right: 0; border-bottom: 1px solid var(--rule); padding: 16px 0; }
+    .step:last-child { border-bottom: 0; }
+    .howgrid { grid-template-columns: 1fr; }
+    .howcol { border-right: 0; border-bottom: 1px solid var(--rule); padding: 16px 0; }
+    .howcol:last-child { border-bottom: 0; }
+    .copyline { flex-direction: column; }
+    .copyline button { padding: 14px 18px; }
+  }
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="#"><b>Posivio</b><span>Funding inside your AI</span></a>
+      <nav><a href="#">How it works</a><a href="#">Install</a><a href="#">Browse</a><a href="#">Source</a></nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">A free connector for Claude, ChatGPT &amp; Gemini</p>
+      <h1>Ask your AI for funding. It already knows 223 opportunities.</h1>
+      <p class="promise">Posivio is a small, read-only connector. Copy the link, add it to the assistant you already use, and ask for grants, fellowships and deadlines in plain language — with the funder's own page attached.</p>
+
+      <div class="copyline">
+        <code>https://posivio.fly.dev/mcp</code>
+        <button type="button">Copy link</button>
+      </div>
+      <p class="copyhint"><strong>That's the whole install.</strong> No account, no key, no payment. Paste it into your assistant's connector settings — <a href="#how">or see how it works first</a>.</p>
+
+      <div class="steps3">
+        <div class="step">
+          <span class="n">1</span>
+          <h2>Copy the link</h2>
+          <p>One click. It is a read-only MCP endpoint — it can look things up and nothing else.</p>
+        </div>
+        <div class="step">
+          <span class="n">2</span>
+          <h2>Add it to your assistant</h2>
+          <p>In Claude, ChatGPT or Gemini: open Connectors, add a custom connector, paste the link.</p>
+        </div>
+        <div class="step">
+          <span class="n">3</span>
+          <h2>Ask in plain language</h2>
+          <p>“Find education grants for a non-profit in Kenya.” You get listings, deadlines and the funder's page.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="agents">
+    <div class="wrap">
+      <span>Works with</span>
+      <a href="#">Claude</a><a href="#">ChatGPT</a><a href="#">Gemini</a><a href="#">Claude Code</a><a href="#">Cursor</a>
+      <span class="sep"></span>
+      <a class="more" href="#">Step-by-step install for each →</a>
+    </div>
+  </div>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>What you get after you connect</h2>
+      <p class="sub">The connector gives your assistant three read-only tools. Nothing is saved, nothing is sent anywhere else, and nothing is paid.</p>
+      <div class="howgrid">
+        <div class="howcol">
+          <h3>Search</h3>
+          <p>Ask for funding by theme, country, type or deadline. The assistant searches all 223 listings and returns the ones that fit.</p>
+        </div>
+        <div class="howcol">
+          <h3>Read one listing</h3>
+          <p>Deadline, amount, eligibility and scope for any single opportunity — with “not stated” shown honestly when the funder has not published it.</p>
+        </div>
+        <div class="howcol">
+          <h3>Application tips</h3>
+          <p>Short, practical notes on what makes a strong application for that specific opportunity, where the dataset has them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="honest">
+    <div class="wrap">
+      <span><strong>What it will not do.</strong> It does not apply for you, does not create an account, and does not see your files or your chats.</span>
+      <span>Deadlines change. Always confirm on the funder's own page before you apply.</span>
+    </div>
+  </div>
+
+  <section class="door">
+    <div class="wrap">
+      <p class="kicker">No assistant? Prefer to look first?</p>
+      <h2>Search the register directly</h2>
+      <p>The same 223 listings are here to browse. It is a quieter way in — no install, no connector — and every entry still shows its deadline, its amount and whether someone has checked it.</p>
+      <div class="searchrow">
+        <input type="search" placeholder="Search by theme, funder or country…" aria-label="Search opportunities" />
+        <button type="button">Search</button>
+      </div>
+      <div class="chips">
+        <span>Browse by theme:</span>
+        <a href="#">Climate</a><a href="#">Education</a><a href="#">Leadership</a><a href="#">Women</a><a href="#">Entrepreneurship</a><a href="#">Community</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">Posivio is free and open source (MIT). Deadlines and eligibility change without warning — always confirm on the funder's official page before you apply.</div>
+  </footer>
+</body>
+</html>

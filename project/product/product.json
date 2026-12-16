@@ -2,25 +2,27 @@
   "schemaVersion": "1.0",
   "projectId": "posivio",
   "stage": 4,
-  "revision": 1,
+  "revision": 2,
   "scope": {
-    "thesis": "A non-profit programme officer must decide, this month, whether a funding opportunity is theirs \u2014 and must be able to trust that the deadline, the amount and the eligibility are real. Posivio serves that decision with a browsable register of verified-sourced listings and a read-only MCP endpoint, and it earns trust by making incompleteness visible rather than by hiding it.",
+    "thesis": "A non-profit programme officer who already works inside an AI assistant should be able to get Posivio into that assistant in under a minute: copy one link, open their agent, paste, ask. The website exists to make that handoff so obvious that a first-time visitor can complete it without reading a manual — and, for the people who cannot or will not install anything, to leave a quiet, secondary way to look for funding directly. Posivio earns trust by showing what it knows and what it does not, and by sending the visitor to the funder's own page to apply.",
     "goals": [
-      "Let a visitor narrow 223 listings to the ones that fit, in under a minute, without an account",
-      "Show funding, deadline and verification state on every listing without opening it",
-      "Make 'not stated' a first-class, designed state so a missing value is never read as a bug",
-      "Offer the same data through a read-only MCP endpoint for people who work inside an AI assistant",
-      "Preserve the existing URL structure so published links and README instructions keep working"
+      "Get a visitor from landing to a working connector in their AI assistant in under a minute, with one copyable link",
+      "Show a first-time visitor what Posivio does, how it works and what to expect before they commit to installing it",
+      "Make the install path self-evident for every agent the visitor might already use (Claude, ChatGPT, Gemini, Claude Code, Cursor)",
+      "Leave search as a secondary, optional path for visitors who cannot install or want to look first",
+      "Send every visitor to the funder's own page to apply, and never surface our collection sources in the public interface",
+      "Show what is known and what is not on every listing, so an incomplete record is never read as a broken one"
     ],
     "nonGoals": [
       "Applying to opportunities on the user's behalf",
       "Storing user accounts, profiles or saved searches",
       "Predicting or ranking a fit score the dataset cannot support",
-      "Aggregating scraped third-party data the project cannot verify or license",
+      "Publishing, linking or exposing the collection sources of our listings in the public interface",
+      "A search-first directory: search is a fallback, not the homepage job",
       "A CMS, an admin panel or any write path into the dataset",
       "Analytics, tracking pixels or any third-party behavioural measurement"
     ],
-    "targetMarket": "Non-profit programme staff and small grant-seeking organisations, primarily in the UK, US, Nigeria, Kenya, Ghana and South Africa, who need to identify and verify a funding opportunity quickly and mostly work on mobile or in constrained bandwidth. Secondary audience: developers and AI assistants consuming the MCP endpoint.",
+    "targetMarket": "Primary: non-profit programme staff and small grant-seeking organisations who already use an AI assistant (Claude, ChatGPT, Gemini) and want funding data inside it. Secondary: visitors who cannot install anything or want to look before they connect — served by a quiet secondary search path. Tertiary: developers and AI-assistant users consuming the MCP endpoint directly.",
     "limitations": [
       "The dataset is the product. 73 of 223 listings have no deadline, 85 have no eligibility, 34 have no organisation, and 4 deadlines are already past. No interface can fix incomplete source data, only report it honestly.",
       "176 of 223 listings were collected automatically from public listings and have not been checked by a person; only 47 are curated. Any trust claim must be scoped to that split.",
@@ -31,6 +33,11 @@
     ]
   },
   "roles": [
+    {
+      "id": "ROLE-05",
+      "name": "First-time visitor with an AI assistant",
+      "description": "A non-profit staff member who already uses Claude, ChatGPT or Gemini and has never installed a connector. They arrive from a link or a search result, are not sure what an MCP server is, and will abandon the page if the first screen asks them to understand one. They want one clear next action, not a tour of the dataset."
+    },
     {
       "id": "ROLE-01",
       "name": "Programme officer",
@@ -49,24 +56,23 @@
     {
       "id": "ROLE-04",
       "name": "Curator",
-      "description": "A person who checks an official funder portal against a listing and corrects the deadline, funding or eligibility. Currently a small community group \u2014 47 of 223 listings are curated. Not a system role; the requirement is that their work is visible in the interface."
+      "description": "A person who checks an official funder portal against a listing and corrects the deadline, funding or eligibility. Currently a small community group — 47 of 223 listings are curated. Not a system role; the requirement is that their work is visible in the interface."
     }
   ],
   "requirements": [
     {
       "id": "R-01",
-      "title": "Browse all listings with search, filters and sort",
+      "title": "Offer search and browse as a secondary path",
       "actorId": "ROLE-01",
-      "outcome": "The visitor can narrow the register by free text, opportunity type, scope and sort order, and always sees how many results the current filters produced.",
-      "priority": "must",
+      "outcome": "A visitor who cannot install, or who wants to look before they connect, can still search and narrow the 223 listings — from a secondary section of the site, never from the primary call to action.",
+      "priority": "should",
       "kind": "functional",
       "basis": {
-        "type": "evidence",
+        "type": "decision",
         "ids": [
-          "F-01",
-          "F-03"
+          "D-01"
         ],
-        "rationale": "F-01 established that the decision order is fit, then funding, then deadline; F-03 established that comparison depends on structure rather than imagery. A 223-listing register without filtering is a scroll, not a directory.",
+        "rationale": "The owner re-framed the product as install-first: the homepage job is the handoff to an AI assistant. Search stays because a visitor who cannot install still needs a way in, but it must not compete with the one action the page exists for.",
         "validationPlan": null
       },
       "dependencies": [],
@@ -275,18 +281,18 @@
     },
     {
       "id": "R-05",
-      "title": "Explain what Posivio is and is not, prominently",
+      "title": "Explain what Posivio is, how it works, and what to expect",
       "actorId": "ROLE-02",
-      "outcome": "A first-time visitor understands within the first screen that Posivio points at official portals and does not apply on their behalf.",
+      "outcome": "A first-time visitor can read, in one screen, what Posivio does, what happens after they install it, and what it will not do — before they are asked to copy anything.",
       "priority": "must",
       "kind": "functional",
       "basis": {
         "type": "evidence",
         "ids": [
           "F-02",
-          "F-04"
+          "F-06"
         ],
-        "rationale": "F-04 found the baseline fails its own data; F-02 makes honesty a designed asset. The REF-01 'informative status' pattern makes scope a first-class element rather than a footer note.",
+        "rationale": "F-02 established that the honesty rules apply on the install surface too; F-06 established that install is a different grammar from browse. The owner's brief asks for a visible 'how it works' and a clear view of what to expect before installing.",
         "validationPlan": null
       },
       "dependencies": [],
@@ -323,18 +329,17 @@
     },
     {
       "id": "R-06",
-      "title": "Install the read-only MCP endpoint",
-      "actorId": "ROLE-03",
-      "outcome": "A developer can connect Posivio to an AI assistant in one step and know what the endpoint does and does not permit.",
+      "title": "Get the connector link into the visitor's AI assistant",
+      "actorId": "ROLE-05",
+      "outcome": "A first-time visitor copies the connector link from the first screen, opens the assistant they already use, pastes it, and asks a question — without reading a manual or creating an account.",
       "priority": "must",
       "kind": "functional",
       "basis": {
-        "type": "evidence",
+        "type": "decision",
         "ids": [
-          "F-06",
-          "F-02"
+          "D-01"
         ],
-        "rationale": "F-06 established that install and browse are different grammars, and F-02 that the honesty rules apply there too. The install page must carry its own scope statement, not inherit the browse page's.",
+        "rationale": "The owner re-framed the product: the site's primary job is the handoff of Posivio into the visitor's assistant. R-06 is no longer a page-level requirement, it is the homepage's reason to exist.",
         "validationPlan": null
       },
       "dependencies": [
@@ -639,7 +644,7 @@
       "id": "R-13",
       "title": "Expose opportunities through MCP tools",
       "actorId": "ROLE-03",
-      "outcome": "An AI assistant can search, read and list opportunities over the read-only endpoint with the same honesty rules as the site.",
+      "outcome": "An AI assistant can search, read and apply-tip the same 223 listings through the read-only MCP endpoint.",
       "priority": "must",
       "kind": "functional",
       "basis": {
@@ -688,9 +693,9 @@
     },
     {
       "id": "R-14",
-      "title": "Show the curator's work as a visible state",
+      "title": "Show what has been checked, without exposing where it came from",
       "actorId": "ROLE-04",
-      "outcome": "A visitor can tell at a glance which listings a person has checked, so curation has visible value.",
+      "outcome": "A listing shows whether a person has checked its details, but the collection source behind it is never shown or linked in the public interface — the visitor is sent to the funder's own page to apply.",
       "priority": "should",
       "kind": "functional",
       "basis": {
@@ -775,6 +780,97 @@
       },
       "dependencies": [],
       "criteria": []
+    },
+    {
+      "id": "R-17",
+      "title": "Make the lazy path the default path",
+      "actorId": "ROLE-05",
+      "outcome": "The shortest route from landing to a working connector is one visible action on the first screen; everything else on the page is optional reading, not a prerequisite.",
+      "priority": "must",
+      "kind": "functional",
+      "basis": {
+        "type": "decision",
+        "ids": [
+          "D-01"
+        ],
+        "rationale": "The owner asked for a minimal UI and the laziest user journey: the visitor should not have to understand what an MCP server is before they can act. The page must lead with the one action and defer all explanation.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-06"
+      ],
+      "criteria": [
+        {
+          "id": "AC-17a",
+          "given": "a visitor landing on the homepage",
+          "when": "the first screen renders",
+          "then": "a single primary action is visible above the fold and is the connector copy action",
+          "kind": "success"
+        },
+        {
+          "id": "AC-17b",
+          "given": "a visitor landing on the homepage",
+          "when": "they read only the first screen",
+          "then": "they can still complete the install without scrolling to any other section",
+          "kind": "success"
+        },
+        {
+          "id": "AC-17c",
+          "given": "the homepage",
+          "when": "any secondary action (search, browse, how it works) is present",
+          "then": "it is visually subordinate to the primary install action and never competes with it for the first glance",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-17d",
+          "given": "the homepage first screen",
+          "when": "the connector copy action cannot be performed (clipboard unavailable or the visitor cannot install)",
+          "then": "the page states plainly that installation is not possible here and offers the secondary search path as the fallback, rather than leaving the visitor with a dead primary action",
+          "kind": "failure"
+        }
+      ]
+    },
+    {
+      "id": "R-18",
+      "title": "Keep collection sources out of the public interface",
+      "actorId": "ROLE-01",
+      "outcome": "No public page shows, links or names the collection source of a listing. The visitor is redirected to the funder's own page to apply; the source stays in the dataset and in the MCP tool output only.",
+      "priority": "must",
+      "kind": "nonfunctional",
+      "basis": {
+        "type": "decision",
+        "ids": [
+          "D-01"
+        ],
+        "rationale": "The owner treats the collection sources as the product's trade secret and wants visitors sent to the real thing. This overrides the earlier R-05/R-14 behaviour that showed a Source card on the detail page.",
+        "validationPlan": null
+      },
+      "dependencies": [
+        "R-14"
+      ],
+      "criteria": [
+        {
+          "id": "AC-18a",
+          "given": "any public page",
+          "when": "it renders a listing",
+          "then": "no collection source URL, domain or name appears in the visible text or in a link",
+          "kind": "constraint"
+        },
+        {
+          "id": "AC-18b",
+          "given": "a listing detail page",
+          "when": "the visitor looks for where the record came from",
+          "then": "the page points only to the funder's application page, not to our collection source",
+          "kind": "success"
+        },
+        {
+          "id": "AC-18c",
+          "given": "the dataset or MCP tool output",
+          "when": "it is inspected",
+          "then": "the source field is still present there, so the hiding is a presentation rule and not data loss",
+          "kind": "constraint"
+        }
+      ]
     }
   ],
   "metrics": [

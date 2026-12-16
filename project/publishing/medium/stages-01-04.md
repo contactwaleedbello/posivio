@@ -1,6 +1,6 @@
 # Medium manuscript — Stages 01–04 (PROVISIONAL)
 
-Status: provisional. Stage 04 is not yet approved; this manuscript becomes final only after stage 04 approval and re-review against all four active approval revisions.
+Status: provisional (revision 2 — install-first re-scope). Stage 04 was re-opened when the owner re-framed the product: the website's job is to get Posivio into the visitor's AI assistant, with search demoted to a secondary path. This manuscript is re-reviewed against the revision-2 requirements and becomes final only after stage 04 approval.
 
 ## Title
 The dataset was right. The page was wrong.
@@ -97,3 +97,18 @@ No user testing informed any finding, requirement or score. All counts describe 
 
 ## References
 Public sources inspected in stage 02 are listed in the project's research bundle with their locators and access status. Stage 03 findings F-01…F-07 and conflicts C-01…C-05 are internal synthesis records; their upstream sources are public and cited individually in the research bundle.
+
+
+## Revision 2 — the re-scope that changed what the homepage is for
+
+Halfway through the design stage, the owner read the approved direction back and said something that invalidated it in one sentence: the website's job is not to let people search — it is to get Posivio into the assistant they already use.
+
+That is a different product from the one the first four stages described. The research had found that a programme officer decides in the order fit, then funding, then deadline, and the register was built around that order. But the register assumed the visitor was going to browse. The owner's point was that most of them are not: they already work inside Claude or ChatGPT or Gemini, and the fastest way for them to get funding data is to connect Posivio and ask in plain language.
+
+So the scope was rewritten. The homepage's primary action became the copy-link handoff; search moved to `/browse/` as a secondary path for people who cannot install or want to look first. Three requirements were added or changed:
+
+- **R-17 (new, must).** The lazy path is the default path: one visible primary action above the fold, and everything else on the page is optional reading. A visitor who reads only the first screen can still complete the install.
+- **R-18 (new, must).** Collection sources stay out of the public interface. The owner treats them as the product's trade secret, and the visitor is sent to the funder's own page to apply instead.
+- **R-06 (re-ranked).** Installing the connector is no longer a page-level requirement — it is the homepage's reason to exist, and it now belongs to a new primary actor, ROLE-05, the first-time visitor with an AI assistant.
+
+The lesson from the first pass holds and got sharper: a design direction is only as good as the job it was pointed at. DIR-A was a good answer to "help me search 223 listings". It was the wrong answer to "get me into my assistant". Both are true, and the second one is the product.
