@@ -41,13 +41,53 @@ For example, in Cursor's `.cursor/mcp.json`:
 }
 ```
 
-## Read-only HTTP preview (source build)
+## Option D — Hosted HTTP endpoint (OAuth 2.1 + Dynamic Client Registration)
 
-For the read-only Streamable HTTP preview, build the current `server/` source,
-then run `npm run start:http` from that directory. Connect an MCP client to
-`http://127.0.0.1:3000/mcp` (set `PORT` to change the port). This loopback
-endpoint exposes search, details and tips; it excludes local saves. It is
-separate from the v0.1.1 desktop release.
+The same server exposes a **read-only** Streamable HTTP endpoint at `POST /mcp`
+for remote connectors (Claude custom connectors, ChatGPT custom MCP apps, Gemini
+Connected Apps, and the website). It serves search, details and tips; it never
+exposes `save_opportunity`, `refresh_data`, or entries saved locally.
+
+**Authentication:** OAuth 2.1 with Dynamic Client Registration, implemented
+in-process. There are no user accounts — because the dataset is public and
+read-only, authorization requests are approved immediately (PKCE S256 is still
+required). Endpoints:
+
+- `GET /.well-known/oauth-protected-resource/mcp` — protected resource metadata
+- `GET /.well-known/oauth-authorization-server` — authorization server metadata
+- `POST /register` — dynamic client registration
+- `GET /authorize` → redirect with code; `POST /token`; `POST /revoke`
+
+**Run locally:**
+
+```bash
+cd server
+npm install
+npm run build
+npm run start:http
+# listens on http://127.0.0.1:3000/mcp; OAuth issuer http://localhost:3000
+```
+
+Environment variables:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` in containers. |
+| `PORT` | `3000` | Listen port. |
+| `PUBLIC_URL` | `http://localhost:$PORT` | Externally reachable base URL used in OAuth metadata. Must be HTTPS off localhost. |
+| `OPPORTUNITIES_DATA_PATH` | `data/opportunities.json` | Dataset file. |
+
+**Deploy:** a `Dockerfile`, `fly.toml` (Fly.io) and `render.yaml` (Render) are
+in the repo root. Set `PUBLIC_URL` to the deployed HTTPS URL before the first
+request — clients discover OAuth metadata from it. After deploying, verify
+against the live URL: `GET /health`, unauthenticated `POST /mcp` returns 401
+with `WWW-Authenticate`, and the full OAuth + tools flow works.
+
+**Test the HTTP transport locally:** `cd server && npm run test:http` runs the
+OAuth 2.1 + DCR + MCP round-trip against a temporary dataset.
+
+> A loopback-only preview of this transport shipped in `78c43f3`; the current
+> code adds OAuth 2.1/DCR, `/health`, CORS for browser clients, and deploy configs.
 
 ## Building the `.mcpb` bundle yourself
 

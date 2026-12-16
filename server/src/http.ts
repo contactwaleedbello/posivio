@@ -1,31 +1,131 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createMcpExpressApp } from "@modelcontextprotocol/sdk/server/express.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { getOAuthProtectedResourceMetadataUrl, mcpAuthRouter } from "@modelcontextprotocol/sdk/server/auth/router.js";
+import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js";
 import { loadOpportunities } from "./data.js";
 import { registerReadTools } from "./read-tools.js";
+import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
 
-const host = "127.0.0.1";
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8")) as { version: string };
+const SERVER_VERSION = pkg.version;
+
+// --- Configuration -----------------------------------------------------------
+// HOST defaults to loopback; hosts such as Fly.io/Render set HOST/PORT themselves.
+// PUBLIC_URL is the externally reachable base URL (e.g. https://posivio.fly.dev)
+// and is used for OAuth issuer/resource metadata. It must be HTTPS off localhost.
+const host = process.env.HOST ?? "127.0.0.1";
 const port = Number(process.env.PORT ?? 3000);
-const app = createMcpExpressApp({ host });
+const publicUrl = (process.env.PUBLIC_URL ?? `http://localhost:${port}`).replace(/\/+$/, "");
+const publicUrlObj = new URL(publicUrl);
+const mcpUrl = new URL(`${publicUrl}/mcp`);
 
-app.post("/mcp", async (req, res) => {
-  // Non-browser clients omit Origin. Browser requests must be same-origin.
-  if (req.headers.origin && req.headers.origin !== `http://${req.headers.host}`) {
-    res.sendStatus(403);
+const provider = createPosivioAuthProvider();
+
+const allowedHosts = Array.from(
+  new Set([publicUrlObj.hostname, "localhost", "127.0.0.1", "[::1]"].filter(Boolean)),
+);
+const app = createMcpExpressApp({ host, allowedHosts });
+
+// Behind a hosting proxy (Fly/Render) so rate limiting sees the real client IP.
+app.set("trust proxy", 1);
+
+function countListings(): number {
+  try {
+    return loadOpportunities().filter((o) => o.added_by !== "local-mcp-user").length;
+  } catch {
+    return 0;
+  }
+}
+
+// --- Public endpoints --------------------------------------------------------
+app.get("/health", (_req, res) => {
+  res.json({ ok: true, name: "posivio", version: SERVER_VERSION, listings: countListings() });
+});
+
+app.get("/", (_req, res) => {
+  res.json({
+    name: "posivio",
+    version: SERVER_VERSION,
+    description: "Read-only MCP endpoint for non-profit opportunities.",
+    mcp: mcpUrl.href,
+    documentation: "https://github.com/contactwaleedbello/posivio",
+  });
+});
+
+// --- OAuth 2.1 (authorization server + protected resource metadata) ----------
+// Serves /.well-known/oauth-authorization-server, /.well-known/oauth-protected-resource/mcp,
+// /register (dynamic client registration), /authorize, /token and /revoke.
+app.use(
+  mcpAuthRouter({
+    provider,
+    issuerUrl: publicUrlObj,
+    baseUrl: publicUrlObj,
+    resourceServerUrl: mcpUrl,
+    resourceName: "Posivio",
+    scopesSupported: [...SUPPORTED_SCOPES],
+  }),
+);
+
+const bearerAuth = requireBearerAuth({
+  verifier: provider,
+  resourceMetadataUrl: getOAuthProtectedResourceMetadataUrl(mcpUrl),
+});
+
+// --- MCP endpoint (read-only, stateless Streamable HTTP) ---------------------
+// Browser-based MCP clients need CORS; requests are authenticated by bearer token,
+// never by cookies, so a permissive origin policy does not expose user data.
+app.use("/mcp", (req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", req.headers.origin ?? "*");
+  res.setHeader("Vary", "Origin");
+  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Authorization, Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version",
+  );
+  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, Mcp-Session-Id");
+  if (req.method === "OPTIONS") {
+    res.sendStatus(204);
     return;
   }
-  const server = new McpServer({ name: "posivio", version: "0.1.1" });
-  registerReadTools(server, () => loadOpportunities().filter(o => o.added_by !== "local-mcp-user"));
+  next();
+});
+
+app.post("/mcp", bearerAuth, async (req, res) => {
+  const server = new McpServer({ name: "posivio", version: SERVER_VERSION });
+  // Read-only tools only; locally saved entries stay private to the local stdio server.
+  registerReadTools(server, () => loadOpportunities().filter((o) => o.added_by !== "local-mcp-user"));
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
-  res.once("close", () => { void server.close(); });
+  res.once("close", () => {
+    void server.close();
+  });
   try {
     await server.connect(transport);
     await transport.handleRequest(req, res, req.body);
   } catch (error) {
     console.error("MCP request failed:", error);
-    if (!res.headersSent) res.status(500).json({ jsonrpc: "2.0", id: null, error: { code: -32603, message: "Internal server error" } });
+    if (!res.headersSent) {
+      res.status(500).json({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32603, message: "Internal server error" },
+      });
+    }
   }
 });
 
-app.all("/mcp", (_req, res) => { res.set("Allow", "POST").sendStatus(405); });
-app.listen(port, host, () => console.error(`Posivio read-only MCP: http://${host}:${port}/mcp`));
+app.all("/mcp", (_req, res) => {
+  res.set("Allow", "POST, OPTIONS").sendStatus(405);
+});
+
+// --- Start -------------------------------------------------------------------
+const httpServer = app.listen(port, host, () => {
+  const address = httpServer.address();
+  const boundPort = typeof address === "object" && address ? address.port : port;
+  console.error(`Posivio read-only MCP: http://${host}:${boundPort}/mcp`);
+  console.error(`Public URL: ${publicUrl}/mcp (OAuth 2.1 + DCR enabled)`);
+});

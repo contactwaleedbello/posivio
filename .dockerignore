@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+node_modules
+server/node_modules
+server/build
+server/.mcpb-bundle
+collector
+docs
+*.mcpb
+*.log
+.DS_Store
+.workbuddy-ai

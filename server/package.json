@@ -13,6 +13,8 @@
     "dev": "tsx src/index.ts",
     "start": "node build/index.js",
     "start:http": "node build/http.js",
+    "test": "node smoke-test.mjs && node http-test.mjs",
+    "test:http": "node http-test.mjs",
     "inspect": "npx @modelcontextprotocol/inspector node build/index.js",
     "package": "bash scripts/package.sh"
   },

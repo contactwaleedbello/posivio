@@ -1,0 +1,29 @@
+# Fly.io deployment for the read-only Posivio MCP server (OAuth 2.1 + DCR).
+# Before deploying:
+#   1. Change `app` to a globally unique name (fly apps share one namespace).
+#   2. Set PUBLIC_URL below to https://<your-app>.fly.dev
+#   3. fly launch --no-deploy (or fly deploy) from the repo root.
+app = "posivio"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "3000"
+  PUBLIC_URL = "https://posivio.fly.dev"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  interval = "30s"
+  timeout = "5s"
+  grace_period = "10s"
+  method = "GET"
+  path = "/health"

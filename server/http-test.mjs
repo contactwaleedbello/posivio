@@ -1,0 +1,326 @@
+// HTTP end-to-end test: OAuth 2.1 + DCR flow, bearer-protected read-only MCP endpoint.
+// Run: node http-test.mjs
+import { spawn } from "node:child_process";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomBytes } from "node:crypto";
+import { createServer } from "node:net";
+import assert from "node:assert/strict";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const DATA_SRC = path.resolve(__dirname, "../data/opportunities.json");
+
+// Temp dataset with one local-only save that must stay hidden from HTTP.
+const tmpDir = mkdtempSync(path.join(tmpdir(), "posivio-http-"));
+const DATA_TMP = path.join(tmpDir, "opportunities.json");
+const dataset = JSON.parse(readFileSync(DATA_SRC, "utf-8"));
+const entries = Array.isArray(dataset) ? dataset : dataset.opportunities;
+entries.push({
+  id: "private-local-save",
+  title: "Private Local Save That Must Stay Hidden",
+  type: "grant",
+  organization: "Local Only",
+  scope: "global",
+  country: null,
+  region: null,
+  theme: ["test"],
+  category: "grant",
+  description: "Should never appear over HTTP.",
+  eligibility: ["nobody"],
+  deadline: "2027-01-01",
+  application_link: "https://example.org/private",
+  funding_amount: null,
+  tips: [],
+  tags: [],
+  source: "local",
+  added_by: "local-mcp-user",
+  added_at: "2026-12-16",
+  status: "active",
+});
+writeFileSync(DATA_TMP, JSON.stringify(dataset, null, 2));
+
+function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = createServer();
+    srv.once("error", reject);
+    srv.listen(0, "127.0.0.1", () => {
+      const { port } = srv.address();
+      srv.close(() => resolve(port));
+    });
+  });
+}
+
+const port = await freePort();
+const base = `http://127.0.0.1:${port}`;
+const child = spawn(process.execPath, [path.resolve(__dirname, "build/http.js")], {
+  env: {
+    ...process.env,
+    HOST: "127.0.0.1",
+    PORT: String(port),
+    PUBLIC_URL: base,
+    OPPORTUNITIES_DATA_PATH: DATA_TMP,
+  },
+  stdio: ["ignore", "pipe", "pipe"],
+});
+let logs = "";
+child.stderr.on("data", (d) => (logs += d.toString()));
+child.stdout.on("data", (d) => (logs += d.toString()));
+
+async function waitForHealth() {
+  for (let i = 0; i < 50; i++) {
+    try {
+      const res = await fetch(`${base}/health`);
+      if (res.ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`Server did not start. Logs:\n${logs}`);
+}
+
+function pass(label) {
+  console.log(`ok - ${label}`);
+}
+
+let mcpRequestId = 0;
+async function mcp(method, params, token) {
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json, text/event-stream",
+    "MCP-Protocol-Version": "2025-06-18",
+  };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const body =
+    method.startsWith("notifications/")
+      ? { jsonrpc: "2.0", method, params }
+      : { jsonrpc: "2.0", id: ++mcpRequestId, method, params };
+  const res = await fetch(`${base}/mcp`, { method: "POST", headers, body: JSON.stringify(body) });
+  const text = await res.text();
+  let json = null;
+  if (text) {
+    const contentType = res.headers.get("content-type") ?? "";
+    if (contentType.includes("text/event-stream")) {
+      const dataLine = text.split("\n").find((l) => l.startsWith("data: "));
+      json = dataLine ? JSON.parse(dataLine.slice(6)) : null;
+    } else {
+      json = JSON.parse(text);
+    }
+  }
+  return { res, json, text };
+}
+
+try {
+  await waitForHealth();
+  pass("server starts and /health responds");
+
+  // 1. Health
+  const health = await (await fetch(`${base}/health`)).json();
+  assert.equal(health.ok, true);
+  assert.equal(health.name, "posivio");
+  assert.ok(health.listings > 0, "listings count should be positive");
+  assert.equal(health.listings, entries.length - 1, "local save must not be counted");
+  pass(`/health reports ${health.listings} public listings (local save excluded)`);
+
+  // 2. Unauthenticated /mcp is rejected with resource metadata hint
+  const unauth = await mcp("initialize", {
+    protocolVersion: "2025-06-18",
+    capabilities: {},
+    clientInfo: { name: "test", version: "1.0.0" },
+  });
+  assert.equal(unauth.res.status, 401);
+  const wwwAuth = unauth.res.headers.get("www-authenticate") ?? "";
+  assert.match(wwwAuth, /Bearer/);
+  assert.match(wwwAuth, /resource_metadata="[^"]*\/\.well-known\/oauth-protected-resource\/mcp"/);
+  pass("unauthenticated /mcp returns 401 with resource_metadata");
+
+  // 3. Protected resource metadata
+  const prmRes = await fetch(`${base}/.well-known/oauth-protected-resource/mcp`);
+  assert.equal(prmRes.status, 200);
+  const prm = await prmRes.json();
+  assert.equal(prm.resource, `${base}/mcp`);
+  assert.deepEqual(prm.authorization_servers.map((u) => u.replace(/\/$/, "")), [base]);
+  assert.ok(prm.scopes_supported.includes("opportunities:read"));
+  pass("protected resource metadata advertises the authorization server");
+
+  // 4. Authorization server metadata
+  const asMeta = await (await fetch(`${base}/.well-known/oauth-authorization-server`)).json();
+  assert.equal(asMeta.issuer.replace(/\/$/, ""), base);
+  assert.equal(asMeta.authorization_endpoint, `${base}/authorize`);
+  assert.equal(asMeta.token_endpoint, `${base}/token`);
+  assert.equal(asMeta.registration_endpoint, `${base}/register`);
+  assert.deepEqual(asMeta.code_challenge_methods_supported, ["S256"]);
+  pass("authorization server metadata exposes authorize/token/register");
+
+  // 5. Dynamic client registration
+  const redirectUri = "http://127.0.0.1:9/callback";
+  const regRes = await fetch(`${base}/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      client_name: "http-test",
+      redirect_uris: [redirectUri],
+      grant_types: ["authorization_code", "refresh_token"],
+      response_types: ["code"],
+      token_endpoint_auth_method: "none",
+    }),
+  });
+  assert.equal(regRes.status, 201);
+  const client = await regRes.json();
+  assert.ok(client.client_id);
+  pass("dynamic client registration returns a client_id");
+
+  // 6. Authorization request (PKCE S256) -> immediate redirect with code
+  const verifier = randomBytes(32).toString("base64url");
+  const challenge = createHash("sha256").update(verifier).digest("base64url");
+  const state = randomBytes(8).toString("hex");
+  const authUrl = new URL(`${base}/authorize`);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("client_id", client.client_id);
+  authUrl.searchParams.set("redirect_uri", redirectUri);
+  authUrl.searchParams.set("code_challenge", challenge);
+  authUrl.searchParams.set("code_challenge_method", "S256");
+  authUrl.searchParams.set("state", state);
+  authUrl.searchParams.set("scope", "opportunities:read");
+  authUrl.searchParams.set("resource", `${base}/mcp`);
+  const authRes = await fetch(authUrl, { redirect: "manual" });
+  assert.equal(authRes.status, 302);
+  const location = new URL(authRes.headers.get("location"));
+  assert.equal(`${location.origin}${location.pathname}`, redirectUri);
+  assert.equal(location.searchParams.get("state"), state);
+  const code = location.searchParams.get("code");
+  assert.ok(code);
+  pass("authorize auto-approves and redirects back with code + state");
+
+  // 7. Token exchange (PKCE enforced)
+  const tokenRes = await fetch(`${base}/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "authorization_code",
+      client_id: client.client_id,
+      code,
+      code_verifier: verifier,
+      redirect_uri: redirectUri,
+    }),
+  });
+  assert.equal(tokenRes.status, 200);
+  const tokens = await tokenRes.json();
+  assert.equal(tokens.token_type, "Bearer");
+  assert.ok(tokens.access_token);
+  assert.ok(tokens.refresh_token);
+  assert.equal(tokens.scope, "opportunities:read");
+  pass("authorization code + PKCE exchanges for access and refresh tokens");
+
+  // 8. Bad token rejected
+  const bad = await mcp("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "x", version: "1" } }, "not-a-real-token");
+  assert.equal(bad.res.status, 401);
+  pass("invalid bearer token is rejected");
+
+  // 9. Authenticated MCP: initialize, tools/list, tools/call
+  const init = await mcp(
+    "initialize",
+    { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "http-test", version: "1.0.0" } },
+    tokens.access_token,
+  );
+  assert.equal(init.res.status, 200);
+  assert.equal(init.json.result.serverInfo.name, "posivio");
+
+  await mcp("notifications/initialized", {}, tokens.access_token);
+
+  const list = await mcp("tools/list", {}, tokens.access_token);
+  const toolNames = list.json.result.tools.map((t) => t.name).sort();
+  assert.deepEqual(toolNames, ["get_application_tips", "get_opportunity", "search_opportunities"]);
+  pass("authenticated tools/list exposes only the 3 read-only tools");
+
+  const search = await mcp(
+    "tools/call",
+    { name: "search_opportunities", arguments: { query: "climate", limit: 3 } },
+    tokens.access_token,
+  );
+  const searchText = search.json.result.content.map((c) => c.text).join("\n");
+  assert.match(searchText, /Found \d+ opportunity/);
+  assert.ok(!searchText.includes("Private Local Save"), "local save must be hidden");
+  pass("search_opportunities works and hides local saves");
+
+  const privateSearch = await mcp(
+    "tools/call",
+    { name: "search_opportunities", arguments: { query: "Private Local Save", limit: 5 } },
+    tokens.access_token,
+  );
+  const privateText = privateSearch.json.result.content.map((c) => c.text).join("\n");
+  assert.ok(!privateText.includes("Private Local Save That Must Stay Hidden"), "local save must not be searchable");
+  pass("local-only entries are not searchable over HTTP");
+
+  const detail = await mcp(
+    "tools/call",
+    { name: "get_opportunity", arguments: { opportunity_id: "rhodes-scholarship" } },
+    tokens.access_token,
+  );
+  assert.match(detail.json.result.content.map((c) => c.text).join("\n"), /Rhodes Scholarship/);
+  pass("get_opportunity returns details");
+
+  const tips = await mcp(
+    "tools/call",
+    { name: "get_application_tips", arguments: { opportunity_id: "rhodes-scholarship" } },
+    tokens.access_token,
+  );
+  assert.match(tips.json.result.content.map((c) => c.text).join("\n"), /Application tips/);
+  pass("get_application_tips returns tips");
+
+  // 10. Non-POST methods on /mcp are 405
+  const getRes = await fetch(`${base}/mcp`, { headers: { Authorization: `Bearer ${tokens.access_token}` } });
+  assert.equal(getRes.status, 405);
+  pass("GET /mcp returns 405");
+
+  // 11. Refresh token rotation
+  const refreshRes = await fetch(`${base}/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      client_id: client.client_id,
+      refresh_token: tokens.refresh_token,
+    }),
+  });
+  assert.equal(refreshRes.status, 200);
+  const refreshed = await refreshRes.json();
+  assert.ok(refreshed.access_token);
+  assert.notEqual(refreshed.refresh_token, tokens.refresh_token);
+
+  const reuse = await fetch(`${base}/token`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      grant_type: "refresh_token",
+      client_id: client.client_id,
+      refresh_token: tokens.refresh_token,
+    }),
+  });
+  assert.equal(reuse.status, 400);
+  pass("refresh tokens rotate and old refresh tokens are rejected");
+
+  // 12. Revocation
+  const revokeRes = await fetch(`${base}/revoke`, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      token: refreshed.access_token,
+      token_type_hint: "access_token",
+      client_id: client.client_id,
+    }),
+  });
+  assert.equal(revokeRes.status, 200);
+  const afterRevoke = await mcp(
+    "tools/list",
+    {},
+    refreshed.access_token,
+  );
+  assert.equal(afterRevoke.res.status, 401);
+  pass("revoked access token is rejected");
+
+  console.log("\nAll HTTP auth + MCP tests passed.");
+} finally {
+  child.kill();
+  rmSync(tmpDir, { recursive: true, force: true });
+}

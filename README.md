@@ -81,8 +81,8 @@ ways:
 
 See [`PLAN.md`](PLAN.md) for the full plan. Highlights:
 
-- **Phase 1 (now):** local stdio MCP server for Claude / Cursor / Claude Code.
-- **Phase 2:** hosted streaming-HTTP transport → ChatGPT plugin + Gemini Connected App + an install website.
+- **Phase 1 (done):** local stdio MCP server for Claude / Cursor / Claude Code.
+- **Phase 2 (in progress):** hosted streaming-HTTP transport with OAuth 2.1 + DCR → ChatGPT plugin + Gemini Connected App + an install website.
 
 ## License
 
