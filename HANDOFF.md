@@ -1,6 +1,6 @@
 # Handoff Notes — Posivio
 
-## Status: v0.1.1 published; read-only HTTP tested locally; Claude Desktop installation test deferred
+## Status: v0.1.1 published; read-only HTTP tested locally; WorkBuddy agent test passed; Claude Desktop installation test deferred
 
 ## What this project is
 An open-source MCP server that surfaces fellowships, grants, seminars, and events
@@ -21,6 +21,11 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 - **[v0.1.1 desktop release](https://github.com/contactwaleedbello/posivio/releases/tag/v0.1.1)** (`f594ec4`): six local stdio tools. Inspector exercised all six on v0.1.0 and reproduced a refresh that erased a local save. In the unpacked v0.1.1 bundle, two successive refreshes kept 223 public entries plus one local test grant, without duplicates. The published download matched the tested bundle byte-for-byte. Installation inside Claude Desktop remains unverified.
 - **HTTP preview on `main`** (`78c43f3`, after the release): `server/src/http.ts` serves `POST /mcp` on loopback. Inspector verified search, details and tips; a locally saved test grant was hidden and refresh was unavailable. No public endpoint is deployed.
 - **Dataset:** `data/opportunities.json` contains 223 listings: 47 curated, 16 from Grants.gov, 80 from UK Find a Grant, and 80 from six RSS feeds. Scopes: 86 global, 25 Africa, 8 thematic, 104 country. These are listing counts, not verified open calls. The collector runs separately; only optional Gemini extraction requires a key.
+
+## Agent test (WorkBuddy, 2026-12-16)
+- Installed the local stdio server as a WorkBuddy custom connector (`~/.workbuddy-ai/mcp.json`, absolute nvm node path, `OPPORTUNITIES_DATA_PATH` pointed at a scratch copy of the dataset so the repo file stays clean) and trusted it.
+- All six tools passed through the agent: search (education grants, scope-prioritized), get details (WISE Prize for Education), tips, schedule (`esero-uk` → valid `.ics` with 3 VALARM triggers + Google Calendar link), save (test grant → PR snippet), and refresh ("Refreshed 223 remote opportunities; kept 1 local saves. Total: 224.").
+- Observed for follow-up: free-text search is loose (unrelated results ranked below exact matches); one Grants.gov entry has an empty `organization` field.
 
 ## Tools (6 total, all working)
 1. `search_opportunities` (filters + scope priority)
@@ -46,7 +51,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 ## Where to resume
 1. **Next milestone:** deploy the read-only HTTP transport behind HTTPS with authentication. Recheck tool discovery, calls, and exclusion of local saves against the deployed URL before integrating a chatbot.
 2. Verify platform support for ChatGPT and Gemini, then build the install/browse website. Keep the local stdio client available.
-3. **Deferred by the maintainer:** install the released `.mcpb` in Claude Desktop and try search → eligibility → tips → calendar export in chat. This can be done independently of hosting.
+3. **Still deferred by the maintainer:** install the released `.mcpb` in Claude Desktop and try search → eligibility → tips → calendar export in chat. The stdio agent path is already verified (WorkBuddy test above); only the packaged `.mcpb` install in Claude Desktop remains unverified.
 
 ## Important notes
 - **Seed data is illustrative:** deadlines/eligibility MUST be verified on the

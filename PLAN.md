@@ -278,10 +278,10 @@ current without reinstalling.
 
 ## 13. Acceptance Criteria (Phase 1–4 MVP)
 
-- [ ] `search_opportunities` returns correct, scope-prioritized results from the seed data.
-- [ ] `get_opportunity` returns eligibility + direct application link.
-- [ ] `save_opportunity` persists a new entry locally.
-- [ ] `schedule_application` produces a valid `.ics` + Google Calendar link.
-- [ ] `get_application_tips` returns useful suggestions.
+- [x] `search_opportunities` returns correct, scope-prioritized results from the seed data. (verified via smoke test + WorkBuddy agent, 2026-12-16)
+- [x] `get_opportunity` returns eligibility + direct application link. (verified via smoke test + WorkBuddy agent, 2026-12-16)
+- [x] `save_opportunity` persists a new entry locally. (verified via smoke test + WorkBuddy agent, 2026-12-16)
+- [x] `schedule_application` produces a valid `.ics` + Google Calendar link. (verified via smoke test + WorkBuddy agent, 2026-12-16)
+- [x] `get_application_tips` returns useful suggestions. (verified via smoke test + WorkBuddy agent, 2026-12-16)
 - [x] MCP Inspector CLI exercised all six tools in the published v0.1.0 bundle (2026-12-16; results and refresh limitation in `HANDOFF.md`).
 - [ ] `mcpb pack` produces a `.mcpb` file that installs and runs in Claude Desktop.
