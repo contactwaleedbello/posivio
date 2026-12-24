@@ -1,6 +1,6 @@
 # Stage 09 — Website build
 
-**Status: built and tested on 2026-12-24. Not yet approved by the owner, and not deployed.**
+**Status: approved by the owner on 2026-12-24.** Built and tested. Not deployed.
 
 ## Objective
 Build the real website from the approved design and words, without inventing either.
@@ -16,6 +16,8 @@ Build the real website from the approved design and words, without inventing eit
 
 The files approved in stages 01 to 08 are unchanged.
 
+The approval covers the exact contents of this file and `product/added-words.json`. The website's code is not fixed in the same way, because stage 10 tests it and may correct it. The version approved is the one in commit `35f3af0c886afa4752bc67d729b3d53c2b6ce6a6`.
+
 ## What was decided while building
 - **The pages load nothing but themselves.** The old Browse page came to about 239 KB, over the 200 KB limit in R-09, and 179 KB of it was framework code. The framework still builds the pages, but its scripts are removed. Browse is now one file of 66 KB.
 - **The visitor's own date decides what is open.** Day counts, the Closed status, the counts on Browse and the three new cards are all worked out when the page opens. A spare card takes the place of one whose deadline has passed.
@@ -23,7 +25,7 @@ The files approved in stages 01 to 08 are unchanged.
 - **A person's check is ready to show.** If a listing gains a complete `review`, the site shows the approved words for it. None has one today.
 
 ## Added after the build
-Two versions of the website were built on 2026-12-24, on two branches. The owner first approved the other one, before knowing that both existed, then chose this one. That approval is not recorded here, because it was for the other version. These parts of the other version were added to this one:
+Two versions of the website were built on 2026-12-24, on two branches. The owner first approved the other one, before knowing that both existed, then chose this one. That approval is not recorded here, because it was for the other version. The owner then approved this one, with the additions below. These parts of the other version were added to this one:
 
 - **Three sentences, approved by the owner on 2026-12-24.** "Scope not clear" replaces "Scope unknown". "Estimated total for the whole programme, not for one applicant" stands under the 3 amounts that are a whole programme's budget. "Every listing that matches “{term}” has passed its deadline." replaces "Nothing in the register matches", which was wrong for those searches.
 - **Stricter checks on the listings file.** The build stops, and says why, if the file cannot be read or is empty, or if a listing has no title, an unsafe link, an id used twice, or a type or scope the site does not know.
@@ -33,7 +35,7 @@ Two versions of the website were built on 2026-12-24, on two branches. The owner
 The sample pages in `design/system/specimen/` still say "Scope unknown".
 
 ## Gate report
-The original validation scripts are not in the repository, so these are results of `website/check.cjs` and a self-review.
+The original validation scripts are not in the repository, so these are results of `website/check.cjs`, `website/test/build.test.mjs` and a self-review. `context/state.json` records them under the stand-in names `site-build`, `site-browser-test` and `listing-check`.
 
 - **Views** — pass: 120, covering ten kinds of page at five widths, light and dark, and with text at double size.
 - **Use** — pass: 85 actions and 368 tab stops, including a blocked copy, a wrong address, scripts turned off, and the same build opened up to 25 days later.
