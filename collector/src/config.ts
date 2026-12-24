@@ -10,6 +10,9 @@ export interface RssFeed {
   // For feeds where only some listings are limited to one country: listings tagged
   // with one of these categories get that country. The rest keep the scope above.
   countryByCategory?: { country: string; categories: string[] };
+  // Where this feed reliably names the funder. Leave unset when it doesn't: the
+  // organization is then left blank for a person to fill in, never guessed.
+  organizationFrom?: "title" | "description";
 }
 
 const US_STATES = [
@@ -33,7 +36,7 @@ export const RSS_FEEDS: RssFeed[] = [
   // Scholarships for students from developing countries.
   { url: "https://www.scholars4dev.com/feed/" },
   // Grants for developing countries: agriculture, energy, environment, water.
-  { url: "https://www.terravivagrants.org/feed" },
+  { url: "https://www.terravivagrants.org/feed", organizationFrom: "title" },
   // US federal and state grants open to nonprofits. State grants are tagged with the
   // state. Federal grants stay "unknown": some accept foreign applicants, some do not,
   // and the feed does not say which. The listing page does, under "Who can apply".
@@ -41,6 +44,7 @@ export const RSS_FEEDS: RssFeed[] = [
     url: "https://grantsfornonprofits.org/feed.xml",
     scope: "unknown",
     countryByCategory: { country: "United States", categories: US_STATES },
+    organizationFrom: "description",
   },
 ];
 

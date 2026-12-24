@@ -85,6 +85,28 @@ export function extractDeadline(text: string): string | null {
   return null;
 }
 
+// Read the funder's name from feeds that state it in a fixed place. The RSS author
+// (<dc:creator>) is the blog's writer, not the funder, so it is never used.
+export function extractOrganization(
+  from: "title" | "description" | undefined,
+  title: string,
+  description: string,
+  categories: string[] = [],
+): string {
+  if (from === "title") {
+    // "The Earth Foundation — Earth Prize Schools Competition"
+    return title.match(/^(.+?) — /)?.[1].trim() ?? "";
+  }
+  if (from === "description") {
+    // "Department of Public Health. Deadline Jan 11, 2027. Open to nonprofits. ..."
+    const name = description.match(/^(.{3,150}?)\. (?:Deadline [A-Z][a-z]{2} \d|Ongoing\.)/)?.[1].trim() ?? "";
+    // State agencies carry their state as the only category; without it the name is ambiguous.
+    const state = categories.length === 1 && categories[0] !== "Federal" ? categories[0] : "";
+    return name && state && !name.includes(state) ? `${name} (${state})` : name;
+  }
+  return "";
+}
+
 export function inferType(title: string, desc: string): string {
   const t = `${title} ${desc}`.toLowerCase();
   if (/\bfellowship\b|\bscholars\b|\bscholarship\b|\bfellows\b|\bdoctoral\b|\bbursar(?:y|ies)\b/.test(t)) return "fellowship";

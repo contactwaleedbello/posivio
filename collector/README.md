@@ -68,13 +68,15 @@ touches the repo or shell history.
 
 ## Adding sources
 
-- **More RSS feeds:** add `{ url, scope?, country?, countryByCategory? }` to `RSS_FEEDS` in `src/config.ts`.
+- **More RSS feeds:** add `{ url, scope?, country?, countryByCategory?, organizationFrom? }` to `RSS_FEEDS` in `src/config.ts`.
   - Set `scope` and `country` only if they are true for every listing in the feed.
   - Use `countryByCategory` if only some listings are limited to one country. Listings
     tagged with one of its `categories` get that `country`.
   - Leave them all out if you are not sure. The collector then reads the scope from the
     listing's text. If it finds no country, it sets `scope` to `unknown`, never `global`.
     Change it to `global` by hand only if the listing says that anyone can apply.
+  - Set `organizationFrom` only if the feed always names the funder in its title or description.
+    Otherwise the collector leaves `organization` blank. Fill it in by hand before you publish the data.
 - **More APIs:** add a new file in `src/sources/` following `grantsgov.ts`, and wire
   it into `src/index.ts`.
 - **More LLM pages:** add URLs to `LLM_URLS`.
