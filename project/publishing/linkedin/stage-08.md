@@ -1,21 +1,21 @@
 # Stage 08 — Design system / revision 1
 
-**Status: draft, waiting for the owner's approval.** Nothing in this file records an approval. No website code has changed.
+**Status: approved by the owner on 2026-12-24**, with the three choices below. No website code has changed.
 
 ## Objective and scope
 Turn the approved design into exact values and rules, so that stage 09 can build the site without inventing any. The scope is the one `design/DESIGN.md` sets for this stage: the full brand ramp with documented roles, spacing and type scales, component contracts, and the light and dark theme pair. It also covers the parts that stage 07 described and no picture showed, such as a failed copy and a search with no results.
 
-## Decisions for the owner
-The draft uses the option marked **used in the draft** until the owner chooses.
+## Decisions made by the owner
+The owner approved the stage on 2026-12-24 with the option marked **chosen** in each case.
 
 1. **Which font for reading text?** `DESIGN.md` specifies a clean sans-serif. Every approved picture shows Times New Roman, because one line in the token file refers to itself. The fault arrived with revision 2 of the design, so the owner approved the pictures without knowing.
-   - **Used in the draft:** the sans-serif, as written. It is easier to read at small sizes and sets the headings apart.
+   - **Chosen:** the sans-serif, as written. It is easier to read at small sizes and sets the headings apart.
    - Alternative: keep the serif from the pictures. This is a one-line change, but `DESIGN.md` would then be wrong.
 2. **May two status markers change shape?** The approved rule is a green dot, an amber dot and a broken circle.
-   - **Used in the draft:** a green dot for checked, a plain ring for not yet checked, and an amber diamond for caution. The broken circle looks like a loading spinner, and it would show on all 223 listings today. The two dots look alike in greyscale.
+   - **Chosen:** a green dot for checked, a plain ring for not yet checked, and an amber diamond for caution. The broken circle looks like a loading spinner, and it would show on all 223 listings today. The two dots look alike in greyscale.
    - Alternative: the approved shapes. The words beside them still state the meaning.
 3. **Is it acceptable that few listings fit on one screen?** `DESIGN.md` asks for nine rows at 1280 × 1100 px. The approved picture showed 4. With the heading, search and filters added in stage 07, 2 fit in full.
-   - **Used in the draft:** keep every line in the row.
+   - **Chosen:** keep every line in the row. The nine-row target in `DESIGN.md` is therefore not met.
    - Alternative: shorten the line that repeats in every row to "Not yet checked", because the page already explains it above and below the list. This needs a change to stage 07's approved words.
 
 ## Deliverables and artifact manifest
@@ -28,6 +28,8 @@ The draft uses the option marked **used in the draft** until the owner chooses.
 - `publishing/linkedin/stage-08.md`: this file.
 
 `design/DESIGN.md`, `product/product.json`, `product/ux.json` and `product/experience.json` are unchanged.
+
+The approval covers the exact contents of every file listed here except `specimen/`. Those pages show real listings, so they change when the dataset does.
 
 ## Evidence and limitations
 - **Approved colours have not moved.** The build compares every approved role with `design/studies/ledger-tokens.css` in both themes and fails if one differs.
@@ -55,13 +57,14 @@ The first specimen pages passed every automated check and still looked wrong. Th
 The browser test was tried on planted faults. The first attempt showed only two of five, because the report stopped after 60 lines and one fault filled them. The report now groups repeats, and all five show.
 
 **Unresolved.**
+- `publishing/medium/` holds one article, for stages 01 to 04. None has been written for stages 05 to 08. No rule in the repository says whether one is due.
 - CR-04, the uneven column heights on the record page.
 - The hero starts further in than the sections below it. This is as approved.
 - 3 listings give their amount as "Up to $0". They come from Grants.gov. The site would print that as it is.
 - ChatGPT, Gemini, Cursor and the Claude Desktop extension are still untested, as stage 07 records.
 
 ## Gate report
-The stage's original validation scripts and gate names are not in the repository. These results come from `build.mjs`, `verify.cjs` and a self-review.
+The stage's original validation scripts and gate names are not in the repository. These results come from `build.mjs`, `verify.cjs` and a self-review. They are not the original gate. `context/state.json` records them under four stand-in names: `token-integrity`, `contrast`, `component-contracts` and `specimen-browser-test`. If the original scripts are found, run them and correct the names.
 
 - **Tokens** — pass. Every role resolves, no token refers to itself, none is unused, and no approved colour has moved.
 - **Contrast** — pass, 55 of 55 pairs in both themes.
@@ -96,7 +99,7 @@ A picture you have approved is not proof that it matches what you agreed.
 | CL-08-03 | fact | `#08110E` on `#123227` is 1.37:1 | ai | The study's hover style; stage 07 had already specified another colour |
 | CL-08-04 | fact | `#1B5642` against `#8A5A00` is 1.44:1 | ai | A brightness ratio; the label beside each dot always stated the meaning |
 | CL-08-05 | fact | `verify.cjs` and `build.mjs` results | ai | Chromium only; automated checks; self-review |
-| CL-08-06 | decision | `design/system/` | ai | A draft that the owner has not approved |
+| CL-08-06 | decision | `design/system/` | ai | Approved by the owner on 2026-12-24; not yet built |
 
 Review status: pending. No public posting has been authorized.
 

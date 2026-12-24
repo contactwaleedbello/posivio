@@ -1,6 +1,6 @@
 # Posivio design system
 
-**Status: draft, waiting for the owner's approval.** Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact values and rules, so stage 09 can build the site without inventing any. It is not the website, and no website code has changed.
+**Status: approved by the owner on 2026-12-24.** Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact values and rules, so stage 09 can build the site without inventing any. It is not the website, and no website code has changed.
 
 ## What is here
 
@@ -20,7 +20,7 @@
 1. Load `tokens.css`, then `components.css`. Keep the class names.
 2. Take markup from the specimen pages. They carry the roles and labels that the contracts ask for.
 3. Take words from `../../product/experience.json`. Never type a sentence or a count.
-4. If a page needs something that is not here, add it here first, then use it.
+4. If a page needs something that is not here, add it here first, then use it. The approval covers the exact contents of these files, so ask the owner to approve the change.
 5. After any change, run `node build.mjs`, `node specimen/build.mjs` and `node verify.cjs`.
 
 ## Principles
