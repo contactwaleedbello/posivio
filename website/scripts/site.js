@@ -69,7 +69,7 @@ if (main) {
     count.textContent = list.length ? fill(term ? words.countFor : words.count, values) : "";
     $("#hidden").hidden = !hidden || !list.length; $("#hidden span").textContent = fill(words.hidden, values);
     $(".results table").hidden = !list.length; $("#more").hidden = shown >= list.length;
-    $("#empty").hidden = !!list.length; $("#empty-text").textContent = fill(words.nothing, values);
+    $("#empty").hidden = !!list.length; $("#empty-text").textContent = fill(term && hidden ? words.allPassed : words.nothing, values);
     $("#empty-hidden").hidden = !hidden; $("#empty-hidden p").textContent = fill(words.nothingHidden, values);
   };
   // The address holds the search, so it can be shared and Back works.

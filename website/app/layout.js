@@ -11,7 +11,7 @@ const cssWithoutScripts = "[data-day], [data-state], .copy-block .button, .code-
 const words = Object.fromEntries(Object.entries({
   copied: "K-02", copyFailed: "K-41",
   daysLeft: "K-148", oneDayLeft: "K-149", closesToday: "K-150", passed: "K-151", closed: "K-173", closedNote: "K-174",
-  count: "K-12", countFor: "K-14", hidden: "K-134", nothing: "K-11", nothingHidden: "K-162", all: "P-06", matched: "P-17",
+  count: "K-12", countFor: "K-14", hidden: "K-134", nothing: "K-11", allPassed: "N-03", nothingHidden: "K-162", all: "P-06", matched: "P-17",
 }).map(([name, id]) => [name, raw(id)]));
 const script = `(words => {${read("scripts", "site.js")}})(${JSON.stringify(words).replaceAll("<", "\\u003c")});`;
 // While developing, Next.js reads the page first, so ours waits for it.

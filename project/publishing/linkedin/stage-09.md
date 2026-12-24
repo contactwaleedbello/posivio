@@ -11,6 +11,8 @@ Build the real website from the approved design and words, without inventing eit
 - `website/scripts/site.js`: the search, the copy buttons and the day counts.
 - `website/scripts/finish.mjs`: removes the framework's scripts after the build.
 - `website/check.cjs`: the browser test.
+- `website/test/build.test.mjs`: builds the site from broken and unusual listings.
+- `product/added-words.json`: three sentences the owner approved for this stage.
 
 The files approved in stages 01 to 08 are unchanged.
 
@@ -20,12 +22,24 @@ The files approved in stages 01 to 08 are unchanged.
 - **A page cannot be built with a missing word or count.** The build stops and names it.
 - **A person's check is ready to show.** If a listing gains a complete `review`, the site shows the approved words for it. None has one today.
 
+## Added after the build
+Two versions of the website were built on 2026-12-24, on two branches. The owner first approved the other one, before knowing that both existed, then chose this one. That approval is not recorded here, because it was for the other version. These parts of the other version were added to this one:
+
+- **Three sentences, approved by the owner on 2026-12-24.** "Scope not clear" replaces "Scope unknown". "Estimated total for the whole programme, not for one applicant" stands under the 3 amounts that are a whole programme's budget. "Every listing that matches “{term}” has passed its deadline." replaces "Nothing in the register matches", which was wrong for those searches.
+- **Stricter checks on the listings file.** The build stops, and says why, if the file cannot be read or is empty, or if a listing has no title, an unsafe link, an id used twice, or a type or scope the site does not know.
+- **The same rule as the connector** for what counts as checked by a person.
+- **Cleaner text.** One title showed "&ndash;" and one description ended with "[Read More]". Neither shows now.
+
+The sample pages in `design/system/specimen/` still say "Scope unknown".
+
 ## Gate report
 The original validation scripts are not in the repository, so these are results of `website/check.cjs` and a self-review.
 
 - **Views** — pass: 120, covering ten kinds of page at five widths, light and dark, and with text at double size.
-- **Use** — pass: 83 actions and 368 tab stops, including a blocked copy, a wrong address, scripts turned off, and the same build opened up to 25 days later.
-- **Match with the approved pages** — the words are the same on all 16 views compared. 15 are identical to the pixel; on the other, one link sits one pixel higher.
+- **Use** — pass: 85 actions and 368 tab stops, including a blocked copy, a wrong address, scripts turned off, and the same build opened up to 25 days later.
+- **Broken and unusual listings** — pass: 11 tests in `website/test/build.test.mjs`. 9 mistakes were planted across both test files. The first run missed one, so its test was made stricter; all 9 are now caught.
+- **Deadlines** — the check in `collector/` was run again, without saving: 89 listings match their official page and none needed a correction.
+- **Match with the approved pages** — before the sentences above were added, the words were the same on all 16 views compared. 15 were identical to the pixel; on the other, one link sat one pixel higher.
 - **The test itself** — it caught 10 of 11 planted mistakes. It missed faint text over the gradient, which axe cannot measure. The same fault on a plain ground is caught, and `project/design/system/build.mjs` measures every approved colour against both ends of the gradient.
 
 **Requirements with an exception**

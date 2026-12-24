@@ -6,8 +6,7 @@ import { Strong } from "./parts";
 const TYPES = { grant: "K-119", fellowship: "K-120", seminar: "K-121", event: "K-122", other: "K-123" };
 const SCOPES = { global: "K-126", africa: "K-127", thematic: "K-128", country: "K-129" };
 export const typeOf = (o) => say(TYPES[o.type]);
-// "Scope unknown" is not in the approved words, because the data gained that scope later. It is the label the site already used.
-export const scopeOf = (o) => (o.scope === "unknown" ? o.region || "Scope unknown" : o.scope === "country" && o.country ? o.country : say(SCOPES[o.scope]));
+export const scopeOf = (o) => (o.scope === "unknown" ? o.region || say("N-01") : o.scope === "country" && o.country ? o.country : say(SCOPES[o.scope]));
 export const organisationOf = (o) => o.organization || say("K-157");
 export const addressOf = (o) => `/opportunity/${o.id}/`;
 const joined = (date) => formatDate(date).replaceAll(" ", "\u00a0");
@@ -17,7 +16,7 @@ export const Marker = ({ kind }) => <span className={kind ? `marker marker-${kin
 export function amountOf(o) {
   if (o.funding_amount == null || o.funding_amount === "") return { missing: true, value: say("K-13"), note: say("K-147") };
   if (typeof o.funding_amount !== "string") return { missing: true, value: say("K-156") };
-  return { value: o.funding_amount, note: say("K-146") };
+  return { value: o.funding_amount, note: say(/\(estimated\)\s*$/.test(o.funding_amount) ? "N-02" : "K-146") };
 }
 
 export function deadlineOf(o) {
@@ -84,7 +83,7 @@ function LongStatus({ o }) {
 const Row = ({ o, rank }) => {
   const deadline = deadlineOf(o), amount = amountOf(o);
   return (
-    <tr role="row" data-rank={rank} data-type={o.type} data-until={isDay(o.deadline) ? o.deadline : undefined} data-closed={isClosed(o) ? "1" : undefined} data-matched={checkOf(o).by === "system" ? o.official_check.date : undefined} data-text={searchText(o, typeOf(o), scopeOf(o))}>
+    <tr role="row" data-rank={rank} data-type={o.type} data-until={isDay(o.deadline) ? o.deadline : undefined} data-closed={isClosed(o) ? "1" : undefined} data-matched={checkOf(o).by === "system" ? o.official_check.date : undefined} data-text={searchText(o, typeOf(o), o.scope !== "unknown" && scopeOf(o))}>
       <td role="cell" data-label={say("K-139")}>
         <a className="row-title" href={addressOf(o)}>{o.title}</a>
         <p className="kind">{[typeOf(o), scopeOf(o), organisationOf(o)].join(" · ")}</p>

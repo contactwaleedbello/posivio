@@ -9,7 +9,10 @@ const axe = readFileSync(process.env.AXE || require.resolve("axe-core/axe.min.js
 const out = join(__dirname, "out"), pictures = process.argv[2];
 const LINK = "https://posivio.fly.dev/mcp", BUDGET = 200_000;
 
-const listings = JSON.parse(readFileSync(join(__dirname, "../data/opportunities.json"), "utf8")).opportunities;
+const json = (file) => JSON.parse(readFileSync(join(__dirname, "..", file), "utf8"));
+// The site shows the sign that a code such as "&ndash;" stands for.
+const listings = json("data/opportunities.json").opportunities.map((o) => ({ ...o, title: o.title.replaceAll("&ndash;", "–") }));
+const words = Object.fromEntries(["project/product/experience.json", "project/product/added-words.json"].flatMap((file) => json(file).copy.map((c) => [c.id, c.text])));
 const today = new Date().toISOString().slice(0, 10), after = (days) => new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
 const shut = (o, day = today) => (o.deadline && o.deadline < day) || o.status === "closed";
 const latest = listings.map((o) => o.official_check?.date).filter(Boolean).sort().at(-1);
@@ -33,18 +36,24 @@ const pages = { home: "/", install: "/install/", browse: "/browse/", results: "/
 
 // Every file, without a browser.
 function files() {
-  const all = readdirSync(out, { recursive: true }).filter((f) => f.endsWith(".html")), feeds = /fundsforngos|funds for ngos|opportunity ?desk|opportunities ?for ?africans|scholars4dev|terra ?viva|grantsfornonprofits/i;
+  const all = readdirSync(out, { recursive: true }).filter((f) => f.endsWith(".html")), feeds = /fundsforngos|funds for ngos|opportunity ?desk|opportunities ?for ?africans|scholars4dev|terra ?viva|grantsfornonprofits|\[read more\]|read more »|appeared (first )?on/i, titles = new Map();
   expect(listings.every((o) => existsSync(join(out, "opportunity", o.id, "index.html"))) && readdirSync(join(out, "opportunity")).length === listings.length, "a page for every listing and no other (AC-10c)");
   for (const f of all) {
     const html = readFileSync(join(out, f), "utf8"), body = html.slice(html.indexOf("<body"));
     const text = body.replace(/<script[\s\S]*?<\/script>/g, "").replace(/ href="[^"]*"/g, "");
     if ((body.match(/<h1/g) ?? []).length !== 1) problems.push(`${f}: needs one h1`);
     if (/\{\w+\}|undefined|\[object|NaN/.test(text)) problems.push(`${f}: unfinished text ${text.match(/.{20}(\{\w+\}|undefined|\[object|NaN).{20}/)?.[0]}`);
+    if (/&amp;#?\w+;/.test(text)) problems.push(`${f}: shows a code instead of a sign: ${text.match(/.{0,30}&amp;#?\w+;/)[0]}`);
+    const title = html.match(/<title>(.*?)<\/title>/)?.[1]; if (!title || (titles.has(title) && !f.startsWith("404"))) problems.push(`${f}: no title of its own: ${title}`); titles.set(title, f);
     if (feeds.test(text)) problems.push(`${f}: names a collection source (AC-18a): ${text.match(new RegExp(`.{30}(${feeds.source}).{20}`, "i"))?.[0]}`);
     if (/<(script|link|img)[^>]*(src|href)=/.test(html)) problems.push(`${f}: loads another file (AC-09a)`);
     if (!/always confirm on the funder/.test(text)) problems.push(`${f}: no reminder to confirm (AC-05c)`);
     for (const [, link] of body.matchAll(/ href="(\/[^"]*)"/g)) { const [path, hash] = link.replace(/\?[^#]*/, "").split("#"); const target = join(out, path, "index.html"); if (!existsSync(target)) problems.push(`${f}: broken link ${link}`); else if (hash && !readFileSync(target, "utf8").includes(`id="${hash}"`)) problems.push(`${f}: nothing at ${link}`); }
   }
+  // The words added in stage 09.
+  const browse = readFileSync(join(out, "browse/index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, ""), times = (t) => browse.split(t).length - 1, totals = listings.filter((o) => /\(estimated\)$/.test(o.funding_amount ?? ""));
+  expect(times(words["N-02"]) === totals.length && totals.every((o) => { const html = readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8"); return html.includes(words["N-02"]) && !html.includes(words["K-146"]); }), "an estimated total for a whole programme says so, and no other amount does");
+  expect(listings.filter((o) => o.scope === "unknown" && !o.region).every((o) => readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8").includes(`>${words["N-01"]}<`)), "a listing whose scope is not known says so");
   return all.length;
 }
 
@@ -107,11 +116,11 @@ async function visit(b, width) {
   await p.click(".results tbody tr >> nth=2 >> .row-title"); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", () => document.querySelector("#q").value === "grants" && see(".results tbody tr") >= 30);
   await p.goto(at("/browse/")); await p.click(".section-head a"); await is("the link opens every open listing", (n) => said().includes(` ${n} `) && see(".results tbody tr") === 30 && scrollY === 0, listings.filter((o) => !shut(o)).length);
   await p.click(".results-bar [data-show-passed]"); await is("and the whole register when asked for", (n) => said().includes(` ${n} `), listings.length);
-  await find("volcano"); await is("no match names the search, shows no table and offers a way on (AC-01d)", () => see("#empty") === 1 && see(".results table") === 0 && see("#empty .chip") === 6 && document.querySelector("#empty-text").textContent.includes("volcano"));
+  await find("volcano"); await is("no match names the search, shows no table and offers a way on (AC-01d)", (text) => see("#empty") === 1 && see(".results table") === 0 && see("#empty .chip") === 6 && document.querySelector("#empty-text").textContent === text, words["K-11"].replace("{term}", "volcano"));
   await find('<img src=x onerror="window.hit=1">'); await is("typed text is shown as text", () => !window.hit && !document.querySelector("#empty img") && see("#empty") === 1);
   await find("volcano"); await p.click("#empty .chip >> nth=3"); await is("a theme link searches", () => document.querySelector("#q").value === "women" && said().includes("women"));
   await p.goBack(); await is("Back returns to the search before", () => document.querySelector("#q").value === "volcano" && see("#empty") === 1);
-  await find(old.title); await is("a match hidden by its deadline is offered", () => see("#empty-hidden") === 1); await p.click("#empty [data-show-passed]"); await is("and shown when asked for", () => see(".results tbody tr") > 0);
+  await find(old.title); await is("a match hidden by its deadline is offered, and the page does not say that nothing matches", (text) => see("#empty-hidden") === 1 && document.querySelector("#empty-text").textContent === text, words["N-03"].replace("{term}", old.title)); await p.click("#empty [data-show-passed]"); await is("and shown when asked for", () => see(".results tbody tr") > 0);
 
   await p.goto(at("/")); await p.click(".copy-row .button"); await is("the link is copied and the page says so", async (link) => (await navigator.clipboard.readText()) === link && document.querySelector(".copy-row .button").textContent === "Copied to clipboard", LINK);
   await p.waitForFunction(() => document.querySelector(".copy-row .button").textContent === "Copy link", null, { timeout: 4000 }).catch(() => problems.push("the copy button does not return to its label"));

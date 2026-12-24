@@ -8,7 +8,7 @@ export const REPO = "https://github.com/contactwaleedbello/posivio";
 
 const read = (file) => readFileSync(path.resolve(process.cwd(), "..", file), "utf8");
 const texts = Object.fromEntries(
-  ["project/product/experience.json", "project/design/system/copy.json"].flatMap((file) => JSON.parse(read(file)).copy.map((c) => [c.id, c.text])),
+  ["project/product/experience.json", "project/design/system/copy.json", "project/product/added-words.json"].flatMap((file) => JSON.parse(read(file)).copy.map((c) => [c.id, c.text])),
 );
 
 const tools = (file) => read(`server/src/${file}`).split("server.registerTool(").length - 1;
