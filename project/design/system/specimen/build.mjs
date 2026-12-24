@@ -12,7 +12,7 @@ const uk = new Set(["England", "Wales", "UK", "United Kingdom"]);
 const base = {
   total: all.length, curated: all.filter((o) => o.added_by !== "collector").length, collected: all.filter((o) => o.added_by === "collector").length,
   toolCount: 3, localToolCount: 6, updatedDate: fmt(data.updated_at.slice(0, 10)),
-  countryCount: new Set(all.map((o) => (uk.has(o.country) ? "United Kingdom" : o.country)).filter(Boolean)).size,
+  countryCount: new Set(all.filter((o) => o.country).flatMap((o) => o.country.split(" and ")).map((c) => (uk.has(c) ? "United Kingdom" : c))).size, // one listing names two countries
 };
 const k = (n, v = {}) => {
   const id = "K-" + String(n).padStart(2, "0");
@@ -29,7 +29,8 @@ const toPublic = (o) => o.added_by === "collector" && /\/feed(\.xml|\/)?$/.test(
 const clean = (t) => t.replace(/\s*(The post\b.*|[^.]{0,200}?(first appeared on|appeared first on).*)$/s, "").trim();
 const cut = (t, n = 110) => (t.length <= n ? t : t.slice(0, t.lastIndexOf(" ", n)).replace(/[,;:.–—-]$/, "") + "…");
 const type = (o) => k({ grant: 119, fellowship: 120, seminar: 121, event: 122, other: 123 }[o.type]);
-const scope = (o) => (o.scope === "country" && o.country ? esc(o.country) : k({ global: 126, africa: 127, thematic: 128, country: 129 }[o.scope]));
+// Stage 07 has no approved words for the scope "unknown", which was added to the data later. This is the current website's label.
+const scope = (o) => o.scope === "unknown" ? esc(o.region || "Scope unknown") : (o.scope === "country" && o.country ? esc(o.country) : k({ global: 126, africa: 127, thematic: 128, country: 129 }[o.scope]));
 const when = (o) => !o.deadline ? [k(152), k(153)] : [fmt(o.deadline), closed(o) ? k(151) : days(o) === 0 ? k(150) : days(o) === 1 ? k(149) : k(148, { days: days(o) })];
 
 const marker = (c = "") => `<span class="marker${c}" aria-hidden="true"></span>`;
