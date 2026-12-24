@@ -1,6 +1,6 @@
 import Parser from "rss-parser";
 import { RSS_FEEDS } from "../config.js";
-import { buildOpportunity } from "../normalize.js";
+import { buildOpportunity, extractOrganization, stripHtml } from "../normalize.js";
 import type { Opportunity } from "../types.js";
 
 const parser = new Parser();
@@ -47,7 +47,6 @@ export async function collectRss(): Promise<Opportunity[]> {
           contentSnippet?: string;
           content?: string;
           summary?: string;
-          creator?: string;
           categories?: string[];
         };
         const title = item.title?.trim() ?? "";
@@ -61,7 +60,7 @@ export async function collectRss(): Promise<Opportunity[]> {
             title,
             link,
             description,
-            organization: item.creator,
+            organization: extractOrganization(feed.organizationFrom, title, stripHtml(description), item.categories),
             scope: feed.scope,
             country: feed.country,
             source: feed.url,

@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
   "projectId": "posivio",
-  "stage": 7,
-  "revision": 13,
-  "sequence": 35,
+  "stage": 8,
+  "revision": 14,
+  "sequence": 38,
   "status": "in_progress",
   "approvals": [
     {
@@ -247,6 +247,39 @@
         "visual-directions",
         "visual-calibration",
         "rights-accessibility"
+      ]
+    },
+    {
+      "stage": 7,
+      "revision": 13,
+      "actor": "owner",
+      "timestamp": "2026-12-24T07:28:11Z",
+      "manifest": [
+        {
+          "path": "product/experience.json",
+          "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+        },
+        {
+          "path": "publishing/linkedin/stage-07.md",
+          "sha256": "e44f8c14bb09a40de0b0eaf2c2f2f3ac1d0c08b70e5dfd0eb36589d15142580a"
+        }
+      ],
+      "gateIds": [
+        "interaction-states",
+        "copy-inventory",
+        "coverage"
       ]
     }
   ],
@@ -1635,6 +1668,112 @@
       "expectedRevision": 12,
       "actor": "owner",
       "timestamp": "2026-12-16T20:32:26Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 35,
+      "expectedStage": 7,
+      "expectedRevision": 13,
+      "actor": "owner",
+      "timestamp": "2026-12-24T07:28:11Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/experience.json",
+            "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+          },
+          {
+            "path": "product/product.json",
+            "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+          },
+          {
+            "path": "product/ux.json",
+            "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+          },
+          {
+            "path": "design/DESIGN.md",
+            "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+          },
+          {
+            "path": "publishing/linkedin/stage-07.md",
+            "sha256": "e44f8c14bb09a40de0b0eaf2c2f2f3ac1d0c08b70e5dfd0eb36589d15142580a"
+          }
+        ],
+        "gates": [
+          {
+            "id": "interaction-states",
+            "status": "pass",
+            "evidence": {
+              "path": "product/experience.json",
+              "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+            }
+          },
+          {
+            "id": "copy-inventory",
+            "status": "pass",
+            "evidence": {
+              "path": "product/experience.json",
+              "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+            }
+          },
+          {
+            "id": "coverage",
+            "status": "pass",
+            "evidence": {
+              "path": "product/experience.json",
+              "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-07.md",
+          "sha256": "e44f8c14bb09a40de0b0eaf2c2f2f3ac1d0c08b70e5dfd0eb36589d15142580a"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 36,
+      "expectedStage": 7,
+      "expectedRevision": 13,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-24T07:28:11Z",
+      "manifest": [
+        {
+          "path": "product/experience.json",
+          "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+        },
+        {
+          "path": "publishing/linkedin/stage-07.md",
+          "sha256": "e44f8c14bb09a40de0b0eaf2c2f2f3ac1d0c08b70e5dfd0eb36589d15142580a"
+        }
+      ],
+      "gateIds": [
+        "interaction-states",
+        "copy-inventory",
+        "coverage"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 37,
+      "expectedStage": 7,
+      "expectedRevision": 13,
+      "actor": "owner",
+      "timestamp": "2026-12-24T07:28:11Z"
     }
   ]
 }
