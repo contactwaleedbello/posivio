@@ -1,27 +1,27 @@
 # Stage 07 — Interaction and copy / revision 2
 
-**Status: draft, waiting for the owner's approval.** Nothing in this file records an approval.
+**Status: approved by the owner on 2026-12-24**, with the four choices below. Nothing has been built yet.
 
 ## Objective and scope
 Decide what every part of the site does and what every word on it says, so that stage 09 can build without inventing either. This covers all four pages, every state a visitor can meet, and the replies the connector sends to an assistant. It does not change the approved visual direction, and it contains no production code.
 
-## Decisions for the owner
-The draft uses the option marked **used in the draft** until the owner chooses.
+## Decisions made by the owner
+The owner approved the stage on 2026-12-24 with the option marked **chosen** in each case.
 
 1. **Can the site say a person checked a listing?** The approved screens say 47 entries were verified against the funder's own page. The dataset has no field that records a check, the README calls the bundled seed data illustrative, and every listing looked at on the live connector reads "Unverified", hand-added ones included.
-   - **Used in the draft:** every listing reads "not yet checked" until a check date is recorded for it. Hand-added listings say so. The "Details checked on…" wording is written and ready.
+   - **Chosen:** every listing reads "not yet checked" until a check date is recorded for it. Hand-added listings say so. The "Details checked on…" wording is written and ready.
    - Alternative: if the 47 were checked, supply the dates and they can be recorded.
 2. **What should the link say on 80 listings that do not link to the funder?** Their link goes to one of six public listing sites. The approved rule is that no collection source appears in a link (AC-18a), and the approved button says "Open official listing".
-   - **Used in the draft:** keep the link, label it "Open public listing", and tell the visitor it is not the funder's page. This breaks AC-18a, so the rule needs the owner's agreement to change.
+   - **Chosen:** keep the link, label it "Open public listing", and tell the visitor it is not the funder's page. This is an exception to AC-18a, which the owner accepted. `product/product.json` still holds the original rule, because its approval is tied to its exact contents.
    - Alternative: remove the link until the funder's own link is found. This keeps the rule but leaves the visitor with nowhere to go.
 3. **Can the homepage name ChatGPT and Gemini?** Posivio has not been tested in either. Both limit who can add a custom connector, and their help pages could not be opened during this stage.
-   - **Used in the draft:** keep the approved line, "A free connector for Claude, ChatGPT & Gemini", and add a line saying that some assistants limit connectors by plan, country or age.
-   - Recommended before launch: test each one, and drop any name that does not work.
+   - **Chosen:** keep the approved line, "A free connector for Claude, ChatGPT & Gemini", and add a line saying that some assistants limit connectors by plan, country or age.
+   - Still to do before launch: test each one, and drop any name that does not work.
 4. **Can the register page gain three elements?** They are a heading with a scope line, a search field, and a Show more listings button. The approved picture has none of them.
-   - **Used in the draft:** all three. The requirements ask for the first two (AC-05a, AC-01a), and 223 listings need the third.
+   - **Chosen:** all three. The requirements ask for the first two (AC-05a, AC-01a), and 223 listings need the third.
 
 ## Deliverables and artifact manifest
-- `product/experience.json`, revision 2: 9 interactions, 51 states, 90 transitions and 191 copy strings. 173 strings are marked reviewed and 18 are marked draft.
+- `product/experience.json`, revision 2: 9 interactions, 51 states, 90 transitions and 191 copy strings. 183 strings are marked reviewed. 8 stay marked draft: their wording is approved, but they rest on installs that have not been tested.
 - `publishing/linkedin/stage-07.md`: this file.
 
 Bound to `design/DESIGN.md` revision 3, whose digest was recomputed and matches.
@@ -68,7 +68,7 @@ The first set of preview pictures was wrong because the shared stylesheet had no
 **C-03 and C-04 (from stage 03).** The site leads with scale, in the headline, and shows no seal of authority until checks exist. Warmth against analysis stays open for stage 10.
 
 **Unresolved.**
-- The four decisions above.
+- Posivio has not been tested in ChatGPT, Gemini, Cursor or the Claude Desktop extension. 8 strings depend on those tests.
 - CR-04, the uneven column heights on the record page, is a layout matter and stays open.
 - The approved install study scrolls sideways at 390 px.
 - 34 listings from one feed of US state and federal grants are labelled Global, because the collector uses that when it finds no country. A correct label on wrong data still misleads.
@@ -76,14 +76,14 @@ The first set of preview pictures was wrong because the shared stylesheet had no
 - AC-10a in `product/product.json` still gives the register's address as `/`.
 
 ## Gate report
-The stage's original validation scripts and gate names are not in the repository. The results below come from a replacement check written for this stage, plus a self-review. They are not the original gate.
+The stage's original validation scripts and gate names are not in the repository. The results below come from a replacement check written for this stage, plus a self-review. They are not the original gate. `context/state.json` records them under three stand-in names: `interaction-states`, `copy-inventory` and `coverage`. If the original scripts are found, run them and correct the names.
 
 - **Every string is keyed and used** — pass. All 191 strings are used, every reference points to a real string, and every variable is defined.
 - **Every state can be reached and left** — pass, for all 51 states.
 - **Coverage** — pass. All 17 requirements in scope, all 7 flows and all 4 routes are covered. R-16 is excluded by the approved requirements.
 - **No typed counts, no collection source named** — pass.
 - **The check itself** — it caught all 8 mistakes planted to test it. Run on revision 1, it reported 32 problems.
-- **Acceptance criteria not met by this draft** — AC-14a (no listing can yet state that it was checked) and AC-18a (80 links). Both wait on the owner.
+- **Acceptance criteria not met** — AC-14a, because no listing can yet state that it was checked, and AC-18a, for 80 links. The owner approved the stage with both known.
 
 ## LinkedIn draft
 
@@ -113,7 +113,7 @@ If your product asks people to trust it, read your own homepage with the databas
 | CL-07-02 | fact | `data/opportunities.json`: 104 listings with scope country; 9 distinct countries named | ai | England, Wales and UK counted as United Kingdom |
 | CL-07-03 | fact | `data/opportunities.json`: `updated_at` 2026-12-16, read on 2026-12-24 | ai | "Eight days old" is true only on that date; correct it before any posting |
 | CL-07-04 | fact | The repository's own search code run on both example questions | ai | The question was turned into search terms by hand; an assistant may choose others |
-| CL-07-05 | decision | `product/experience.json` revision 2 | ai | A draft that the owner has not approved |
+| CL-07-05 | decision | `product/experience.json` revision 2 | ai | Approved by the owner on 2026-12-24; not yet built |
 
 Review status: pending. No public posting has been authorized.
 

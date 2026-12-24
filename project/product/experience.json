@@ -9,8 +9,8 @@
     "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
   },
   "conventions": {
-    "reviewState": "draft",
-    "reviewNote": "The stage stays draft until the owner approves it. A copy string marked reviewed was checked against the approved DESIGN.md revision 3, the studies, the dataset and the code on 2026-12-24. A string marked draft waits on an owner decision or on an outside fact that could not be confirmed; its context says which. The decisions are numbered in publishing/linkedin/stage-07.md.",
+    "reviewState": "approved",
+    "reviewNote": "The owner approved this stage on 2026-12-24. A copy string marked reviewed was checked against the approved DESIGN.md revision 3, the studies, the dataset and the code on 2026-12-24. A string marked draft has approved wording but rests on an outside fact that is not confirmed, such as an install step that has not been tested; its context says which. Confirm it before launch. The owner's four decisions are in publishing/linkedin/stage-07.md.",
     "announcements": "State changes are announced through a visually hidden live region: a polite status for a copy confirmation and for the result count, an alert for a copy that failed. The visible text always carries the same message, so nothing is conveyed by colour or by the live region alone.",
     "targets": "Every interactive target is at least 24x24 CSS pixels (the copy button is 44 px tall on mobile) and the visible focus ring is a 3 px accent outline with a 2 px offset on every focusable element.",
     "locale": "en-GB throughout. Dates are day, short month and year. Each string stands on its own and none is assembled from fragments. Text that would change with a number either has its own singular string or puts the number last.",
@@ -1295,13 +1295,13 @@
     {
       "id": "K-19",
       "text": "Details checked on {checkedDate}. A person compared the deadline, amount and eligibility with the funder's own page. Confirm again before you apply.",
-      "context": "Verification block of a record that carries a check date in the dataset. No record carries one today, so this string must not appear until the owner settles decision 1 in the stage 07 notes.",
+      "context": "Verification block of a record that carries a check date in the dataset. No record carries one today, so this string must not appear until a check date is recorded (owner decision 1, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Carry the checker's work as a visible state and bound the claim it supports.",
       "variables": [
         "checkedDate"
       ],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-20",
@@ -1452,7 +1452,7 @@
     {
       "id": "K-36",
       "text": "A free connector for Claude, ChatGPT & Gemini",
-      "context": "Eyebrow, the first line of the homepage. Approved wording. Kept as draft because ChatGPT and Gemini have not been tested with Posivio (decision 3).",
+      "context": "Eyebrow, the first line of the homepage. The owner kept this wording on 2026-12-24 (decision 3). Marked draft until Posivio has been tested in ChatGPT and Gemini.",
       "locale": "en-GB",
       "purpose": "Tell the visitor at once that this is for the tool they use.",
       "variables": [],
@@ -2164,7 +2164,7 @@
     {
       "id": "K-113",
       "text": "Browse the funding register",
-      "context": "Register h1. The approved study shows no page heading; one is needed for structure (decision 4).",
+      "context": "Register h1. The approved study shows no page heading; one is needed for structure (owner decision 4, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Name the page.",
       "variables": [],
@@ -2181,12 +2181,12 @@
         "total",
         "collected"
       ],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-115",
       "text": "{checked} of these {total} listings have been checked by a person against the funder's own page. The other {unchecked} have not, so treat them as a starting point, not a fact.",
-      "context": "Scope line under the register h1 once at least one record carries a check date. Waits on decision 1.",
+      "context": "Scope line under the register h1 only once at least one record carries a check date (owner decision 1, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "State the split between checked and unchecked listings.",
       "variables": [
@@ -2194,7 +2194,7 @@
         "total",
         "unchecked"
       ],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-116",
@@ -2470,13 +2470,13 @@
     {
       "id": "K-145",
       "text": "Open public listing for {title} (opens in a new tab)",
-      "context": "Accessible name of the row link and the record link when the link goes to a public listing site. Waits on decision 2.",
+      "context": "Accessible name of the row link and the record link when the link goes to a public listing site (owner decision 2, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Avoid calling a listing site official.",
       "variables": [
         "title"
       ],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-146",
@@ -2591,13 +2591,13 @@
     {
       "id": "K-158",
       "text": "Details checked on {checkedDate} — confirm again before you apply.",
-      "context": "State line of a row that carries a check date. Waits on decision 1.",
+      "context": "State line of a row that carries a check date, and of no other row (owner decision 1, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Show the check and its age.",
       "variables": [
         "checkedDate"
       ],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-159",
@@ -2606,7 +2606,7 @@
       "locale": "en-GB",
       "purpose": "Tell hand-added from collected listings without claiming a check.",
       "variables": [],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-160",
@@ -2666,7 +2666,7 @@
       "locale": "en-GB",
       "purpose": "Define the word the whole register relies on.",
       "variables": [],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-166",
@@ -2824,20 +2824,20 @@
     {
       "id": "K-183",
       "text": "Open public listing ↗",
-      "context": "The Record panel link when it goes to a public listing site instead of the funder. Waits on decision 2.",
+      "context": "The Record panel link when it goes to a public listing site instead of the funder (owner decision 2, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Avoid calling a listing site official.",
       "variables": [],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-184",
       "text": "This link goes to a public listing, not to the funder's own page. Find the funder's page from there before you apply.",
-      "context": "Under that link. Waits on decision 2.",
+      "context": "Under that link (owner decision 2, 2026-12-24).",
       "locale": "en-GB",
       "purpose": "Tell the visitor where the link really goes.",
       "variables": [],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-185",
@@ -2864,7 +2864,7 @@
       "locale": "en-GB",
       "purpose": "Credit the hand-added listing without claiming a check.",
       "variables": [],
-      "review": "draft"
+      "review": "reviewed"
     },
     {
       "id": "K-188",
@@ -2928,10 +2928,10 @@
   ],
   "limitations": [
     "This snapshot specifies behaviour and content only. Nothing here has been built or tested. Stage 09 builds it and stage 10 checks it in a real browser.",
-    "The dataset has no field that records a check. Copy that says a person checked a listing is therefore written but must not be shown until a check date exists. Until then every listing reads as not yet checked, which leaves AC-14a unmet (decision 1).",
-    "80 of 223 listings link to a public listing site, not to the funder. Showing that link breaks AC-18a, and removing it leaves the visitor with no way on. The draft shows the link and labels it truthfully (decision 2).",
-    "The install steps for ChatGPT, Gemini, Cursor and the Claude Desktop extension have not been tested with Posivio. The OpenAI, Google and Cursor help pages could not be opened during this stage (decision 3).",
-    "Three elements are not in the approved studies: a page heading and scope line above the register, a search field in the register toolbar, and the Show more listings button. AC-05a, AC-01a and the size of the register require them (decision 4).",
+    "The dataset has no field that records a check. By owner decision 1, copy that says a person checked a listing is not shown until a check date exists. Until then every listing reads as not yet checked, which leaves AC-14a unmet.",
+    "80 of 223 listings link to a public listing site, not to the funder. By owner decision 2, that link is shown and labelled as a public listing. This is an exception to AC-18a. product.json is unchanged and still holds the original rule.",
+    "The install steps for ChatGPT, Gemini, Cursor and the Claude Desktop extension have not been tested with Posivio. The OpenAI, Google and Cursor help pages could not be opened during this stage. By owner decision 3 the homepage names ChatGPT and Gemini, so both must be tested before launch.",
+    "Three elements are not in the approved studies: a page heading and scope line above the register, a search field in the register toolbar, and the Show more listings button. AC-05a, AC-01a and the size of the register require them, and the owner accepted them as decision 4.",
     "The new copy was placed on the approved studies and viewed at 1280 px and 390 px. It fits on the homepage, the register and the record. The install study already scrolls sideways at 390 px before any new copy is added, and stage 09 must correct that.",
     "Many listings carry the scope Global only because the collector falls back to it. 34 of them come from one feed of US state and federal grants. The scope labels are worded correctly, but the data behind them is not reliable.",
     "The live connector prints a check-status line that is not in the repository's code. I-09 describes what replies should say, not what either version says today. The repository's not-found reply does not name the missing id (AC-13d).",
