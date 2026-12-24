@@ -20,7 +20,7 @@ const axe = readFileSync(process.env.AXE || require.resolve("axe-core/axe.min.js
 const repo = fileURLToPath(new URL("../../", import.meta.url)), out = join(repo, "website/out");
 const json = (p) => JSON.parse(readFileSync(join(repo, p), "utf8"));
 const data = json("data/opportunities.json"), all = data.opportunities;
-const words = Object.fromEntries([...json("project/product/experience.json").copy.map((c) => [c.id, c.text]), ...Object.entries(json("website/lib/draft-words.json").words)]);
+const words = Object.fromEntries([...json("project/product/experience.json").copy.map((c) => [c.id, c.text]), ...Object.entries(json("project/product/added-words.json").words)]);
 const k = (id, v = {}) => words[id].replace(/\{(\w+)\}/g, (_, n) => v[n]);
 
 const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -106,7 +106,7 @@ const ready = {};
 async function build(name, change) {
   const dir = mkdtempSync(join(tmpdir(), "posivio-site-"));
   try {
-    for (const p of ["data", "server/src", "project/product/experience.json", "project/design/system", "website"]) cpSync(join(repo, p), join(dir, p), { recursive: true, verbatimSymlinks: true, filter: (f) => !/website\/(out|\.next)$/.test(f) });
+    for (const p of ["data", "server/src", "project/product", "project/design/system", "website"]) cpSync(join(repo, p), join(dir, p), { recursive: true, verbatimSymlinks: true, filter: (f) => !/website\/(out|\.next)$/.test(f) });
     const file = join(dir, "data/opportunities.json"), d = JSON.parse(readFileSync(file, "utf8")), changed = change(d, dir);
     if (changed !== null) writeFileSync(file, typeof changed === "string" ? changed : JSON.stringify(d));
     const r = await new Promise((done) => execFile("npm", ["run", "build"], { cwd: join(dir, "website") }, (error, stdout, stderr) => done({ code: error?.code ?? 0, log: stdout + stderr })));
@@ -130,18 +130,22 @@ test("build: counts and unusual listings follow the data", async () => {
   const review = { reviewer: "A", date: "2026-12-20", source: "https://example.org/", fields: ["funding_amount", "deadline", "eligibility"] };
   const extra = {
     checked: { review }, "odd-check": { review: { state: "maybe" } }, rolling: { deadline: null, rolling: true }, damaged: { deadline: "soon", funding_amount: { a: 1 } },
-    "closed-early": { status: "closed" }, "closed-undated": { status: "closed", deadline: null }, odd: { type: "prize", scope: "moon", title: 'Odd <img src=x onerror="document.title=1"> & co', organization: "" }, "private-save": { added_by: "local-mcp-user", title: "Private save" },
+    "closed-early": { status: "closed" }, "closed-undated": { status: "closed", deadline: null }, odd: { type: "prize", scope: "moon", title: 'Odd <img src=x onerror="document.title=1"> & co', organization: "" }, "zebra-open": { type: "fellowship", title: "Zebra open" }, "zebra-passed": { title: "Zebra passed", type: "grant", deadline: day(-9) }, "private-save": { added_by: "local-mcp-user", title: "Private save" },
   };
   const r = await build("extra", (d) => { d.opportunities.push(...Object.entries(extra).map(([id, more]) => ({ ...blank, id: `x-${id}`, title: `Example ${id}`, ...more }))); d.updated_at = "2027-01-03"; });
   try {
     assert.equal(r.code, 0, r.log.slice(-900));
-    const n = all.length + 7, p = await page("/browse/?passed=show&q=example", { root: r.url });
+    const n = all.length + 9, p = await page("/browse/?passed=show&q=example", { root: r.url });
     const top = await text(p, "main .text >> nth=0"); assert.equal(top, `${k("K-115", { checked: 1, total: n, unchecked: n - 1 })} ${k("K-116", { updatedDate: "3 Jan 2027" })}`);
     const row = (id) => p.locator(`tr:has(a[href="/opportunity/x-${id}/"])`).innerText();
     for (const [id, ...want] of [["checked", k("K-158", { checkedDate: "20 Dec 2026" })], ["odd-check", words["K-16"]], ["rolling", words["K-154"], words["K-155"]], ["damaged", words["K-156"]], ["closed-early", words["K-175"]], ["closed-undated", words["K-175"]], ["odd", "Odd <img src=x", words["K-157"], words["N-01"].toUpperCase()]]) for (const w of want) assert.ok((await row(id)).includes(w), `${id} lacks "${w}": ${await row(id)}`);
     assert.equal(await p.locator('tr:has(a[href="/opportunity/x-damaged/"]) >> text=could not be read').count(), 2);
     assert.equal(await p.locator('tr:has(a[href="/opportunity/x-checked/"]) .marker-checked').count(), 1); assert.equal(await p.locator('tr:has(a[href="/opportunity/x-odd-check/"]) .marker-checked').count(), 0);
     assert.deepEqual(p.errors, []); assert.notEqual(await p.title(), "1");
+    // "Every listing has passed" is said only when it is true of the whole register, not just of the type chosen.
+    const answer = async (address) => text(await page(address, { root: r.url }), ".empty");
+    assert.ok((await answer("/browse/?q=zebra+passed")).startsWith(k("N-03", { term: "zebra passed" })));
+    const other = await answer("/browse/?q=zebra&type=grant"); assert.ok(other.startsWith(k("K-11", { term: "zebra" })), other); assert.ok(other.includes(k("K-162", { hidden: 1 })));
     assert.ok(!html(r.root).some(([, h]) => h.includes("Private save")), "a private listing was published");
     assert.match(await text(await page("/opportunity/x-checked/", { root: r.url }), ".check-done"), /Details checked on 20 Dec 2026\./);
     assert.equal(await text(await page("/opportunity/x-closed-early/", { root: r.url }), "#record-status dd"), `${words["K-173"]}\n${words["K-175"]}`);
@@ -242,6 +246,7 @@ test("register: a search with no matches names the term and offers a way back", 
 });
 test("register: matches hidden by the checkbox are counted and can be shown", async () => {
   const o = all.find((x) => isClosed(x)), p = await page(`/browse/?q=${encodeURIComponent(o.title)}`);
+  assert.equal(await text(p, ".empty .subheading"), k("N-03", { term: o.title }));
   const hidden = Number((await text(p, ".empty .small")).match(/\d+$/)[0]); assert.ok(hidden >= 1);
   await p.click(`.empty button:text-is("${words["K-163"]}")`); assert.ok((await titles(p)).length === hidden); assert.equal(await p.isChecked("#hide-passed"), false); assert.equal(await p.evaluate(() => document.activeElement.id), "hide-passed");
   const q = await page("/browse/?type=event&scope=thematic"); assert.equal(await text(q, ".empty .subheading"), words["K-15"]);

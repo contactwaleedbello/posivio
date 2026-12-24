@@ -20,9 +20,8 @@
   // `announce` is false when the page opens, because nothing has changed yet.
   function show(announce = true) {
     const wanted = toWords(term);
-    const matches = rows.filter((r) =>
-      (!type.value || r.type === type.value) && (!scope.value || r.scope === scope.value) &&
-      (!term || (wanted.length && wanted.every((w) => r.words.includes(` ${w}`)))));
+    const found = !term ? rows : rows.filter((r) => wanted.length && wanted.every((w) => r.words.includes(` ${w}`)));
+    const matches = found.filter((r) => (!type.value || r.type === type.value) && (!scope.value || r.scope === scope.value));
     const open = matches.filter((r) => !r.closed), passed = matches.length - open.length;
     const list = hidePassed.checked ? open : matches;
     const byPlace = (a, b) => a.place - b.place, byDate = (a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : byPlace(a, b));
@@ -39,7 +38,9 @@
       nothing.replaceWith(table);
       $("count").textContent = text;
     } else {
-      text = message.textContent = term ? fill("K-11", { term }) : fill("K-15");
+      // "Every listing has passed" must be true of the whole register, not only of the type or scope chosen.
+      const allPassed = term && passed && found.every((r) => r.closed);
+      text = message.textContent = fill(allPassed ? "N-03" : term ? "K-11" : "K-15", { term });
       $("count").textContent = "";
       if (passed) {
         passedCount.textContent = fill("K-162", { hidden: passed });

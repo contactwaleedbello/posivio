@@ -14,7 +14,7 @@ const copy = ["K-02", "K-03", "K-41"], days = ["K-148", "K-149", "K-150", "K-151
 const needs = {
   "/": [["copy", "door"], [...copy, "K-08"]],
   "/install": [["copy"], copy],
-  "/browse": [["register"], [...days, "K-11", "K-12", "K-14", "K-15", "K-134", "K-136", "K-162"]],
+  "/browse": [["register"], [...days, "K-11", "K-12", "K-14", "K-15", "K-134", "K-136", "K-162", "N-03"]],
   "/opportunity/[id]": [["record"], [...days, "K-65", "K-173", "K-174", "K-176", "K-177", "K-178", "K-179"]],
 };
 

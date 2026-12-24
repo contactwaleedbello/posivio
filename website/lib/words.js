@@ -1,13 +1,13 @@
-// Every sentence on the site comes from the approved list, by its number. An unknown number or a missing
+// Every sentence on the site comes from the approved lists, by its number. An unknown number or a missing
 // value stops the build, so a page can never show a gap or a typed count.
 import experience from "../../project/product/experience.json";
-import draft from "./draft-words.json";
+import added from "../../project/product/added-words.json";
 import { counts } from "./listings";
 
 export const LINK = "https://posivio.fly.dev/mcp";
 export const REPO = "https://github.com/contactwaleedbello/posivio";
 
-const words = { ...Object.fromEntries(experience.copy.map((c) => [c.id, c.text])), ...draft.words };
+const words = { ...Object.fromEntries(experience.copy.map((c) => [c.id, c.text])), ...added.words };
 const known = { ...counts, toolCount: process.env.TOOL_COUNT, localToolCount: process.env.LOCAL_TOOL_COUNT };
 const id = (n) => (typeof n === "number" ? `K-${String(n).padStart(2, "0")}` : n);
 
