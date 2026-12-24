@@ -3122,7 +3122,7 @@
       ],
       "deadline": "2027-02-16",
       "application_link": "https://www.grants.gov/search-results-detail/362731",
-      "funding_amount": "~$450,000,000 (estimated)",
+      "funding_amount": null,
       "tips": [],
       "tags": [],
       "source": "https://api.grants.gov",
