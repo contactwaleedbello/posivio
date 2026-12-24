@@ -30,6 +30,10 @@ export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "ot
 export const SCOPES = ["global", "africa", "thematic", "country", "unknown"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
 
+// The dataset does not record whether anyone has checked a listing with its funder, so
+// every listing is shown as unverified.
+export const VERIFICATION_LABEL = "Unverified";
+
 export function deadlineLabel(o: Opportunity): string {
   return o.deadline ?? (o.rolling ? "Rolling" : "Unknown — check the listing");
 }

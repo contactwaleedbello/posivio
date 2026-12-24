@@ -240,6 +240,7 @@ try {
   );
   const searchText = search.json.result.content.map((c) => c.text).join("\n");
   assert.match(searchText, /Found \d+ opportunity/);
+  assert.match(searchText, /^ {4}verification: Unverified$/m);
   assert.ok(!searchText.includes("Private Local Save"), "local save must be hidden");
   pass("search_opportunities works and hides local saves");
 
@@ -257,7 +258,9 @@ try {
     { name: "get_opportunity", arguments: { opportunity_id: "rhodes-scholarship" } },
     tokens.access_token,
   );
-  assert.match(detail.json.result.content.map((c) => c.text).join("\n"), /Rhodes Scholarship/);
+  const detailText = detail.json.result.content.map((c) => c.text).join("\n");
+  assert.match(detailText, /Rhodes Scholarship/);
+  assert.match(detailText, /^Verification: Unverified$/m);
   pass("get_opportunity returns details");
 
   const tips = await mcp(
