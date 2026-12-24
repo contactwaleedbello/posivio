@@ -1,19 +1,18 @@
 {
-  "$description": "Every text, marker or line colour the components place on a ground. build.mjs measures each pair in both themes and stops if one falls below its minimum. Minimums are WCAG 2.2 AA: 4.5 for text, 3 for shapes and lines that carry meaning.",
+  "$description": "Every text, marker or line colour that carries meaning, on each ground the components place it on. rule-soft is left out because it only decorates and is below 3:1 (see DESIGN-SYSTEM.md). build.mjs measures each pair in both themes and stops if one falls below its minimum. Minimums are WCAG 2.2 AA: 4.5 for text, 3 for shapes and lines that carry meaning.",
   "text": {
-    "ink": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
-    "ink-2": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
-    "muted": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
-    "accent": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "accent-soft", "warn-soft"],
-    "warn": ["bg", "bg-2", "row-wash", "warn-soft"],
+    "ink": ["bg", "bg-2", "surface", "hero-tint", "warn-soft"],
+    "ink-2": ["bg", "bg-2", "surface", "hero-tint", "warn-soft"],
+    "muted": ["bg", "bg-2", "surface", "hero-tint", "warn-soft"],
+    "accent": ["bg", "bg-2", "surface", "hero-tint", "accent-soft", "warn-soft"],
+    "warn": ["bg", "bg-2", "warn-soft"],
     "on-brand": ["ink", "ink-hover"]
   },
   "shape": {
-    "rule": ["bg", "bg-2", "surface", "row-wash"],
-    "rule-strong": ["bg", "bg-2"],
+    "rule": ["bg", "bg-2", "surface"],
     "ink": ["bg", "bg-2", "surface", "hero-tint"],
-    "accent": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "accent-soft"],
-    "warn": ["bg", "bg-2", "row-wash", "warn-soft"],
-    "muted": ["bg", "bg-2", "row-wash", "warn-soft"]
+    "accent": ["bg", "bg-2", "surface", "hero-tint", "accent-soft"],
+    "warn": ["bg", "bg-2", "warn-soft"],
+    "muted": ["bg", "bg-2", "warn-soft"]
   }
 }

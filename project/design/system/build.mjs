@@ -35,7 +35,7 @@ const css = [
   "",
   "  /* colour roles, light theme */",
   ...entries(T.role).map(([n, r]) => `  --${n}: var(${varName(r.light)});`),
-  "  --hero-wash: radial-gradient(1100px 460px at 12% -10%, var(--hero-tint), var(--bg-2) 62%);",
+  "  --hero-wash: radial-gradient(1100px 460px at 12% -10%, var(--hero-tint), var(--bg) 62%);",
   "",
   "  /* type */",
   ...entries(T.font).map(([n, v]) => `  --${n}: ${v.$value};`),
@@ -107,6 +107,7 @@ for (const v of declared) if (!usedVars.has(v)) problems.push(`token is never us
 for (const m of comp.matchAll(/#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(/g)) problems.push(`loose colour in components.css: ${m[0]}`);
 for (const line of comp.replace(/@media[^{]*/g, "").split("\n")) if (/[^\w-](?!0px|1px)\d*\.?\d+px/.test(line)) problems.push(`loose size in components.css: ${line.trim()}`);
 for (const m of comp.matchAll(/(font-size|box-shadow|transition|animation|border-radius)\s*:([^;]*)/g)) if (!(m[1] === "border-radius" && ["0", "50%"].includes(m[2].trim()))) problems.push(`not allowed in components.css: ${m[0].trim()}`);
+for (const m of comp.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/var\(--rule-soft\)/.test(m[2]) && /button|input|select|copy-row|\.tag|\.check|\.marker|\.message/.test(m[1])) problems.push(`rule-soft only decorates, but is used on: ${m[1].trim()}`);
 const widths = new Set([...comp.matchAll(/@media \(max-width: (\d+px)\)/g)].map((m) => m[1]));
 for (const w of widths) if (![T.breakpoints.wide.$value, T.breakpoints.narrow.$value].includes(w)) problems.push(`unknown breakpoint: ${w}`);
 

@@ -1,6 +1,16 @@
-# Stage 08 — Design system / revision 1
+# Stage 08 — Design system / revision 2
 
-**Status: approved by the owner on 2026-12-24**, with the three choices below. No website code has changed.
+**Status: revision 1 was approved by the owner on 2026-12-24**, with the three choices below. **Revision 2 is proposed and not yet approved.** No website code has changed.
+
+## Revision 2 — proposed
+The owner asked for the sample browse page to look modern, minimal and easy on the eye, then asked to use that look on the whole site. Revision 2 moves it into the shared parts, so all seven sample pages use it.
+
+- **What changed**, and which earlier approved files it overrides: `design/system/DESIGN-SYSTEM.md`, under "What changed in revision 2".
+- **New numbers:** 15 colour roles, 12 text styles in 9 sizes, 24 parts and 44 colour pairs. Two roles went (`row-wash`, `rule-strong`) and one came (`rule-soft`).
+- **What did not change:** the approved colours, the words, the facts, and the owner's three choices below.
+- **One reversal to know about:** the line between listings is fainter than stage 06 decided it should be. The guide says why, and how to undo it.
+
+Everything below describes revision 1.
 
 ## Objective and scope
 Turn the approved design into exact values and rules, so that stage 09 can build the site without inventing any. The scope is the one `design/DESIGN.md` sets for this stage: the full brand ramp with documented roles, spacing and type scales, component contracts, and the light and dark theme pair. It also covers the parts that stage 07 described and no picture showed, such as a failed copy and a search with no results.

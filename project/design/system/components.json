@@ -83,14 +83,15 @@
         "measure",
         "ink",
         "ink-2",
-        "muted"
+        "muted",
+        "type-meta"
       ],
       "states": {
-        "default": "Serif for headings, titles and amounts; sans for reading; mono for dates and commands."
+        "default": "Serif for the wordmark, headings and step numerals, all at regular weight except the wordmark. Sans for everything that is read or pressed. Mono for the connector link and commands only."
       },
-      "accessibility": "Heading levels follow the page order, not the size. Labels are written in normal case and set in capitals by the style, so a screen reader does not spell them out.",
-      "smallScreens": "Display drops to 36 px, title to 30, heading to 26. Body rises to 16 and small to 15.",
-      "never": "Never set text below 12 px. Never hyphenate a headline.",
+      "accessibility": "Heading levels follow the page order, not the size. A label is a small heading; a quiet label names a field or a fact.",
+      "smallScreens": "Display drops to 36 px, title to 30, heading to 26. Body and label rise to 16 and small to 15.",
+      "never": "Never set text below 13 px. Never set words in capitals. Never hyphenate a headline.",
       "stage07States": [
         "ST-02-01"
       ],
@@ -156,19 +157,20 @@
         "accent",
         "size-control",
         "size-target",
-        "type-action"
+        "type-action",
+        "rule"
       ],
       "states": {
         "filled": "The one main action: copy the link on the homepage and install page, open the listing on a record.",
-        "outline": "Every other action: Search, Copy command, Show more listings, Clear filters in the empty block.",
-        "plain": "Clear filters in the toolbar. Looks like a link but is a button.",
+        "outline": "Every other action: Search, Copy command, Show more listings, Clear filters in the empty block. The outline is rule, not ink, so the filled button stays the strongest thing on the page.",
+        "plain": "Clear filters in the toolbar. Regular weight. Looks like a link but is a button.",
         "hover": "Filled moves to ink-hover. Outline moves to bg-2.",
         "focus": "The standard ring.",
         "pressed": "No change of label until the result is known.",
         "disabled": "Does not exist. A button that cannot help is removed."
       },
       "accessibility": "A native button, or a link styled as a button when it goes somewhere. 44 px tall; the plain form is at least 24 px.",
-      "smallScreens": "Inside a copy or search row the button takes the full width.",
+      "smallScreens": "In the copy row the button takes the full width. In the search row it stays beside the field.",
       "never": "Never show two filled buttons on one page. Never disable a button.",
       "stage07States": [
         "ST-01-02",
@@ -201,17 +203,18 @@
         "four links"
       ],
       "tokens": [
-        "rule-strong",
         "type-heading",
         "type-action",
         "size-target",
         "ink",
-        "muted"
+        "muted",
+        "rule-soft",
+        "type-meta"
       ],
       "states": {
-        "default": "Wordmark and tagline left, links right, heavy rule below.",
+        "default": "Wordmark and tagline left, links right, soft line below.",
         "hover": "A quiet underline.",
-        "current page": "A solid ink underline and aria-current.",
+        "current page": "A thin ink underline and aria-current.",
         "focus": "The standard ring."
       },
       "accessibility": "The links sit in one nav. Each is at least 24 px tall; the study drew them 21 to 23 px.",
@@ -250,19 +253,19 @@
         "steps"
       ],
       "tokens": [
-        "bg-2",
         "hero-wash",
         "hero-tint",
         "space-14",
-        "rule"
+        "bg",
+        "rule-soft"
       ],
       "states": {
-        "default": "The approved green wash fades into the band. Text is measured against its strongest point.",
+        "default": "The approved green wash fades into the page ground. Text is measured against its strongest point.",
         "headline": "Each sentence starts its own line, so the break does not depend on the font the reader has."
       },
       "accessibility": "The wash is decoration and carries no meaning.",
       "smallScreens": "The space above and below shrinks. The steps stack.",
-      "never": "Never put a hairline on the tinted corner: rule on hero-tint is below 3:1.",
+      "never": "Never put a line that carries meaning on the tinted corner: rule on hero-tint is below 3:1.",
       "stage07States": [
         "ST-01-01"
       ],
@@ -294,7 +297,8 @@
         "ink",
         "type-mono",
         "control-width",
-        "size-control"
+        "size-control",
+        "rule"
       ],
       "states": {
         "default": "Link left, filled button right.",
@@ -362,7 +366,6 @@
       "name": "Columns and steps",
       "classes": [
         "columns",
-        "columns-strong",
         "numeral"
       ],
       "purpose": "Three short points side by side.",
@@ -372,20 +375,20 @@
         "sentence"
       ],
       "tokens": [
-        "rule",
-        "rule-strong",
         "accent",
         "type-heading",
         "type-label",
-        "space-6"
+        "space-6",
+        "rule-soft",
+        "space-10"
       ],
       "states": {
-        "steps": "An ordered list with serif numerals and a hairline above.",
-        "how it works": "No numerals and a heavy rule above."
+        "steps": "An ordered list with serif numerals and a soft line above.",
+        "how it works": "No numerals. The same soft line above."
       },
       "accessibility": "Steps are an ordered list with the numerals hidden from screen readers, because the list already counts.",
-      "smallScreens": "The columns become rows split by hairlines.",
-      "never": "Never let text touch a divider: the study did, in columns two and three.",
+      "smallScreens": "The columns become rows, 24 px apart.",
+      "never": "Never put a divider between the columns: 40 px of space does the job.",
       "stage07States": [
         "ST-02-01"
       ],
@@ -424,7 +427,8 @@
         "rule",
         "ink",
         "accent",
-        "type-small"
+        "type-small",
+        "rule-soft"
       ],
       "states": {
         "default": "One line.",
@@ -463,16 +467,17 @@
         "content"
       ],
       "tokens": [
-        "rule",
         "space-10",
         "space-8",
-        "space-3"
+        "rule-soft",
+        "space-14",
+        "space-4"
       ],
       "states": {
-        "default": "40 px above and below, hairline at the end."
+        "default": "56 px above and below, soft line at the end."
       },
       "accessibility": "Starts with a heading. A heading reached by a link carries tabindex -1 and takes focus.",
-      "smallScreens": "The space shrinks to 32 px.",
+      "smallScreens": "The space shrinks to 40 px.",
       "never": "Never use a card.",
       "stage07States": [
         "ST-02-01"
@@ -498,15 +503,16 @@
         "second sentence"
       ],
       "tokens": [
-        "bg-2",
-        "rule",
         "type-small",
         "ink",
-        "muted"
+        "muted",
+        "split",
+        "rule-soft"
       ],
       "states": {
         "homepage": "What Posivio will not do.",
-        "register and record": "What checked means."
+        "register and record": "What checked means.",
+        "default": "No tint. It starts on the same line as the parts above it, with more space than they have."
       },
       "accessibility": "Plain paragraphs in reading order.",
       "smallScreens": "The two parts stack. Text rises to 15 px.",
@@ -539,11 +545,12 @@
       ],
       "tokens": [
         "surface",
-        "ink",
         "muted",
         "size-control",
         "type-body",
-        "control-width"
+        "control-width",
+        "rule",
+        "ink"
       ],
       "states": {
         "default": "Label above. The placeholder is an example, not a label.",
@@ -552,7 +559,7 @@
         "with a term": "The label stays visible."
       },
       "accessibility": "A form with role search. The message is tied to the field with aria-describedby.",
-      "smallScreens": "The button drops below the field. Text is 16 px, so a phone does not zoom in.",
+      "smallScreens": "The button stays beside the field. The example text is cut with … if it does not fit; the label above never is. Text is 16 px, so a phone does not zoom in.",
       "never": "Never rely on the placeholder as the label.",
       "stage07States": [
         "ST-04-01",
@@ -572,7 +579,10 @@
       "name": "Toolbar",
       "classes": [
         "toolbar",
+        "filters",
         "filter",
+        "select",
+        "view",
         "count"
       ],
       "purpose": "Narrows and sorts the register, and says how many listings are left.",
@@ -581,26 +591,26 @@
         "type",
         "scope",
         "sort",
+        "count",
         "passed-deadlines checkbox",
-        "Clear filters",
-        "count"
+        "Clear filters"
       ],
       "tokens": [
         "rule",
         "surface",
-        "size-control-small",
         "size-control",
         "type-meta",
-        "type-mono-small",
-        "accent"
+        "accent",
+        "split",
+        "type-body"
       ],
       "states": {
-        "default": "Passed deadlines hidden.",
+        "default": "Search and the three menus on one line. The count, the checkbox and Clear filters on the next. Passed deadlines hidden.",
         "changed": "The count updates at once and is announced once.",
         "without scripts": "Replaced by one sentence; every listing is shown."
       },
       "accessibility": "Every menu has a visible label. The count is a polite status region.",
-      "smallScreens": "Search first, then the filters wrap. Menus grow to 44 px with 16 px text.",
+      "smallScreens": "Search first, then the menus, then the checkbox and Clear filters, then the count. Between 900 and about 1100 px the Sort menu moves below the other two.",
       "never": "Never apply a filter without showing it here.",
       "stage07States": [
         "ST-05-01",
@@ -631,15 +641,15 @@
         "meta",
         "amount",
         "date",
+        "missing",
         "more"
       ],
       "purpose": "The list of listings, as a table.",
       "parts": [
         "caption",
         "column heads",
-        "kind line",
         "title",
-        "organisation",
+        "kind line with the organisation",
         "description",
         "status line",
         "amount",
@@ -647,26 +657,27 @@
         "open link"
       ],
       "tokens": [
+        "split",
         "rule",
-        "rule-strong",
-        "row-wash",
-        "bg-2",
-        "type-row-title",
-        "type-small",
+        "rule-soft",
+        "type-subheading",
+        "type-body",
         "type-meta",
-        "type-amount",
-        "type-mono-small",
-        "measure-row"
+        "ink",
+        "ink-2",
+        "muted",
+        "accent",
+        "space-6"
       ],
       "states": {
-        "default": "Two-pixel rule under the heads, hairlines between rows, every second row tinted.",
-        "hover": "The row ground becomes bg-2 and the title underlines.",
-        "gap": "The cell says what is missing and why. No cell is empty.",
+        "default": "One thin line under the heads and a soft line between listings. The title is the only bold thing in a listing. No tinted rows.",
+        "hover": "The title underlines. The ground does not change.",
+        "gap": "The cell says what is missing and why, in the quiet colour. No cell is empty.",
         "closed": "The date stays, with K-151 beneath. The row sorts last.",
-        "long text": "Titles and organisations wrap in full. A description is cut to two lines on wide screens, at a word."
+        "long text": "Titles and organisations wrap in full. A description is cut to about 80 characters, at a word."
       },
       "accessibility": "A real table with scope on every head. It also carries table, row, columnheader and cell roles, because some browsers drop them once rows become blocks.",
-      "smallScreens": "Each row becomes a block and each cell shows its column name. The column heads stay in the accessibility tree.",
+      "smallScreens": "Each listing becomes a block: title, kind line, description and status across the full width, then amount and deadline side by side under their column names, then the link. The column heads stay in the accessibility tree.",
       "never": "Never drop a row because a field is missing. Never cut the amount or the date.",
       "stage07States": [
         "ST-05-01",
@@ -702,18 +713,19 @@
       "purpose": "Says what type of listing it is and where it applies.",
       "parts": [
         "type",
-        "scope"
+        "scope",
+        "organisation in the register"
       ],
       "tokens": [
         "muted",
         "accent",
         "accent-soft",
         "rule",
-        "type-label"
+        "type-meta"
       ],
       "states": {
-        "register": "One plain line above the title: type, then scope.",
-        "record": "Two square tags under the organisation. Scope is green, type is plain."
+        "register": "One quiet line under the title: type, scope, then organisation.",
+        "record": "Two square tags under the organisation, in normal case. Scope is green, type is plain."
       },
       "accessibility": "Text only. Not a control, so it takes no focus.",
       "smallScreens": "Tags wrap.",
@@ -746,7 +758,7 @@
       "purpose": "Says whether a person has checked the listing.",
       "parts": [
         "marker",
-        "bold state",
+        "state",
         "what to do"
       ],
       "tokens": [
@@ -754,14 +766,15 @@
         "accent",
         "muted",
         "warn",
-        "ink",
-        "type-small"
+        "type-small",
+        "ink-2"
       ],
       "states": {
         "checked": "Solid green circle. Shown only when the record holds a check date.",
         "not yet checked": "Open ring.",
         "caution": "Solid amber diamond: a rolling deadline, or a link that goes to a public listing.",
-        "unknown value": "Falls back to the open ring with K-16."
+        "unknown value": "Falls back to the open ring with K-16.",
+        "default": "The state is a shade darker than the advice after it. It is not bold, because the line repeats in every listing."
       },
       "accessibility": "The words always say the state. The markers differ in shape as well as colour and are hidden from screen readers.",
       "smallScreens": "No change.",
@@ -794,9 +807,9 @@
         "outline button"
       ],
       "tokens": [
-        "rule",
         "type-subheading",
-        "space-10"
+        "space-10",
+        "rule-soft"
       ],
       "states": {
         "no match for a term": "Names the term.",
@@ -832,7 +845,6 @@
         "title"
       ],
       "tokens": [
-        "rule",
         "muted",
         "accent",
         "type-meta",
@@ -860,7 +872,6 @@
         "record",
         "record-head",
         "record-part",
-        "tip",
         "panel"
       ],
       "purpose": "One listing in full.",
@@ -872,17 +883,18 @@
         "record panel with the filled link"
       ],
       "tokens": [
+        "split",
         "rule",
-        "rule-strong",
+        "rule-soft",
         "type-title",
         "type-lede",
-        "type-row-title",
-        "type-mono",
-        "accent",
+        "type-label",
+        "type-meta",
+        "muted",
         "space-14"
       ],
       "states": {
-        "default": "Story left, facts right.",
+        "default": "Story left, facts right, starting on the same line as the closing note below. Eligibility, tips and themes are plain lists.",
         "gap": "Each missing fact says so in place.",
         "closed": "The date stays, the status reads K-173 and the calendar link goes.",
         "no such listing": "The not-found page uses title, text and link."
@@ -969,10 +981,10 @@
         "code block"
       ],
       "tokens": [
-        "rule",
         "accent",
         "type-subheading",
-        "space-6"
+        "rule-soft",
+        "space-8"
       ],
       "states": {
         "default": "Limits come before the steps."
@@ -1006,11 +1018,10 @@
       ],
       "tokens": [
         "bg-2",
-        "rule",
-        "accent",
-        "line-bar",
         "type-mono-small",
-        "control-width"
+        "control-width",
+        "rule-soft",
+        "space-3"
       ],
       "states": {
         "default": "A long line scrolls inside its own box.",
@@ -1042,12 +1053,12 @@
         "one sentence"
       ],
       "tokens": [
-        "rule-strong",
         "type-small",
-        "muted"
+        "muted",
+        "rule-soft"
       ],
       "states": {
-        "default": "Heavy rule above."
+        "default": "Soft line above."
       },
       "accessibility": "The page's only contentinfo landmark.",
       "smallScreens": "Text rises to 15 px.",
