@@ -55,14 +55,16 @@ export async function collectRss(): Promise<Opportunity[]> {
         if (SKIP_PATTERNS.some((re) => re.test(title))) continue;
 
         const description = item.contentSnippet || item.content || item.summary || "";
+        const rule = feed.countryByCategory;
+        const limited = rule && item.categories?.some((c) => rule.categories.includes(c));
         out.push(
           buildOpportunity({
             title,
             link,
             description,
             organization: extractOrganization(feed.organizationFrom, title, stripHtml(description), item.categories),
-            scope: feed.scope,
-            country: feed.country,
+            scope: limited ? "country" : feed.scope,
+            country: limited ? rule.country : feed.country,
             source: feed.url,
             tags: item.categories?.filter((c) => c.length > 1 && c.length < 40),
           }),

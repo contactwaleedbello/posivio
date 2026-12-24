@@ -63,6 +63,17 @@ show("search_opportunities (query='climate')", await client.callTool({ name: "se
 show("search_opportunities (query='women climate')", await client.callTool({ name: "search_opportunities", arguments: { query: "women climate", limit: 5 } }));
 show("search_opportunities (type='fellowship', scope='africa')", await client.callTool({ name: "search_opportunities", arguments: { type: "fellowship", scope: "africa", limit: 5 } }));
 
+// Listings whose scope is unknown must rank below every known scope, with and without a query.
+const { searchOpportunities } = await import("./build/search.js");
+const byScope = ["unknown", "country", "thematic", "africa", "global"].map((scope) => ({
+  id: scope, title: "Water grant", type: "grant", organization: "", scope, category: "grant", description: "", deadline: null, status: "active",
+}));
+for (const query of [undefined, "water"]) {
+  assert.deepEqual(searchOpportunities(byScope, { query }).map((o) => o.scope), ["global", "africa", "thematic", "country", "unknown"]);
+}
+const unknownScope = await client.callTool({ name: "search_opportunities", arguments: { scope: "unknown", limit: 1 } });
+assert.match(unknownScope.content[0].text, /scope: unknown — check the listing for who can apply/);
+
 // 4. get_opportunity
 show("get_opportunity (id='tony-elumelu-foundation')", await client.callTool({ name: "get_opportunity", arguments: { opportunity_id: "tony-elumelu-foundation" } }));
 

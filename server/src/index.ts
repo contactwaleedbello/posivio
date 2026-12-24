@@ -34,7 +34,7 @@ server.registerTool(
       title: z.string().describe("The name/title of the opportunity."),
       type: z.enum(OPPORTUNITY_TYPES).describe("The type of opportunity."),
       organization: z.string().describe("The host or funding organization."),
-      scope: z.enum(SCOPES).describe("The scope: global, africa, thematic, or country."),
+      scope: z.enum(SCOPES).describe("The scope: global, africa, thematic, country, or unknown if the source does not say who can apply."),
       description: z.string().describe("A short description of the opportunity."),
       eligibility: z.string().describe("Eligibility criteria, as a short sentence or semicolon-separated list."),
       deadline: z
