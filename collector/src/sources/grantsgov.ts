@@ -33,7 +33,8 @@ export function fundingAmount(awardCeiling: unknown, estimatedFunding: unknown):
   const ceiling = parseAmount(awardCeiling);
   if (ceiling !== null) return `Up to $${ceiling.toLocaleString("en-US")}`;
   const estimated = parseAmount(estimatedFunding);
-  if (estimated !== null) return `~$${estimated.toLocaleString("en-US")} (estimated)`;
+  // This is the money for the whole programme, not for one applicant.
+  if (estimated !== null) return `~$${estimated.toLocaleString("en-US")} in total (estimated)`;
   return null;
 }
 

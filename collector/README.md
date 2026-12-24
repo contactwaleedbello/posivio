@@ -42,6 +42,28 @@ npm run collect -- --source llm
 Output merges new opportunities into `../data/opportunities.json`, de-duplicating
 by id. It never overwrites existing (hand-curated or community) entries.
 
+## Checking listings against the official page
+
+```bash
+npm run check -- --dry-run   # report only
+npm run check                # correct the data and record the date
+```
+
+This opens the page of every listing that links to UK Find a Grant or Grants.gov. It
+takes a few seconds and needs no key.
+
+- If the deadline or amount differs, ours is set to the official one.
+- The date is recorded in `official_check`. It means that a program compared the deadline
+  and the amount. It does not mean that a person read the page or that anyone checked
+  who can apply. A person's check goes in `review`.
+- A listing gets no `official_check` if the page is about another grant, the grant is only
+  a forecast, or its deadline varies.
+- If the page no longer exists, the listing is marked `closed`.
+- If a site does not answer, the listing keeps its facts and its last date.
+
+Run it after every collection, because new listings start without a check.
+Run `npm test` after `npm run build` to test the rules without the network.
+
 ## Enabling the LLM tier (the "rest of the internet")
 
 1. Copy `.env.example` to `.env` and fill in your key:
