@@ -1,5 +1,5 @@
 {
-  "$description": "Component contracts, stage 08. Each contract says what a part is for and what it must keep. Styles are in components.css, tokens in tokens.json, approved words (K) in ../../product/experience.json and proposed words (P) in proposed-copy.json. Tokens are listed without the leading dashes. build.mjs checks that every token, class, copy id and stage 07 state named here exists.",
+  "$description": "Component contracts, stage 08. Each contract says what a part is for and what it must keep. Styles are in components.css, tokens in tokens.json, approved words (K) in ../../product/experience.json and words approved in stage 08 (P) in copy.json. Tokens are listed without the leading dashes. build.mjs checks that every token, class, copy id and stage 07 state named here exists.",
   "components": [
     {
       "id": "C-01",

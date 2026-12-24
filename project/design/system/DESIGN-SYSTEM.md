@@ -1,12 +1,10 @@
 # Posivio design system
 
-**Status: revision 2, proposed on 2026-12-24 and waiting for the owner's approval.** Revision 1 was approved the same day (commit `6b5be73`). An earlier draft of revision 2 (commit `98e6fef`) was shown to the owner, who asked for a larger change instead. This version replaces that draft.
-
-The owner then liked it and asked for one change: Browse has no filters and shows only the search and the new opportunities until someone searches.
+**Status: revision 2, approved by the owner on 2026-12-24.** It replaces revision 1, approved the same day (commit `6b5be73`). Before approving, the owner asked for two changes: no filters on Browse, with only the search and the new opportunities until someone searches; and a system that checks listings, in place of the line that said none had been checked.
 
 The owner asked for modern pages, a better order of what is seen first, cards, and a normal-looking colour treatment that may use gradients. The listings, facts and approved sentences stay the same. "What changed in revision 2" lists what moved and which earlier files it overrides.
 
-Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact values and rules, so stage 09 can build the site without inventing any. It is not the website, and no website code has changed.
+Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact values and rules, so stage 09 can build the site without inventing any. It is not the website; stage 09 builds that.
 
 ## What is here
 
@@ -16,7 +14,7 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 | `tokens.css` | The same values for a browser. Generated; never edit it by hand. |
 | `components.json` | The rules for each of the 29 parts: purpose, states, keyboard and screen-reader behaviour, small screens, and what it must never do. |
 | `components.css` | A working style for each part. |
-| `proposed-copy.json` | 17 headings, labels and status lines that this revision needs. **They are not approved yet.** |
+| `copy.json` | 17 headings, labels and status lines approved with this revision. |
 | `contrast-pairs.json` | Every pair of colours the parts use, with the minimum each must reach. |
 | `build.mjs` | Generates `tokens.css` and the tables below, and stops if a rule is broken. |
 | `verify.cjs` | Opens the specimen pages in a real browser, tests them, then uses them as a visitor would. |
@@ -26,7 +24,7 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 
 1. Load `tokens.css`, then `components.css`. Keep the class names.
 2. Take markup from the specimen pages. They carry the roles and labels that the contracts ask for.
-3. Take words from `../../product/experience.json`, and from `proposed-copy.json` once the owner approves it. Never type a sentence or a count.
+3. Take words from `../../product/experience.json`, and from `copy.json`. Never type a sentence or a count.
 4. `specimen/pages.js` shows what each control must do. It is a study, not production code.
 5. If a page needs something that is not here, add it here first, then use it. The approval covers the exact contents of these files, so ask the owner to approve the change.
 6. After any change, run `node build.mjs`, `node specimen/build.mjs` and `node verify.cjs`.
@@ -198,7 +196,7 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 
 **Kept on purpose:** every approved sentence that still has something to describe, the full check line in every listing of the full list, the amber "Not yet checked" block on every record without a check, the ring and diamond markers, and one filled button to a page.
 
-**New words.** `proposed-copy.json` holds them. Five report the automatic check, and never say that a person did it. Most are headings such as "New opportunities". One shortens an approved sentence: a card says only "Not yet checked", because the full advice stands on every record.
+**New words.** `copy.json` holds them. Five report the automatic check, and never say that a person did it. Most are headings such as "New opportunities". One shortens an approved sentence: a card says only "Not yet checked", because the full advice stands on every record.
 
 ## What changed from the approved screens in revision 1
 
@@ -233,7 +231,7 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 - **Nothing runs the check on a schedule.** Somebody has to run it. The date on each listing shows how old the last check is.
 - **Without filters, some lists cannot be reached.** A visitor cannot put the closest deadlines first, and cannot ask for listings of one type only: "grants" also finds a few listings that mention grants.
 - **The search box does not say that types work.** Its approved hint names a theme, a funder or a country. "Fellowships" and "grants" work too.
-- **Two approved requirements no longer hold.** `product.json` still asks for type, scope and sort controls (AC-01b) and for Clear filters (AC-01c). They need changing when this is approved.
+- **Two requirements have an approved exception.** `product.json` is unchanged and still asks for type, scope and sort controls (AC-01b) and for Clear filters (AC-01c). By the owner's decision, Browse has neither.
 - **On arrival, three listings are visible.** `DESIGN.md` asks for nine rows at 1280 × 1100 px. After a search, 3 fit.
 - **The soft line between listings reverses an earlier finding.** Stage 06 darkened that line because a faint one was hard to see. Space now does its job, but nobody with low vision has tried it. To go back, point `rule-soft` at the colours of `rule`; nothing else has to change.
 - **One description is cut mid-word by its source.** It is shown as recorded.

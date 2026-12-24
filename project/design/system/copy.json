@@ -1,5 +1,5 @@
 {
-  "$description": "New words that revision 2 needs and stage 07 has not approved. They name sections and links, and say what the automatic check did. When the owner approves them they move to ../../product/experience.json with K numbers.",
+  "$description": "Words approved with revision 2 on 2026-12-24. They name sections and links, and say what the automatic check did. ../../product/experience.json holds every other approved word and is unchanged.",
   "copy": [
     { "id": "P-01", "text": "New opportunities", "where": "Browse, heading over the three grants that opened most recently" },
     { "id": "P-06", "text": "All {matches} listings →", "where": "Browse, opens every open listing; also offered when a search finds nothing" },

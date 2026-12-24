@@ -121,7 +121,7 @@ for (const w of widths) if (![T.breakpoints.wide.$value, T.breakpoints.narrow.$v
 // 6. Contracts: tokens and classes exist, and every approved stage 07 state has an owner.
 const C = json("components.json");
 const X = json("../../product/experience.json");
-const copy = new Set([...X.copy, ...json("proposed-copy.json").copy].map((c) => c.id));
+const copy = new Set([...X.copy, ...json("copy.json").copy].map((c) => c.id));
 const stateIds = X.interactions.filter((i) => i.id !== "I-09").flatMap((i) => i.states.map((s) => s.id));
 const owned = new Set([...C.components.flatMap((c) => c.stage07States ?? []), ...Object.keys(C.statesWithoutAComponent)]);
 for (const c of C.components) {

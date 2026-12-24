@@ -7,9 +7,9 @@ import { join } from "node:path";
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const folder = process.argv[2], here = (n) => new URL(n, import.meta.url);
 const copies = [], save = (n, body) => folder ? copies.push({ file: n, title: body.match(/<title>(.*?)<\/title>/)[1], body: body.slice(body.indexOf("<body>") + 6, body.indexOf("</body>")) }) : writeFileSync(here(n), body);
-const X = json("../../../product/experience.json"), data = json("../../../../data/opportunities.json"), T = json("../tokens.json"), N = json("../proposed-copy.json");
+const X = json("../../../product/experience.json"), data = json("../../../../data/opportunities.json"), T = json("../tokens.json"), N = json("../copy.json");
 const all = data.opportunities, today = "2026-12-24", endpoint = "https://posivio.fly.dev/mcp";
-const words = Object.fromEntries([...X.copy, ...N.copy].map((c) => [c.id, c.text])); // K numbers are approved, P numbers are proposed
+const words = Object.fromEntries([...X.copy, ...N.copy].map((c) => [c.id, c.text])); // K numbers were approved in stage 07, P numbers in stage 08
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fmt = (iso) => new Date(iso + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
 const uk = new Set(["England", "Wales", "UK", "United Kingdom"]);
