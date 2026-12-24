@@ -2,6 +2,14 @@ export type OpportunityType = "grant" | "fellowship" | "seminar" | "event" | "ot
 export type Scope = "global" | "africa" | "thematic" | "country" | "unknown";
 export type Status = "active" | "upcoming" | "closed";
 
+// Evidence that a person compared a listing with the funder's own page.
+export interface Review {
+  reviewer: string;
+  date: string; // YYYY-MM-DD
+  source: string; // the page the reviewer checked
+  fields: string[]; // must include funding_amount, deadline and eligibility
+}
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -24,15 +32,12 @@ export interface Opportunity {
   added_by: string | null;
   added_at: string;
   status: string;
+  review?: Review | null;
 }
 
 export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "other"] as const;
 export const SCOPES = ["global", "africa", "thematic", "country", "unknown"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
-
-// The dataset does not record whether anyone has checked a listing with its funder, so
-// every listing is shown as unverified.
-export const VERIFICATION_LABEL = "Unverified";
 
 export function deadlineLabel(o: Opportunity): string {
   return o.deadline ?? (o.rolling ? "Rolling" : "Unknown — check the listing");

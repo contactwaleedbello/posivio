@@ -1,10 +1,15 @@
+import { hasReviewerEvidence } from "./review.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES, VERIFICATION_LABEL } from "./types.js";
+import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
+
+function verificationLabel(o: Opportunity): string {
+  return hasReviewerEvidence(o.review) ? "Details checked" : "Unverified";
+}
 
 function formatSummary(o: Opportunity): string {
   const deadline = deadlineLabel(o);
@@ -16,7 +21,7 @@ function formatSummary(o: Opportunity): string {
     `    organization: ${o.organization}`,
     `    deadline: ${deadline}`,
     `    funding: ${funding}`,
-    `    verification: ${VERIFICATION_LABEL}`,
+    `    verification: ${verificationLabel(o)}`,
     `    ${linkLabel(o)}: ${o.application_link}`,
   ].join("\n");
 }
@@ -32,7 +37,7 @@ function formatDetail(o: Opportunity): string {
     `Deadline: ${deadlineLabel(o)}`,
     `Funding: ${o.funding_amount || "Not stated"}`,
     `Status: ${o.status}`,
-    `Verification: ${VERIFICATION_LABEL}`,
+    `Verification: ${verificationLabel(o)}`,
     ``,
     `## Description`,
     o.description,
@@ -163,8 +168,9 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
-      const opp = args.opportunity_id
-        ? findOpportunity(all, args.opportunity_id)
+      const requestedId = args.opportunity_id?.trim().toLowerCase();
+      const opp = args.opportunity_id !== undefined
+        ? all.find((item) => item.id.toLowerCase() === requestedId)
         : args.title
           ? findOpportunity(all, args.title)
           : undefined;
@@ -175,7 +181,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
             {
               type: "text" as const,
               text:
-                "Opportunity not found. Use search_opportunities to list available opportunities, or check the id/title.",
+                `Opportunity not found (${args.opportunity_id ?? args.title ?? "no ID or title supplied"}). Use search_opportunities to list available opportunities.`,
             },
           ],
         };
