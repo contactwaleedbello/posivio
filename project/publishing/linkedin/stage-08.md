@@ -3,12 +3,14 @@
 **Status: revision 1 was approved by the owner on 2026-12-24**, with the three choices below. **Revision 2 is proposed and not yet approved.** No website code has changed.
 
 ## Revision 2 — proposed
-The owner asked for the sample browse page to look modern, minimal and easy on the eye, then asked to use that look on the whole site. Revision 2 moves it into the shared parts, so all seven sample pages use it.
+The owner first asked for a quieter look on the whole site. After seeing that draft, the owner asked for more: modern pages, Browse led by its search, then three new opportunities, two fellowships and the open grants, cards, and a normal-looking colour treatment that may use gradients. This version replaces the draft.
 
-- **What changed**, and which earlier approved files it overrides: `design/system/DESIGN-SYSTEM.md`, under "What changed in revision 2".
-- **New numbers:** 15 colour roles, 12 text styles in 9 sizes, 24 parts and 44 colour pairs. Two roles went (`row-wash`, `rule-strong`) and one came (`rule-soft`).
-- **What did not change:** the approved colours, the words, the facts, and the owner's three choices below.
-- **One reversal to know about:** the line between listings is fainter than stage 06 decided it should be. The guide says why, and how to undo it.
+- **What each page shows, what changed, and which earlier approved files it overrides:** `design/system/DESIGN-SYSTEM.md`.
+- **New numbers:** 20 colour roles, 12 text styles in 9 sizes, 29 parts and 63 colour pairs.
+- **What did not change:** the listings, the facts, the approved sentences, the brand colour and the owner's three choices below.
+- **What needs a decision:** 15 new headings and labels in `design/system/proposed-copy.json`, and the approved colours that moved.
+- **References:** screens on Mobbin lent the structure. The Awwwards site could not be opened from the build environment, so nothing here is based on its pictures.
+- **Checks:** 108 views, 884 tab stops and 51 actions, with no problems found. The checks caught all 12 mistakes planted to test them. Chromium only; no screen reader and no person has tested it.
 
 Everything below describes revision 1.
 

@@ -35,7 +35,10 @@ const css = [
   "",
   "  /* colour roles, light theme */",
   ...entries(T.role).map(([n, r]) => `  --${n}: var(${varName(r.light)});`),
-  "  --hero-wash: radial-gradient(1100px 460px at 12% -10%, var(--hero-tint), var(--bg) 62%);",
+  // The page-top gradient fades into the page ground, so nothing marks where it ends.
+  "  --wash: linear-gradient(to bottom, transparent 35%, var(--bg)), radial-gradient(70% 100% at 12% 0%, var(--wash-1), transparent), radial-gradient(70% 100% at 88% 0%, var(--wash-2), transparent);",
+  "  --wash-panel: linear-gradient(100deg, var(--wash-1), var(--wash-2));",
+  "  --feature: linear-gradient(120deg, var(--feature-1), var(--feature-2));",
   "",
   "  /* type */",
   ...entries(T.font).map(([n, v]) => `  --${n}: ${v.$value};`),
@@ -45,6 +48,7 @@ const css = [
   "  /* space, layout, size and line */",
   ...entries(T.space).map(([n, v]) => `  --space-${n}: ${v}px;`),
   ...entries(T.layout).map(([n, v]) => `  --${n}: ${v.$value};`),
+  ...entries(T.radius).map(([n, v]) => `  --radius-${n}: ${v.$value};`),
   ...entries(T.size).map(([n, v]) => `  --size-${n}: ${v.$value};`),
   ...entries(T.line).map(([n, v]) => `  --line-${n}: ${v.$value};`),
   "}",
@@ -88,13 +92,17 @@ for (const [kind, min] of [["text", 4.5], ["shape", 3]])
   }
 const table = ["| Kind | Pair | Minimum | Light | Dark |", "|---|---|---|---|---|", ...rows].join("\n");
 
-// 4. The approved colours must not have moved.
+// 4. An approved colour may move only if the owner asked for it and tokens.json lists it.
 const approved = read("../studies/ledger-tokens.css");
 const block = (from) => approved.slice(from, approved.indexOf("}", from));
 const lightSrc = block(approved.indexOf(":root {")), darkSrc = block(approved.indexOf('html[data-theme="dark"]'));
 for (const [t, src] of [["light", lightSrc], ["dark", darkSrc]])
   for (const m of src.matchAll(/--([\w-]+):\s*(#[0-9A-Fa-f]{6});/g))
-    if (m[1] in themes[t] && themes[t][m[1]].toUpperCase() !== m[2].toUpperCase()) problems.push(`--${m[1]} in ${t} is ${themes[t][m[1]]}, but the approved value is ${m[2]}`);
+    if (m[1] in themes[t]) {
+      const same = themes[t][m[1]].toUpperCase() === m[2].toUpperCase(), listed = T.moved[t].includes(m[1]);
+      if (!same && !listed) problems.push(`--${m[1]} in ${t} is ${themes[t][m[1]]}, but the approved value is ${m[2]}`);
+      if (same && listed) problems.push(`--${m[1]} in ${t} is listed as moved, but still has the approved value`);
+    }
 
 // 5. components.css may use only declared tokens, and no loose colours or sizes.
 const strip = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -106,15 +114,15 @@ for (const v of usedVars) if (!declared.has(v)) problems.push(`undeclared token:
 for (const v of declared) if (!usedVars.has(v)) problems.push(`token is never used: --${v}`);
 for (const m of comp.matchAll(/#[0-9A-Fa-f]{3,8}\b|\brgba?\(|\bhsla?\(/g)) problems.push(`loose colour in components.css: ${m[0]}`);
 for (const line of comp.replace(/@media[^{]*/g, "").split("\n")) if (/[^\w-](?!0px|1px)\d*\.?\d+px/.test(line)) problems.push(`loose size in components.css: ${line.trim()}`);
-for (const m of comp.matchAll(/(font-size|box-shadow|transition|animation|border-radius)\s*:([^;]*)/g)) if (!(m[1] === "border-radius" && ["0", "50%"].includes(m[2].trim()))) problems.push(`not allowed in components.css: ${m[0].trim()}`);
-for (const m of comp.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/var\(--rule-soft\)/.test(m[2]) && /button|input|select|copy-row|\.tag|\.check|\.marker|\.message/.test(m[1])) problems.push(`rule-soft only decorates, but is used on: ${m[1].trim()}`);
+for (const m of comp.matchAll(/(font-size|box-shadow|transition|animation|border-radius)\s*:([^;]*)/g)) if (!(m[1] === "border-radius" && /^(0|50%|inherit|var\(--radius-(small|control|card)\))$/.test(m[2].trim()))) problems.push(`not allowed in components.css: ${m[0].trim()}`);
+for (const m of comp.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/var\(--rule-soft\)/.test(m[2]) && /button|input|select|copy-row|\.searchbar(?! )|\.chip|\.tag|\.check|\.marker|\.message/.test(m[1])) problems.push(`rule-soft only decorates, but is used on: ${m[1].trim()}`);
 const widths = new Set([...comp.matchAll(/@media \(max-width: (\d+px)\)/g)].map((m) => m[1]));
 for (const w of widths) if (![T.breakpoints.wide.$value, T.breakpoints.narrow.$value].includes(w)) problems.push(`unknown breakpoint: ${w}`);
 
 // 6. Contracts: tokens and classes exist, and every approved stage 07 state has an owner.
 const C = json("components.json");
 const X = json("../../product/experience.json");
-const copy = new Set(X.copy.map((c) => c.id));
+const copy = new Set([...X.copy, ...json("proposed-copy.json").copy].map((c) => c.id));
 const stateIds = X.interactions.filter((i) => i.id !== "I-09").flatMap((i) => i.states.map((s) => s.id));
 const owned = new Set([...C.components.flatMap((c) => c.stage07States ?? []), ...Object.keys(C.statesWithoutAComponent)]);
 for (const c of C.components) {

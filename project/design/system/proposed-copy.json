@@ -1,0 +1,20 @@
+{
+  "$description": "New words that revision 2 needs and stage 07 has not approved. They name sections and links only; no approved sentence changes. When the owner approves them they move to ../../product/experience.json with K numbers.",
+  "copy": [
+    { "id": "P-01", "text": "New opportunities", "where": "Browse, heading over the three newest listings" },
+    { "id": "P-02", "text": "Fellowships", "where": "Browse, heading over two fellowships" },
+    { "id": "P-03", "text": "Open grants", "where": "Browse, heading over the grants that close soonest" },
+    { "id": "P-04", "text": "All {matches} fellowships →", "where": "Browse, opens the fellowship results" },
+    { "id": "P-05", "text": "All {matches} grants →", "where": "Browse, opens the grant results" },
+    { "id": "P-06", "text": "All {matches} listings →", "where": "Browse, opens every open listing" },
+    { "id": "P-07", "text": "Added {addedDate}", "where": "The three newest cards, so “new” always shows its date" },
+    { "id": "P-08", "text": "Not yet checked", "where": "Cards: the opening words of K-160, whose full sentence stands above the cards and on every record" },
+    { "id": "P-09", "text": "An example, with real listings from the register", "where": "Homepage, under the example answer" },
+    { "id": "P-10", "text": "Choose your assistant", "where": "Install page, heading over the list of assistants" },
+    { "id": "P-11", "text": "More grants", "where": "Grant record, heading over three more" },
+    { "id": "P-12", "text": "More fellowships", "where": "Fellowship record, heading over three more" },
+    { "id": "P-13", "text": "More seminars", "where": "Seminar record, heading over three more" },
+    { "id": "P-14", "text": "More events", "where": "Event record, heading over three more" },
+    { "id": "P-15", "text": "More opportunities", "where": "Any other record, heading over three more" }
+  ]
+}
