@@ -1,5 +1,5 @@
 export type OpportunityType = "grant" | "fellowship" | "seminar" | "event" | "other";
-export type Scope = "global" | "africa" | "thematic" | "country";
+export type Scope = "global" | "africa" | "thematic" | "country" | "unknown";
 export type Status = "active" | "upcoming" | "closed";
 
 export interface Opportunity {
@@ -27,11 +27,15 @@ export interface Opportunity {
 }
 
 export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "other"] as const;
-export const SCOPES = ["global", "africa", "thematic", "country"] as const;
+export const SCOPES = ["global", "africa", "thematic", "country", "unknown"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
 
 export function deadlineLabel(o: Opportunity): string {
   return o.deadline ?? (o.rolling ? "Rolling" : "Unknown — check the listing");
+}
+
+export function scopeLabel(o: Opportunity): string {
+  return o.scope === "unknown" ? "unknown — check the listing for who can apply" : o.scope;
 }
 
 export function linkLabel(o: Opportunity): string {

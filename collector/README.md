@@ -14,7 +14,7 @@ reads the refreshed dataset.
 | Opportunity Desk | RSS (global + Africa fellowships, awards) | No |
 | Scholars4Dev | RSS (scholarships for developing-country students) | No |
 | Terra Viva Grants | RSS (developing-country grants: agriculture, energy, environment) | No |
-| Grants for Nonprofits | RSS (US government + foundation grants) | No |
+| Grants for Nonprofits | RSS (US federal and state grants; only state grants are set to United States) | No |
 | Grants.gov | Official REST API (US federal grants, filtered to nonprofits) | No |
 | UK Find a Grant | HTML → LLM extraction (paginated) | Yes (any LLM) |
 
@@ -68,7 +68,13 @@ touches the repo or shell history.
 
 ## Adding sources
 
-- **More RSS feeds:** add `{ url, scope?, country? }` to `RSS_FEEDS` in `src/config.ts`.
+- **More RSS feeds:** add `{ url, scope?, country?, countryByCategory? }` to `RSS_FEEDS` in `src/config.ts`.
+  - Set `scope` and `country` only if they are true for every listing in the feed.
+  - Use `countryByCategory` if only some listings are limited to one country. Listings
+    tagged with one of its `categories` get that `country`.
+  - Leave them all out if you are not sure. The collector then reads the scope from the
+    listing's text. If it finds no country, it sets `scope` to `unknown`, never `global`.
+    Change it to `global` by hand only if the listing says that anyone can apply.
 - **More APIs:** add a new file in `src/sources/` following `grantsgov.ts`, and wire
   it into `src/index.ts`.
 - **More LLM pages:** add URLs to `LLM_URLS`.

@@ -45,11 +45,12 @@ entry looks like this:
 
 - **`id`** must be a unique lowercase slug (no spaces; use hyphens).
 - **`type`** is one of: `grant`, `fellowship`, `seminar`, `event`, or `other`.
-- **`scope`** is one of: `global`, `africa`, `thematic`, or `country`.
+- **`scope`** is one of: `global`, `africa`, `thematic`, `country`, or `unknown`.
   - `global` — open to applicants in most countries.
   - `africa` — for African applicants or organizations.
   - `thematic` — focused on a theme (climate, health, women, tech, education, media).
-  - `country` — restricted to one country (set `country`).
+  - `country` — only for applicants or projects in one country (set `country`).
+  - `unknown` — the source does not say who can apply, or names a group of countries that no other value fits (put the group in `region`). Use this instead of guessing `global`.
 - **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.
 - **`application_link`** must be the official portal (not a blog or news article).
 - **`source`** is where you found it (official site preferred).

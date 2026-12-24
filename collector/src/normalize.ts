@@ -110,17 +110,18 @@ export function inferScopeAndCountry(title: string, desc: string): { scope: stri
   if (/(africa|african|nigeria|kenya|ghana|south africa|uganda|zimbabwe|tanzania|rwanda|ethiopia|malawi|zambia)/.test(lower)) {
     return { scope: "africa", country: null };
   }
-  return { scope: "global", country: null };
+  // Not finding a country is not evidence that anyone can apply.
+  return { scope: "unknown", country: null };
 }
 
 // Map any non-standard scope value (e.g. "national", "worldwide") to one of the
-// four canonical scopes the schema + search expect.
+// canonical scopes the schema + search expect.
 export function normalizeScope(scope: string): string {
   const s = (scope || "").toLowerCase();
-  if (["global", "africa", "thematic", "country"].includes(s)) return s;
+  if (["global", "africa", "thematic", "country", "unknown"].includes(s)) return s;
   if (["national", "nationwide", "nation"].includes(s)) return "country";
   if (["international", "worldwide", "world"].includes(s)) return "global";
-  return "global";
+  return "unknown";
 }
 
 export interface RawOpportunity {

@@ -1,7 +1,29 @@
 // Collector configuration. Add RSS feeds / LLM page URLs here, or override
 // Grants.gov behaviour. No secrets in this file — keys come from env vars.
 
-export const RSS_FEEDS: { url: string; scope?: string; country?: string | null }[] = [
+export interface RssFeed {
+  url: string;
+  // Set only if every listing in the feed has this scope. When unset, the collector
+  // reads the scope from the listing's text, or uses "unknown" if it finds no country.
+  scope?: string;
+  country?: string | null;
+  // For feeds where only some listings are limited to one country: listings tagged
+  // with one of these categories get that country. The rest keep the scope above.
+  countryByCategory?: { country: string; categories: string[] };
+}
+
+const US_STATES = [
+  "Alabama", "Alaska", "Arizona", "Arkansas", "California", "Colorado", "Connecticut",
+  "Delaware", "District of Columbia", "Florida", "Georgia", "Hawaii", "Idaho", "Illinois",
+  "Indiana", "Iowa", "Kansas", "Kentucky", "Louisiana", "Maine", "Maryland", "Massachusetts",
+  "Michigan", "Minnesota", "Mississippi", "Missouri", "Montana", "Nebraska", "Nevada",
+  "New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota",
+  "Ohio", "Oklahoma", "Oregon", "Pennsylvania", "Rhode Island", "South Carolina",
+  "South Dakota", "Tennessee", "Texas", "Utah", "Vermont", "Virginia", "Washington",
+  "West Virginia", "Wisconsin", "Wyoming",
+];
+
+export const RSS_FEEDS: RssFeed[] = [
   // Aggregates global + Africa grants, fellowships, and CFAs for NGOs.
   { url: "https://www.fundsforngos.org/feed/" },
   // Africa scholarships, fellowships, grants, and awards.
@@ -12,8 +34,14 @@ export const RSS_FEEDS: { url: string; scope?: string; country?: string | null }
   { url: "https://www.scholars4dev.com/feed/" },
   // Grants for developing countries: agriculture, energy, environment, water.
   { url: "https://www.terravivagrants.org/feed" },
-  // US government + foundation grants open to nonprofits.
-  { url: "https://grantsfornonprofits.org/feed.xml" },
+  // US federal and state grants open to nonprofits. State grants are tagged with the
+  // state. Federal grants stay "unknown": some accept foreign applicants, some do not,
+  // and the feed does not say which. The listing page does, under "Who can apply".
+  {
+    url: "https://grantsfornonprofits.org/feed.xml",
+    scope: "unknown",
+    countryByCategory: { country: "United States", categories: US_STATES },
+  },
 ];
 
 // Pages that list opportunities but have no API/feed. Extracted via LLM when
