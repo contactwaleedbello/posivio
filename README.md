@@ -63,16 +63,20 @@ Double-click the `.mcpb` file, or add it via Claude Desktop → Settings → Ext
 
 See [`docs/install.md`](docs/install.md) for per-platform instructions.
 
-### Website (browse + install)
+### Website (home, install, browse)
 
-`website/` is a static Next.js export that browses the dataset and explains how to
-connect Posivio to each AI client.
+`website/` is a static Next.js export: a homepage, install steps for each AI client, a
+searchable register and a page for every listing. Each finished page is one file that
+loads nothing else. Its styles come from `project/design/system/`, its words from there
+and from `project/product/experience.json`, and its counts from the dataset, so build it
+again whenever any of those change.
 
 ```bash
 cd website
 npm install
 npm run build     # static export to website/out/
 npm run preview   # serve the export locally
+npm run check     # test the export in a browser; needs Playwright and axe-core, see check.cjs
 ```
 
 Deploy `website/out/` to any static host (GitHub Pages, Cloudflare Pages, Fly.io, …).
