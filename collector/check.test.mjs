@@ -1,6 +1,7 @@
 // Run `npm run build` first. No network: the two official sites are imitated with the shapes they send.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { splitSentences } from "./build/normalize.js";
 import { applyFacts, sameAmount, sameGrant, ukClosingDay, ukFacts, usFacts } from "./build/check.js";
 
 const ukPage = (fields) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { grantDetail: { fields } } } })}</script>`;
@@ -63,4 +64,9 @@ test("Grants.gov: dates, amounts, forecasts and deadlines that vary", () => {
 test("a page without grant data is an error, never a match", () => {
   assert.throws(() => ukFacts("<html></html>"));
   assert.throws(() => usFacts(undefined));
+});
+
+test("a sentence is not cut after an abbreviation", () => {
+  assert.deepEqual(splitSentences("The 50 states, Guam and the U.S. Virgin Islands can apply. Cities cannot; ask first"), ["The 50 states, Guam and the U.S. Virgin Islands can apply", "Cities cannot", "ask first"]);
+  assert.deepEqual(splitSentences("See 15 C.F.R. 921.31 for rules, e.g. on land."), ["See 15 C.F.R. 921.31 for rules, e.g. on land."]);
 });

@@ -54,7 +54,7 @@ export function htmlToTextWithLinks(html: string, baseUrl: string): string {
 
 export function splitSentences(text: string): string[] {
   return text
-    .split(/[.;]\s+/)
+    .split(/(?<!\b[A-Z]\.[A-Z]|\be\.g|\bi\.e)\.\s+|;\s+/) // "U.S. Virgin Islands" is one name, not the end of a sentence
     .map((s) => s.trim())
     .filter((s) => s.length > 3);
 }

@@ -1,6 +1,6 @@
 import type { OfficialCheck, Review } from "./types.js";
 
-function isDay(day: unknown): day is string {
+export function isDay(day: unknown): day is string {
   if (typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
   const date = new Date(day + "T00:00:00Z");
   return Number.isFinite(date.getTime()) && date.toISOString().startsWith(day);
