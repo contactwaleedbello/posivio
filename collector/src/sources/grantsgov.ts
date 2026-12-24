@@ -23,10 +23,18 @@ function mmddyyyyToIso(s: string): string | null {
   return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;
 }
 
-function formatMoney(s: string | number): string {
-  const n = Number(String(s).replace(/[^0-9.]/g, ""));
-  if (!Number.isFinite(n) || n <= 0) return String(s);
-  return n.toLocaleString("en-US");
+// Grants.gov sends 0, "none" or an empty value when the agency gave no amount.
+function parseAmount(value: unknown): number | null {
+  const n = Number(String(value ?? "").replace(/[$,\s]/g, ""));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+export function fundingAmount(awardCeiling: unknown, estimatedFunding: unknown): string | null {
+  const ceiling = parseAmount(awardCeiling);
+  if (ceiling !== null) return `Up to $${ceiling.toLocaleString("en-US")}`;
+  const estimated = parseAmount(estimatedFunding);
+  if (estimated !== null) return `~$${estimated.toLocaleString("en-US")} (estimated)`;
+  return null;
 }
 
 async function post(url: string, body: unknown): Promise<any> {
@@ -68,13 +76,7 @@ export async function collectGrantsGov(limit = GRANTS_GOV.maxDetailFetches): Pro
         ? splitSentences(stripHtml(syn.applicantEligibilityDesc))
         : [];
       const deadline = hit.closeDate ? mmddyyyyToIso(hit.closeDate) : null;
-      const ceiling = syn.awardCeiling;
-      const funding =
-        ceiling && ceiling !== "none" && String(ceiling).trim() !== ""
-          ? `Up to $${formatMoney(ceiling)}`
-          : syn.estimatedFunding && syn.estimatedFunding !== "none"
-            ? `~$${formatMoney(syn.estimatedFunding)} (estimated)`
-            : null;
+      const funding = fundingAmount(syn.awardCeiling, syn.estimatedFunding);
 
       out.push(
         buildOpportunity({
