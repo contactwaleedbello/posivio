@@ -39,6 +39,24 @@ entries.push({
   added_at: "2026-12-16",
   status: "active",
 });
+// Copies of a real listing: one with full review evidence, the others with a gap in it.
+const review = {
+  reviewer: "Test Reviewer",
+  date: "2026-12-20",
+  source: "https://example.org/funder",
+  fields: ["funding_amount", "deadline", "eligibility"],
+};
+const reviewCases = {
+  "review-complete": review,
+  "review-no-reviewer": { ...review, reviewer: " " },
+  "review-bad-date": { ...review, date: "2026-02-30" },
+  "review-bad-source": { ...review, source: "not a link" },
+  "review-missing-field": { ...review, fields: ["funding_amount", "deadline"] },
+};
+const template = entries.find((o) => o.id === "rhodes-scholarship");
+for (const [id, value] of Object.entries(reviewCases)) {
+  entries.push({ ...template, id, title: `Zzreview ${id}`, review: value });
+}
 writeFileSync(DATA_TMP, JSON.stringify(dataset, null, 2));
 
 function freePort() {
@@ -262,6 +280,27 @@ try {
   assert.match(detailText, /Rhodes Scholarship/);
   assert.match(detailText, /^Verification: Unverified$/m);
   pass("get_opportunity returns details");
+
+  const callText = async (name, args) => {
+    const r = await mcp("tools/call", { name, arguments: args }, tokens.access_token);
+    return r.json.result.content.map((c) => c.text).join("\n");
+  };
+  for (const id of Object.keys(reviewCases)) {
+    const expected = id === "review-complete" ? "Details checked" : "Unverified";
+    const text = await callText("get_opportunity", { opportunity_id: id });
+    assert.ok(text.includes(`\nVerification: ${expected}\n`), `${id} should show "${expected}"`);
+  }
+  const reviewSearch = await callText("search_opportunities", { query: "zzreview", limit: 25 });
+  assert.equal(reviewSearch.match(/verification: Details checked/g)?.length, 1);
+  assert.equal(reviewSearch.match(/verification: Unverified/g)?.length, 4);
+  pass("only complete review evidence shows Details checked");
+
+  for (const id of ["fellowship", "rhodes", ""]) {
+    assert.match(await callText("get_opportunity", { opportunity_id: id }), /^Opportunity not found/);
+  }
+  assert.match(await callText("get_opportunity", { opportunity_id: " Rhodes-Scholarship " }), /^# Rhodes Scholarship/);
+  assert.match(await callText("get_opportunity", { title: "rhodes" }), /^# Rhodes Scholarship/);
+  pass("a wrong opportunity_id is not matched to another listing");
 
   const tips = await mcp(
     "tools/call",
