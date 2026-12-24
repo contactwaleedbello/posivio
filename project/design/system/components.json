@@ -1,0 +1,1068 @@
+{
+  "$description": "Component contracts, stage 08. Each contract says what a part is for and what it must keep. Styles are in components.css, tokens in tokens.json, words in ../../product/experience.json. Tokens are listed without the leading dashes. build.mjs checks that every token, class, copy id and stage 07 state named here exists.",
+  "components": [
+    {
+      "id": "C-01",
+      "name": "Page frame",
+      "classes": [
+        "wrap",
+        "wrap-column",
+        "visually-hidden",
+        "skip"
+      ],
+      "purpose": "Holds every page to one width and one set of margins, and gives keyboard visitors a way past the masthead.",
+      "parts": [
+        "skip link",
+        "header",
+        "main",
+        "footer"
+      ],
+      "tokens": [
+        "page",
+        "column",
+        "gutter",
+        "bg",
+        "ink",
+        "on-brand",
+        "type-body",
+        "type-action"
+      ],
+      "states": {
+        "default": "Content is at most 1180 px wide, or 880 px for the homepage hero and the install page.",
+        "focus": "The skip link appears at the top left only while it has focus.",
+        "dark": "Follows the device on first paint. There is no switch."
+      },
+      "accessibility": "One header, one nav, one main and one footer. One h1. The skip link moves focus to main, which carries tabindex -1.",
+      "smallScreens": "Margins drop from 32 px to 16 px at 720 px.",
+      "never": "Never scroll sideways at any width from 320 px.",
+      "stage07States": [
+        "ST-08-01",
+        "ST-08-02",
+        "ST-08-03",
+        "ST-08-04"
+      ],
+      "copy": [
+        "K-21"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-02",
+      "name": "Text styles",
+      "classes": [
+        "display",
+        "title",
+        "heading",
+        "subheading",
+        "lede",
+        "text",
+        "small",
+        "label",
+        "label-quiet"
+      ],
+      "purpose": "The only text styles on the site. A new page picks from these.",
+      "parts": [
+        "display",
+        "title",
+        "heading",
+        "subheading",
+        "lede",
+        "text",
+        "small",
+        "label"
+      ],
+      "tokens": [
+        "type-display",
+        "type-title",
+        "type-heading",
+        "type-subheading",
+        "type-lede",
+        "type-body",
+        "type-small",
+        "type-label",
+        "measure",
+        "ink",
+        "ink-2",
+        "muted"
+      ],
+      "states": {
+        "default": "Serif for headings, titles and amounts; sans for reading; mono for dates and commands."
+      },
+      "accessibility": "Heading levels follow the page order, not the size. Labels are written in normal case and set in capitals by the style, so a screen reader does not spell them out.",
+      "smallScreens": "Display drops to 36 px, title to 30, heading to 26. Body rises to 16 and small to 15.",
+      "never": "Never set text below 12 px. Never hyphenate a headline.",
+      "stage07States": [
+        "ST-02-01"
+      ],
+      "copy": [],
+      "origin": "approved study, sizes merged from 19 to 10"
+    },
+    {
+      "id": "C-03",
+      "name": "Link",
+      "classes": [
+        "link",
+        "link-action"
+      ],
+      "purpose": "Moves the visitor to another place, on or off the site.",
+      "parts": [
+        "text",
+        "↗ when it leaves the site"
+      ],
+      "tokens": [
+        "accent",
+        "line-strong",
+        "size-target",
+        "type-action"
+      ],
+      "states": {
+        "default": "Accent colour with a 1 px underline.",
+        "hover": "The underline thickens to 2 px.",
+        "focus": "3 px accent ring, 2 px away.",
+        "leaves the site": "Ends with ↗ and its accessible name says it opens a new tab."
+      },
+      "accessibility": "Always underlined, so colour is never the only sign. A link that stands alone is at least 24 px tall.",
+      "smallScreens": "No change.",
+      "never": "Never leave a link in the browser's own blue. Never use a link to change something on the page; use a button.",
+      "stage07States": [
+        "ST-02-02"
+      ],
+      "copy": [
+        "K-05",
+        "K-55",
+        "K-143",
+        "K-185"
+      ],
+      "origin": "new rule: the study left one homepage link unstyled"
+    },
+    {
+      "id": "C-04",
+      "name": "Button",
+      "classes": [
+        "button",
+        "button-filled",
+        "button-plain"
+      ],
+      "purpose": "Does something on this page, or is the one main action of a page.",
+      "parts": [
+        "label"
+      ],
+      "tokens": [
+        "ink",
+        "ink-hover",
+        "on-brand",
+        "surface",
+        "bg-2",
+        "accent",
+        "size-control",
+        "size-target",
+        "type-action"
+      ],
+      "states": {
+        "filled": "The one main action: copy the link on the homepage and install page, open the listing on a record.",
+        "outline": "Every other action: Search, Copy command, Show more listings, Clear filters in the empty block.",
+        "plain": "Clear filters in the toolbar. Looks like a link but is a button.",
+        "hover": "Filled moves to ink-hover. Outline moves to bg-2.",
+        "focus": "The standard ring.",
+        "pressed": "No change of label until the result is known.",
+        "disabled": "Does not exist. A button that cannot help is removed."
+      },
+      "accessibility": "A native button, or a link styled as a button when it goes somewhere. 44 px tall; the plain form is at least 24 px.",
+      "smallScreens": "Inside a copy or search row the button takes the full width.",
+      "never": "Never show two filled buttons on one page. Never disable a button.",
+      "stage07States": [
+        "ST-01-02",
+        "ST-01-03",
+        "ST-01-04",
+        "ST-05-02"
+      ],
+      "copy": [
+        "K-01",
+        "K-70",
+        "K-101",
+        "K-102",
+        "K-135",
+        "K-137",
+        "K-163"
+      ],
+      "origin": "approved study; outline form added in stage 07"
+    },
+    {
+      "id": "C-05",
+      "name": "Masthead",
+      "classes": [
+        "masthead",
+        "wordmark"
+      ],
+      "purpose": "Names the site and leads to its four places.",
+      "parts": [
+        "wordmark",
+        "tagline",
+        "four links"
+      ],
+      "tokens": [
+        "rule-strong",
+        "type-heading",
+        "type-action",
+        "size-target",
+        "ink",
+        "muted"
+      ],
+      "states": {
+        "default": "Wordmark and tagline left, links right, heavy rule below.",
+        "hover": "A quiet underline.",
+        "current page": "A solid ink underline and aria-current.",
+        "focus": "The standard ring."
+      },
+      "accessibility": "The links sit in one nav. Each is at least 24 px tall; the study drew them 21 to 23 px.",
+      "smallScreens": "The links wrap under the wordmark. All four stay visible.",
+      "never": "Never hide the links behind a menu button.",
+      "stage07States": [
+        "ST-08-01",
+        "ST-08-03"
+      ],
+      "copy": [
+        "K-22",
+        "K-23",
+        "K-24",
+        "K-25",
+        "K-26",
+        "K-27",
+        "K-28",
+        "K-29"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-06",
+      "name": "Hero",
+      "classes": [
+        "hero"
+      ],
+      "purpose": "The first screen of the homepage: one promise and one action.",
+      "parts": [
+        "eyebrow",
+        "headline",
+        "promise",
+        "copy row",
+        "hint",
+        "links",
+        "steps"
+      ],
+      "tokens": [
+        "bg-2",
+        "hero-wash",
+        "hero-tint",
+        "space-14",
+        "rule"
+      ],
+      "states": {
+        "default": "The approved green wash fades into the band. Text is measured against its strongest point.",
+        "headline": "Each sentence starts its own line, so the break does not depend on the font the reader has."
+      },
+      "accessibility": "The wash is decoration and carries no meaning.",
+      "smallScreens": "The space above and below shrinks. The steps stack.",
+      "never": "Never put a hairline on the tinted corner: rule on hero-tint is below 3:1.",
+      "stage07States": [
+        "ST-01-01"
+      ],
+      "copy": [
+        "K-36",
+        "K-37",
+        "K-38",
+        "K-40",
+        "K-42"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-07",
+      "name": "Copy row",
+      "classes": [
+        "copy-block",
+        "copy-row"
+      ],
+      "purpose": "Shows the connector link and copies it.",
+      "parts": [
+        "visible label",
+        "link in a code element",
+        "button",
+        "message slot"
+      ],
+      "tokens": [
+        "surface",
+        "ink",
+        "type-mono",
+        "control-width",
+        "size-control"
+      ],
+      "states": {
+        "default": "Link left, filled button right.",
+        "success": "The label reads K-02 for 2 seconds. The button keeps its width, so nothing moves.",
+        "failed": "The label reads K-41, the link is selected and the message shows below.",
+        "offline": "No change. Copying is local."
+      },
+      "accessibility": "Success goes to a polite status region and failure to an alert. Focus stays on the button.",
+      "smallScreens": "The button drops below the link at full width, 44 px tall.",
+      "never": "Never shorten the link. Never report success before the browser confirms it.",
+      "stage07States": [
+        "ST-01-01",
+        "ST-01-05",
+        "ST-01-07",
+        "ST-07-01",
+        "ST-07-02",
+        "ST-07-03",
+        "ST-07-04"
+      ],
+      "copy": [
+        "K-39",
+        "K-01",
+        "K-02",
+        "K-41"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-08",
+      "name": "Message",
+      "classes": [
+        "message"
+      ],
+      "purpose": "Tells the visitor what went wrong and what to do next.",
+      "parts": [
+        "text"
+      ],
+      "tokens": [
+        "ink",
+        "surface",
+        "line-bar",
+        "type-small"
+      ],
+      "states": {
+        "copy failed": "Alert, shown until the next attempt.",
+        "empty search": "Polite, tied to the field."
+      },
+      "accessibility": "The words carry the meaning. The bar is ink, not red or amber.",
+      "smallScreens": "Text rises to 15 px.",
+      "never": "Never use amber here. Amber means an unverified fact.",
+      "stage07States": [
+        "ST-01-06",
+        "ST-03-05",
+        "ST-04-03",
+        "ST-07-05"
+      ],
+      "copy": [
+        "K-03",
+        "K-08"
+      ],
+      "origin": "new: stage 07 described it, no study drew it"
+    },
+    {
+      "id": "C-09",
+      "name": "Columns and steps",
+      "classes": [
+        "columns",
+        "columns-strong",
+        "numeral"
+      ],
+      "purpose": "Three short points side by side.",
+      "parts": [
+        "numeral for steps",
+        "label",
+        "sentence"
+      ],
+      "tokens": [
+        "rule",
+        "rule-strong",
+        "accent",
+        "type-heading",
+        "type-label",
+        "space-6"
+      ],
+      "states": {
+        "steps": "An ordered list with serif numerals and a hairline above.",
+        "how it works": "No numerals and a heavy rule above."
+      },
+      "accessibility": "Steps are an ordered list with the numerals hidden from screen readers, because the list already counts.",
+      "smallScreens": "The columns become rows split by hairlines.",
+      "never": "Never let text touch a divider: the study did, in columns two and three.",
+      "stage07States": [
+        "ST-02-01"
+      ],
+      "copy": [
+        "K-43",
+        "K-44",
+        "K-45",
+        "K-46",
+        "K-47",
+        "K-48",
+        "K-59",
+        "K-60",
+        "K-61",
+        "K-62",
+        "K-63",
+        "K-64"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-10",
+      "name": "Assistants strip",
+      "classes": [
+        "strip",
+        "end",
+        "strip-inline"
+      ],
+      "purpose": "Names the assistants and leads to the steps for each.",
+      "parts": [
+        "lead-in",
+        "list of links",
+        "link to all steps",
+        "limits line"
+      ],
+      "tokens": [
+        "rule",
+        "ink",
+        "accent",
+        "type-small"
+      ],
+      "states": {
+        "default": "One line.",
+        "hover": "The underline darkens."
+      },
+      "accessibility": "A real list with role list, because Safari drops the role when bullets are removed.",
+      "smallScreens": "The names wrap and the last link moves below.",
+      "never": "Never add an assistant's logo. No rights are recorded.",
+      "stage07States": [
+        "ST-02-02"
+      ],
+      "copy": [
+        "K-49",
+        "K-50",
+        "K-51",
+        "K-52",
+        "K-53",
+        "K-54",
+        "K-55",
+        "K-56"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-11",
+      "name": "Section",
+      "classes": [
+        "section",
+        "stack",
+        "section-pad"
+      ],
+      "purpose": "A full-width part of a page with one heading.",
+      "parts": [
+        "heading",
+        "text",
+        "content"
+      ],
+      "tokens": [
+        "rule",
+        "space-10",
+        "space-8",
+        "space-3"
+      ],
+      "states": {
+        "default": "40 px above and below, hairline at the end."
+      },
+      "accessibility": "Starts with a heading. A heading reached by a link carries tabindex -1 and takes focus.",
+      "smallScreens": "The space shrinks to 32 px.",
+      "never": "Never use a card.",
+      "stage07States": [
+        "ST-02-01"
+      ],
+      "copy": [
+        "K-57",
+        "K-58",
+        "K-66",
+        "K-67",
+        "K-68"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-12",
+      "name": "Band",
+      "classes": [
+        "band"
+      ],
+      "purpose": "States a limit or a caution as part of the page, not as small print.",
+      "parts": [
+        "main sentence with a bold opening",
+        "second sentence"
+      ],
+      "tokens": [
+        "bg-2",
+        "rule",
+        "type-small",
+        "ink",
+        "muted"
+      ],
+      "states": {
+        "homepage": "What Posivio will not do.",
+        "register and record": "What checked means."
+      },
+      "accessibility": "Plain paragraphs in reading order.",
+      "smallScreens": "The two parts stack. Text rises to 15 px.",
+      "never": "Never let the band be dismissed.",
+      "stage07States": [
+        "ST-02-01",
+        "ST-05-01",
+        "ST-06-01"
+      ],
+      "copy": [
+        "K-04",
+        "K-65",
+        "K-165"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-13",
+      "name": "Search field",
+      "classes": [
+        "field",
+        "field-row"
+      ],
+      "purpose": "Searches the register, from the homepage or the browse page.",
+      "parts": [
+        "visible label",
+        "field",
+        "outline button",
+        "message slot"
+      ],
+      "tokens": [
+        "surface",
+        "ink",
+        "muted",
+        "size-control",
+        "type-body",
+        "control-width"
+      ],
+      "states": {
+        "default": "Label above. The placeholder is an example, not a label.",
+        "focus": "The standard ring.",
+        "empty": "The message shows and focus stays in the field.",
+        "with a term": "The label stays visible."
+      },
+      "accessibility": "A form with role search. The message is tied to the field with aria-describedby.",
+      "smallScreens": "The button drops below the field. Text is 16 px, so a phone does not zoom in.",
+      "never": "Never rely on the placeholder as the label.",
+      "stage07States": [
+        "ST-04-01",
+        "ST-04-02",
+        "ST-04-04"
+      ],
+      "copy": [
+        "K-07",
+        "K-69",
+        "K-70",
+        "K-71"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-14",
+      "name": "Toolbar",
+      "classes": [
+        "toolbar",
+        "filter",
+        "count"
+      ],
+      "purpose": "Narrows and sorts the register, and says how many listings are left.",
+      "parts": [
+        "search field",
+        "type",
+        "scope",
+        "sort",
+        "passed-deadlines checkbox",
+        "Clear filters",
+        "count"
+      ],
+      "tokens": [
+        "rule",
+        "surface",
+        "size-control-small",
+        "size-control",
+        "type-meta",
+        "type-mono-small",
+        "accent"
+      ],
+      "states": {
+        "default": "Passed deadlines hidden.",
+        "changed": "The count updates at once and is announced once.",
+        "without scripts": "Replaced by one sentence; every listing is shown."
+      },
+      "accessibility": "Every menu has a visible label. The count is a polite status region.",
+      "smallScreens": "Search first, then the filters wrap. Menus grow to 44 px with 16 px text.",
+      "never": "Never apply a filter without showing it here.",
+      "stage07States": [
+        "ST-05-01",
+        "ST-05-05",
+        "ST-05-09"
+      ],
+      "copy": [
+        "K-117",
+        "K-124",
+        "K-130",
+        "K-133",
+        "K-134",
+        "K-135",
+        "K-12",
+        "K-14",
+        "K-136",
+        "K-164"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-15",
+      "name": "Register",
+      "classes": [
+        "register",
+        "row-title",
+        "row-text",
+        "meta",
+        "amount",
+        "date",
+        "more"
+      ],
+      "purpose": "The list of listings, as a table.",
+      "parts": [
+        "caption",
+        "column heads",
+        "kind line",
+        "title",
+        "organisation",
+        "description",
+        "status line",
+        "amount",
+        "date",
+        "open link"
+      ],
+      "tokens": [
+        "rule",
+        "rule-strong",
+        "row-wash",
+        "bg-2",
+        "type-row-title",
+        "type-small",
+        "type-meta",
+        "type-amount",
+        "type-mono-small",
+        "measure-row"
+      ],
+      "states": {
+        "default": "Two-pixel rule under the heads, hairlines between rows, every second row tinted.",
+        "hover": "The row ground becomes bg-2 and the title underlines.",
+        "gap": "The cell says what is missing and why. No cell is empty.",
+        "closed": "The date stays, with K-151 beneath. The row sorts last.",
+        "long text": "Titles and organisations wrap in full. A description is cut to two lines on wide screens, at a word."
+      },
+      "accessibility": "A real table with scope on every head. It also carries table, row, columnheader and cell roles, because some browsers drop them once rows become blocks.",
+      "smallScreens": "Each row becomes a block and each cell shows its column name. The column heads stay in the accessibility tree.",
+      "never": "Never drop a row because a field is missing. Never cut the amount or the date.",
+      "stage07States": [
+        "ST-05-01",
+        "ST-05-03",
+        "ST-05-04",
+        "ST-05-08"
+      ],
+      "copy": [
+        "K-138",
+        "K-139",
+        "K-140",
+        "K-141",
+        "K-142",
+        "K-13",
+        "K-147",
+        "K-151",
+        "K-152",
+        "K-153",
+        "K-156",
+        "K-157"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-16",
+      "name": "Kind line and tags",
+      "classes": [
+        "kind",
+        "tags",
+        "tag",
+        "tag-scope"
+      ],
+      "purpose": "Says what type of listing it is and where it applies.",
+      "parts": [
+        "type",
+        "scope"
+      ],
+      "tokens": [
+        "muted",
+        "accent",
+        "accent-soft",
+        "rule",
+        "type-label"
+      ],
+      "states": {
+        "register": "One plain line above the title: type, then scope.",
+        "record": "Two square tags under the organisation. Scope is green, type is plain."
+      },
+      "accessibility": "Text only. Not a control, so it takes no focus.",
+      "smallScreens": "Tags wrap.",
+      "never": "Never use tags in the register: DESIGN.md revision 3 replaced them there.",
+      "stage07States": [
+        "ST-05-01",
+        "ST-06-01"
+      ],
+      "copy": [
+        "K-119",
+        "K-120",
+        "K-121",
+        "K-122",
+        "K-123",
+        "K-126",
+        "K-127",
+        "K-128"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-17",
+      "name": "Status line",
+      "classes": [
+        "status",
+        "marker",
+        "marker-checked",
+        "marker-caution"
+      ],
+      "purpose": "Says whether a person has checked the listing.",
+      "parts": [
+        "marker",
+        "bold state",
+        "what to do"
+      ],
+      "tokens": [
+        "size-marker",
+        "accent",
+        "muted",
+        "warn",
+        "ink",
+        "type-small"
+      ],
+      "states": {
+        "checked": "Solid green circle. Shown only when the record holds a check date.",
+        "not yet checked": "Open ring.",
+        "caution": "Solid amber diamond: a rolling deadline, or a link that goes to a public listing.",
+        "unknown value": "Falls back to the open ring with K-16."
+      },
+      "accessibility": "The words always say the state. The markers differ in shape as well as colour and are hidden from screen readers.",
+      "smallScreens": "No change.",
+      "never": "Never show the solid circle without a check date.",
+      "stage07States": [
+        "ST-05-01",
+        "ST-05-07",
+        "ST-06-03"
+      ],
+      "copy": [
+        "K-16",
+        "K-154",
+        "K-158",
+        "K-159",
+        "K-160",
+        "K-184"
+      ],
+      "origin": "approved study; the broken outline became a plain ring because it looked like a loading spinner, and caution became a diamond because amber and green dots look alike in greyscale"
+    },
+    {
+      "id": "C-18",
+      "name": "Empty block",
+      "classes": [
+        "empty"
+      ],
+      "purpose": "Replaces the table when nothing matches.",
+      "parts": [
+        "message",
+        "way back",
+        "outline button"
+      ],
+      "tokens": [
+        "rule",
+        "type-subheading",
+        "space-10"
+      ],
+      "states": {
+        "no match for a term": "Names the term.",
+        "no match for filters": "K-15.",
+        "matches hidden": "Adds how many are hidden and a button to show them."
+      },
+      "accessibility": "Announced through the count's status region.",
+      "smallScreens": "No change.",
+      "never": "Never show an empty table.",
+      "stage07States": [
+        "ST-04-05",
+        "ST-05-06"
+      ],
+      "copy": [
+        "K-11",
+        "K-15",
+        "K-161",
+        "K-162",
+        "K-163"
+      ],
+      "origin": "new: stage 07 described it, no study drew it"
+    },
+    {
+      "id": "C-19",
+      "name": "Breadcrumb",
+      "classes": [
+        "crumbs"
+      ],
+      "purpose": "Shows where a record sits and leads back.",
+      "parts": [
+        "Register",
+        "type",
+        "title"
+      ],
+      "tokens": [
+        "rule",
+        "muted",
+        "accent",
+        "type-meta",
+        "size-target"
+      ],
+      "states": {
+        "default": "Links are underlined; the last item is plain text."
+      },
+      "accessibility": "A nav named Breadcrumb holding an ordered list. The last item carries aria-current.",
+      "smallScreens": "Wraps.",
+      "never": "Never drop the underline: the study did, which left colour as the only sign.",
+      "stage07States": [
+        "ST-06-01",
+        "ST-06-02"
+      ],
+      "copy": [
+        "K-166"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-20",
+      "name": "Record",
+      "classes": [
+        "record",
+        "record-head",
+        "record-part",
+        "tip",
+        "panel"
+      ],
+      "purpose": "One listing in full.",
+      "parts": [
+        "title, organisation, tags and description",
+        "eligibility",
+        "tips",
+        "themes",
+        "record panel with the filled link"
+      ],
+      "tokens": [
+        "rule",
+        "rule-strong",
+        "type-title",
+        "type-lede",
+        "type-row-title",
+        "type-mono",
+        "accent",
+        "space-14"
+      ],
+      "states": {
+        "default": "Story left, facts right.",
+        "gap": "Each missing fact says so in place.",
+        "closed": "The date stays, the status reads K-173 and the calendar link goes.",
+        "no such listing": "The not-found page uses title, text and link."
+      },
+      "accessibility": "The panel is a definition list. The story comes first in reading order.",
+      "smallScreens": "One column, story first.",
+      "never": "Never show a second filled button here.",
+      "stage07States": [
+        "ST-06-01",
+        "ST-06-02",
+        "ST-06-03",
+        "ST-06-05",
+        "ST-06-06"
+      ],
+      "copy": [
+        "K-17",
+        "K-18",
+        "K-20",
+        "K-63",
+        "K-167",
+        "K-168",
+        "K-169",
+        "K-170",
+        "K-171",
+        "K-172",
+        "K-173",
+        "K-183",
+        "K-185",
+        "K-189",
+        "K-190"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-21",
+      "name": "Check block",
+      "classes": [
+        "check",
+        "check-done"
+      ],
+      "purpose": "Explains in the record what has and has not been checked.",
+      "parts": [
+        "marker",
+        "bold state",
+        "explanation"
+      ],
+      "tokens": [
+        "warn",
+        "warn-soft",
+        "bg-2",
+        "rule",
+        "ink",
+        "ink-2",
+        "type-small"
+      ],
+      "states": {
+        "not yet checked": "Amber ground and outline, open ring. Every listing today.",
+        "checked": "Band ground, solid green marker, with the date."
+      },
+      "accessibility": "Text first; the shape and the ground repeat it.",
+      "smallScreens": "Text rises to 15 px.",
+      "never": "Never show the checked form without a date.",
+      "stage07States": [
+        "ST-06-04"
+      ],
+      "copy": [
+        "K-19",
+        "K-187",
+        "K-188"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-22",
+      "name": "Assistant steps",
+      "classes": [
+        "assistant"
+      ],
+      "purpose": "The install steps for one assistant.",
+      "parts": [
+        "name",
+        "limits",
+        "numbered steps",
+        "code block"
+      ],
+      "tokens": [
+        "rule",
+        "accent",
+        "type-subheading",
+        "space-6"
+      ],
+      "states": {
+        "default": "Limits come before the steps."
+      },
+      "accessibility": "The name is a heading. The steps are an ordered list.",
+      "smallScreens": "No change: one column at every width.",
+      "never": "Never number the assistants themselves; a visitor needs only one.",
+      "stage07States": [
+        "ST-03-01"
+      ],
+      "copy": [
+        "K-84",
+        "K-89",
+        "K-85",
+        "K-86",
+        "K-87",
+        "K-88"
+      ],
+      "origin": "replaces the study's step grid, which scrolled sideways at 390 px"
+    },
+    {
+      "id": "C-23",
+      "name": "Code block",
+      "classes": [
+        "code-block"
+      ],
+      "purpose": "Shows a command or settings to copy.",
+      "parts": [
+        "pre and code",
+        "outline copy button"
+      ],
+      "tokens": [
+        "bg-2",
+        "rule",
+        "accent",
+        "line-bar",
+        "type-mono-small",
+        "control-width"
+      ],
+      "states": {
+        "default": "A long line scrolls inside its own box.",
+        "copied": "The button reads K-02 for 2 seconds.",
+        "failed": "As in the copy row, with the message below."
+      },
+      "accessibility": "The box can take focus so a keyboard can scroll it, and its name includes the assistant.",
+      "smallScreens": "The box keeps scrolling inside itself; the page does not.",
+      "never": "Never wrap a command: a wrapped command is easy to copy wrongly.",
+      "stage07States": [
+        "ST-03-02",
+        "ST-03-03",
+        "ST-03-04"
+      ],
+      "copy": [
+        "K-101",
+        "K-102"
+      ],
+      "origin": "approved study"
+    },
+    {
+      "id": "C-24",
+      "name": "Footer",
+      "classes": [
+        "footer"
+      ],
+      "purpose": "Repeats the one caution that applies everywhere.",
+      "parts": [
+        "one sentence"
+      ],
+      "tokens": [
+        "rule-strong",
+        "type-small",
+        "muted"
+      ],
+      "states": {
+        "default": "Heavy rule above."
+      },
+      "accessibility": "The page's only contentinfo landmark.",
+      "smallScreens": "Text rises to 15 px.",
+      "never": "Never add tracking or cookie notices; the site has neither.",
+      "stage07States": [
+        "ST-08-01"
+      ],
+      "copy": [
+        "K-30"
+      ],
+      "origin": "approved study"
+    }
+  ],
+  "statesWithoutAComponent": {
+    "ST-02-03": "A build failure. No visitor sees it.",
+    "ST-08-05": "A defect that the stage 10 check looks for. No visitor sees it."
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "$description": "Every text, marker or line colour the components place on a ground. build.mjs measures each pair in both themes and stops if one falls below its minimum. Minimums are WCAG 2.2 AA: 4.5 for text, 3 for shapes and lines that carry meaning.",
+  "text": {
+    "ink": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
+    "ink-2": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
+    "muted": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "warn-soft"],
+    "accent": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "accent-soft", "warn-soft"],
+    "warn": ["bg", "bg-2", "row-wash", "warn-soft"],
+    "on-brand": ["ink", "ink-hover"]
+  },
+  "shape": {
+    "rule": ["bg", "bg-2", "surface", "row-wash"],
+    "rule-strong": ["bg", "bg-2"],
+    "ink": ["bg", "bg-2", "surface", "hero-tint"],
+    "accent": ["bg", "bg-2", "surface", "row-wash", "hero-tint", "accent-soft"],
+    "warn": ["bg", "bg-2", "row-wash", "warn-soft"],
+    "muted": ["bg", "bg-2", "row-wash", "warn-soft"]
+  }
+}
