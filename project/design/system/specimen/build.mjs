@@ -1,5 +1,5 @@
 // Builds the specimen pages: the approved words and real listings, set only in the system's own parts.
-// These are studies for review, not the website. Run: node specimen/build.mjs
+// These are studies for review, not the website. browse.html also loads browse.css, a proposed look. Run: node specimen/build.mjs
 import { readFileSync, writeFileSync } from "node:fs";
 const json = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), "utf8"));
 const save = (n, body) => writeFileSync(new URL(n, import.meta.url), body);
@@ -90,17 +90,23 @@ const row = (o) => {
   return `<tr role="row"><td role="cell" data-label="${k(139)}"><p class="kind">${type(o)} · ${scope(o)}</p><a class="row-title" href="record.html">${esc(o.title)}</a><span class="meta">${esc(o.organization) || k(157)}</span><p class="row-text">${esc(cut(clean(o.description)))}</p><p class="status">${marker()}<span>${state(k(hand ? 159 : 160))}</span></p></td>
 <td role="cell" data-label="${k(140)}"><span class="amount">${esc(o.funding_amount || "") || k(13)}</span><span class="meta">${k(o.funding_amount ? 146 : 147)}</span></td><td role="cell" data-label="${k(141)}"><span class="date">${d}</span><span class="meta">${n}</span></td><td role="cell" data-label="${k(142)}"><a class="link link-action" href="${esc(o.application_link)}" target="_blank" rel="noopener" aria-label="${k(toPublic(o) ? 145 : 144, { title: o.title })}">${k(143)}</a></td></tr>`;
 };
-const table = (list) => `<table class="register" role="table"><caption class="visually-hidden">${k(138)}</caption><thead role="rowgroup"><tr role="row">${range(139, 142).map((n) => `<th role="columnheader" scope="col">${k(n)}</th>`).join("")}</tr></thead><tbody role="rowgroup">${list.map(row).join("\n")}</tbody></table>`;
+const table = (list, line = row) => `<table class="register" role="table"><caption class="visually-hidden">${k(138)}</caption><thead role="rowgroup"><tr role="row">${range(139, 142).map((n) => `<th role="columnheader" scope="col">${k(n)}</th>`).join("")}</tr></thead><tbody role="rowgroup">${list.map((o) => line(o)).join("\n")}</tbody></table>`;
 const open = all.filter((o) => !closed(o)), hidden = all.length - open.length, by = (id) => all.find((o) => o.id === id);
 const hard = by("doctoral-focal-award-chemical-threat-reduction-grant");
 const longest = open.reduce((a, b) => (b.title.length > a.title.length ? b : a));
 const picks = [...new Set([by("rhodes-scholarship"), open.find((o) => !o.organization), ...open.filter((o) => o.scope === "country" && o.deadline && o.added_by === "collector").slice(0, 2), hard, longest, open.find((o) => toPublic(o) && !o.deadline)])];
-const menu = (l, os) => `<label class="filter">${k(l)} <select>${os.map((n) => `<option>${k(n)}</option>`).join("")}</select></label>`;
+// The browse page has its own quieter look, proposed in browse.css. The rows hold the same facts in fewer lines.
+const quietRow = (o) => {
+  const [d, n] = when(o), hand = o.added_by !== "collector";
+  return `<tr role="row"><td role="cell" data-label="${k(139)}"><a class="row-title" href="record.html">${esc(o.title)}</a><p class="meta">${type(o)} · ${scope(o)} · ${esc(o.organization) || k(157)}</p><p class="row-text">${esc(cut(clean(o.description), 80))}</p><p class="status">${marker()}<span>${state(k(hand ? 159 : 160))}</span></p></td>
+<td role="cell" data-label="${k(140)}"><span class="amount${o.funding_amount ? "" : " missing"}">${esc(o.funding_amount || "") || k(13)}</span><span class="meta">${k(o.funding_amount ? 146 : 147)}</span></td><td role="cell" data-label="${k(141)}"><span class="date${o.deadline ? "" : " missing"}">${d}</span><span class="meta">${n}</span></td><td role="cell" data-label="${k(142)}"><a class="link link-action" href="${esc(o.application_link)}" target="_blank" rel="noopener" aria-label="${k(toPublic(o) ? 145 : 144, { title: o.title })}">${k(143)}</a></td></tr>`;
+};
+const select = (l, os) => `<label class="filter">${k(l)} <span class="select"><select>${os.map((n) => `<option>${k(n)}</option>`).join("")}</select></span></label>`;
 const browse = page(k(33), `${mast(24, 27)}
-<main id="main" tabindex="-1"><div class="wrap section-pad"><div class="stack"><h1 class="title">${k(113)}</h1><p class="text">${k(114)} ${k(116)}</p></div></div>
-<div class="toolbar"><div class="wrap">${search("q")}${menu(117, range(118, 123))}${menu(124, range(125, 129))}${menu(130, [131, 132])}<label class="filter"><input type="checkbox" checked> ${k(133)}</label><button class="button button-plain" type="button">${k(135)}</button><p class="count" role="status">${k(12, { first: 1, last: 30, matches: open.length })} · ${k(134, { hidden })}</p></div></div>
-<div class="wrap">${table(picks)}<p class="more"><button class="button" type="button">${k(137)}</button></p></div>
-${checked()}</main>`);
+<main id="main" tabindex="-1"><div class="wrap section-pad"><div class="stack"><h1 class="title">${k(113)}</h1><p class="text">${k(114)} ${k(116, { updatedDate: base.updatedDate.replaceAll(" ", "\u00a0") })}</p></div></div>
+<div class="toolbar"><div class="wrap">${search("q")}<div class="filters">${select(117, range(118, 123))}${select(124, range(125, 129))}${select(130, [131, 132])}</div><div class="view"><label class="filter"><input type="checkbox" checked> ${k(133)}</label><button class="button button-plain" type="button">${k(135)}</button></div><p class="count" role="status">${k(12, { first: 1, last: 30, matches: open.length })} · ${k(134, { hidden })}</p></div></div>
+<div class="wrap">${table(picks, quietRow)}<p class="more"><button class="button" type="button">${k(137)}</button></p></div>
+${checked()}</main>`, `\n<link rel="stylesheet" href="browse.css">`);
 
 const check = (n, v) => { const t = k(n, v), i = t.indexOf(". ") + 1, ok = n === 19; return `<div class="check${ok ? " check-done" : ""}">${marker(ok ? " marker-checked" : "")}<p><strong>${t.slice(0, i)}</strong> ${t.slice(i + 1)}</p></div>`; };
 const record = (o) => {

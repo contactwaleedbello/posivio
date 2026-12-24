@@ -1,0 +1,70 @@
+/* A quieter look for the browse page. PROPOSED: only browse.html loads it, after components.css.
+   It changes layout and weight, not words or facts, and every value comes from tokens.css.
+   The approved parts are unchanged. To adopt it, move these rules into components.css and approve that file again. */
+
+/* --split is one line down the page: the filters, the amounts and the note at the end all start on it.
+   --rule-soft only decorates. Space separates the listings, so it may be fainter than --rule. Never use it on a control. */
+:root { --split: 58%; --rule-soft: color-mix(in srgb, var(--rule) 40%, var(--bg)); }
+
+/* page frame: thin lines, no tinted bands */
+.masthead { border-bottom: var(--line-hair) solid var(--rule-soft); }
+.masthead .wrap { padding-block: var(--space-4); }
+.masthead .label { font: var(--type-meta); letter-spacing: 0; text-transform: none; }
+.masthead nav a { border-bottom-width: var(--line-hair); }
+.section-pad { padding-block: var(--space-14) var(--space-10); }
+.section-pad .stack { gap: var(--space-4); }
+.title { font-weight: 400; }
+.text { text-wrap: pretty; }
+.band { background: none; border: 0; }
+.band .wrap { grid-template-columns: var(--split) minmax(0, 1fr); column-gap: 0; padding-block: var(--space-8) var(--space-10); }
+.footer { border-top: var(--line-hair) solid var(--rule-soft); }
+.button:not(.button-plain) { border-color: var(--rule); }
+
+/* toolbar: search and filters on one line, the result count and the view options on the next */
+.toolbar { border: 0; }
+.toolbar .wrap { display: grid; grid-template-columns: var(--split) minmax(0, 1fr); align-items: start; gap: var(--space-5) 0; padding-block: 0 var(--space-5); }
+.toolbar .field { grid-template-columns: minmax(0, 1fr); min-width: 0; padding-right: var(--space-6); }
+.toolbar .field-row { max-width: none; }
+.field-row input { border-color: var(--rule); }
+.filters, .view { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+.view { grid-area: 2 / 2; justify-content: space-between; }
+.filters .filter { flex: 1 1 auto; flex-direction: column; align-items: stretch; }
+.select { position: relative; display: block; }
+.select::after { content: ""; position: absolute; right: var(--space-4); top: 50%; width: var(--space-2); height: var(--space-2); border: solid var(--muted); border-width: 0 var(--line-hair) var(--line-hair) 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.select select { width: 100%; min-height: var(--size-control); padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3); font: var(--type-body); appearance: none; }
+.count { grid-area: 2 / 1; align-self: center; font: var(--type-meta); font-variant-numeric: tabular-nums; }
+.button-plain { font-weight: 400; }
+
+/* register: the title is the only bold thing in a listing, and a missing fact is quieter than a known one */
+.register th { padding: var(--space-3) var(--space-6) var(--space-3) 0; font: var(--type-meta); letter-spacing: 0; text-transform: none; border-bottom: var(--line-hair) solid var(--rule); }
+.register th:nth-child(1) { width: var(--split); }
+.register th:nth-child(2) { width: 22%; }
+.register th:nth-child(3) { width: 13.5%; }
+.register td { padding: var(--space-6) var(--space-6) var(--space-6) 0; vertical-align: baseline; border-bottom-color: var(--rule-soft); }
+.register :is(th, td):last-child { padding-right: 0; text-align: right; }
+.register tbody tr:nth-child(even), .register tbody tr:hover { background: none; }
+.row-title { font: var(--type-lede); font-weight: 600; line-height: 1.35; text-wrap: pretty; }
+.row-title:hover { color: var(--accent); }
+.row-text { font: var(--type-body); max-width: none; text-wrap: pretty; }
+.amount, .date { font: var(--type-body); font-variant-numeric: tabular-nums; }
+.missing { color: var(--muted); }
+.register .status strong { font-weight: 400; color: var(--ink-2); }
+.register .link-action { font-weight: 400; }
+.more { padding-top: var(--space-8); }
+
+@media (max-width: 900px) {
+  .section-pad { padding-block: var(--space-10) var(--space-8); }
+  .band .wrap, .toolbar .wrap { grid-template-columns: minmax(0, 1fr); }
+  .toolbar .field { padding-right: 0; }
+  .field-row { flex-direction: row; }
+  .field-row input { border-right: 0; border-bottom: var(--line-hair) solid var(--rule); }
+  .view, .count { grid-area: auto; }
+
+  /* each listing: the story, then amount and deadline side by side, then the link */
+  .register { border-top: var(--line-hair) solid var(--rule); }
+  .register tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); padding-block: var(--space-6); border-bottom-color: var(--rule-soft); }
+  .register td { padding: 0; }
+  .register td:first-child, .register td:last-child { grid-column: 1 / -1; text-align: left; }
+  .register td:first-child::before, .register td:last-child::before { content: none; }
+  .register td[data-label]::before { font: var(--type-meta); letter-spacing: 0; text-transform: none; }
+}
