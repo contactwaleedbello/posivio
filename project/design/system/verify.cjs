@@ -23,6 +23,10 @@ async function use(b, width) {
   await p.addInitScript(() => { window.see = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).length; window.said = () => ` ${document.querySelector("#count").textContent} `; });
   await p.goto(at("browse.html"));
   await is("arrival: the search, three new opportunities and nothing else", () => see(".start .card") === 3 && see("main h2") === 1 && see("main select, main [type=checkbox], main .chip, main table") === 0 && see(".results") === 0);
+  const matched = listings.filter((o) => o.official_check && !(o.deadline < "2026-12-24"));
+  await is("the line under the search counts the listings that match an official page", (n) => new RegExp(`\\b${n} open listings match`).test(document.querySelector(".hero-search .small").textContent), matched.length);
+  await is("every new card matches an official page and dates it", (titles) => [...document.querySelectorAll(".start .card")].every((c) => titles.includes(c.querySelector(".card-link").textContent) && /^Matches the official page, \d+\s\w+\s\d{4}$/.test(c.querySelector(".status").textContent) && c.querySelector(".marker-checked")), matched.map((o) => o.title));
+  await is("the green marker is on the listings with an official check, and on no other", (titles) => { const got = [...document.querySelectorAll(".results tbody tr")].filter((r) => r.querySelector(".marker-checked")).map((r) => r.querySelector(".row-title").textContent).sort(); return JSON.stringify(got) === JSON.stringify([...titles].sort()); }, listings.filter((o) => o.official_check).map((o) => o.title));
   await is("search is on the first screen", () => { const r = document.querySelector("#q").getBoundingClientRect(); return r.bottom < innerHeight / 2; });
   await p.click(".searchbar button"); await is("an empty search explains itself and stays put", () => see("#hint") === 1 && document.activeElement.id === "q" && see(".start .card") === 3);
   const find = async (t) => { await p.fill("#q", t); await p.keyboard.press("Enter"); };

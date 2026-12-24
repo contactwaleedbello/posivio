@@ -1,10 +1,10 @@
 {
-  "$description": "New words that revision 2 needs and stage 07 has not approved. They name sections and links only; no approved sentence changes. When the owner approves them they move to ../../product/experience.json with K numbers.",
+  "$description": "New words that revision 2 needs and stage 07 has not approved. They name sections and links, and say what the automatic check did. When the owner approves them they move to ../../product/experience.json with K numbers.",
   "copy": [
-    { "id": "P-01", "text": "New opportunities", "where": "Browse, heading over the three newest listings" },
+    { "id": "P-01", "text": "New opportunities", "where": "Browse, heading over the three grants that opened most recently" },
     { "id": "P-06", "text": "All {matches} listings →", "where": "Browse, opens every open listing; also offered when a search finds nothing" },
-    { "id": "P-07", "text": "Added {addedDate}", "where": "The three newest cards, so “new” always shows its date" },
-    { "id": "P-08", "text": "Not yet checked", "where": "Cards: the opening words of K-160, whose full sentence stands above the cards and on every record" },
+    { "id": "P-07", "text": "Opened {openedDate}", "where": "The three new cards: the opening date on the official page, so “new” always shows its date" },
+    { "id": "P-08", "text": "Not yet checked", "where": "Cards: the opening words of K-160, whose full sentence stands on every record" },
     { "id": "P-09", "text": "An example, with real listings from the register", "where": "Homepage, under the example answer" },
     { "id": "P-10", "text": "Choose your assistant", "where": "Install page, heading over the list of assistants" },
     { "id": "P-11", "text": "More grants", "where": "Grant record, heading over three more" },
@@ -12,6 +12,11 @@
     { "id": "P-13", "text": "More seminars", "where": "Seminar record, heading over three more" },
     { "id": "P-14", "text": "More events", "where": "Event record, heading over three more" },
     { "id": "P-15", "text": "More opportunities", "where": "Any other record, heading over three more" },
-    { "id": "P-16", "text": "Search needs JavaScript. All {total} listings are shown below.", "where": "Browse without scripts. Replaces K-164, which also mentions filters" }
+    { "id": "P-16", "text": "Search needs JavaScript. All {total} listings are shown below.", "where": "Browse without scripts. Replaces K-164, which also mentions filters" },
+    { "id": "P-17", "text": "Every listing links to its source. {matched} open listings match the official government page, checked {checkDate}.", "where": "Browse, under the search bar. Replaces K-114 and K-116" },
+    { "id": "P-18", "text": "Matches the official page, {checkDate} — confirm who can apply before you apply.", "where": "State line in the full list, for a listing with an official check" },
+    { "id": "P-19", "text": "Matches the official page, {checkDate}", "where": "Cards: the opening words of P-18" },
+    { "id": "P-20", "text": "Matches the official page. On {checkDate} our system compared the deadline and amount with the official government page. It did not check who can apply, so read that before you apply.", "where": "Check block of a record with an official check" },
+    { "id": "P-21", "text": "What “matches the official page” means. Our system compared the deadline and amount with the official government page on the date shown. A listing without that date has not been checked.", "where": "Note under results and records. Replaces K-165 until a person has checked a listing" }
   ]
 }

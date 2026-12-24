@@ -264,7 +264,7 @@
         "column"
       ],
       "states": {
-        "Browse": "One centred column: heading, search bar, and the line that says how the listings were collected.",
+        "Browse": "One centred column: heading, search bar, and one line that says how many listings match the official page, and when.",
         "homepage": "Two columns: the promise and the link to copy on the left, an example with real listings on the right. Each sentence of the headline starts its own line.",
         "install page": "Two columns: the link on the left, the assistants on the right. The left column stays in view while the steps scroll.",
         "results": "On Browse, after a search, it moves left and shrinks, so the results start higher."
@@ -280,7 +280,8 @@
         "K-37",
         "K-38",
         "K-40",
-        "K-42"
+        "K-42",
+        "P-17"
       ],
       "origin": "rebuilt in revision 2"
     },
@@ -516,7 +517,7 @@
       ],
       "states": {
         "homepage": "What Posivio will not do.",
-        "results and record": "What “checked” means.",
+        "results and record": "What “matches the official page” means.",
         "install page": "What you get, and what it is not."
       },
       "accessibility": "Plain paragraphs in reading order.",
@@ -530,7 +531,8 @@
       "copy": [
         "K-04",
         "K-65",
-        "K-165"
+        "K-165",
+        "P-21"
       ],
       "origin": "approved study"
     },
@@ -675,7 +677,7 @@
       ],
       "purpose": "A few listings to compare without opening them.",
       "parts": [
-        "type, and the date added or the scope",
+        "type, and the opening date or the scope",
         "title",
         "organisation",
         "deadline",
@@ -709,7 +711,8 @@
         "K-13",
         "K-157",
         "P-07",
-        "P-08"
+        "P-08",
+        "P-19"
       ],
       "origin": "new in revision 2, at the owner’s request; DESIGN.md had removed cards"
     },
@@ -889,7 +892,7 @@
         "marker-checked",
         "marker-caution"
       ],
-      "purpose": "Says whether a person has checked the listing.",
+      "purpose": "Says whether the listing has been checked, how, and when.",
       "parts": [
         "marker",
         "state",
@@ -904,12 +907,13 @@
         "ink-2"
       ],
       "states": {
-        "checked": "Solid green circle. Shown only when the record holds a check date.",
+        "matches the official page": "Solid green circle and the date. A program found the deadline and amount equal to the official government page. The words never say that a person checked it.",
+        "checked by a person": "Solid green circle and the date. Shown only when the record holds a person's review. None does yet.",
         "not yet checked": "Open ring.",
         "caution": "Solid amber diamond: a rolling deadline, or a link that goes to a public listing.",
         "unknown value": "Falls back to the open ring with K-16.",
         "in the full list": "The whole sentence, in every listing.",
-        "in a card": "Only the opening words: “Not yet checked”. The full advice stands above the cards and on every record."
+        "in a card": "Only the opening words: “Matches the official page” with its date, or “Not yet checked”. The full advice stands on every record."
       },
       "accessibility": "The words always say the state. The markers differ in shape as well as colour and are hidden from screen readers.",
       "smallScreens": "No change.",
@@ -926,7 +930,9 @@
         "K-159",
         "K-160",
         "K-184",
-        "P-08"
+        "P-08",
+        "P-18",
+        "P-19"
       ],
       "origin": "approved study; the broken outline became a plain ring because it looked like a loading spinner, and caution became a diamond because amber and green dots look alike in greyscale"
     },
@@ -1094,8 +1100,9 @@
         "radius-control"
       ],
       "states": {
-        "not yet checked": "Amber ground and outline, open ring. Every listing today.",
-        "checked": "Grey ground, solid green marker, with the date."
+        "not yet checked": "Amber ground and outline, open ring.",
+        "matches the official page": "Grey ground, solid green marker and the date. Says what was compared and what was not.",
+        "checked by a person": "The same, with K-19. No record has one yet."
       },
       "accessibility": "Text first; the shape and the ground repeat it.",
       "smallScreens": "Text rises to 15 px.",
@@ -1106,7 +1113,8 @@
       "copy": [
         "K-19",
         "K-187",
-        "K-188"
+        "K-188",
+        "P-20"
       ],
       "origin": "approved study"
     },

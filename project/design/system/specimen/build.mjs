@@ -63,22 +63,23 @@ const message = (n) => `<p class="message">${k(n)}</p>`;
 const fallback = () => { const [a, b] = k(42).split(/(?<=there\.) /); return `<p class="small">${a} <a href="browse.html">${b}</a></p>`; };
 const themes = () => `<div class="chips"><span class="meta">${k(71)}</span>${range(72, 77).map((n) => `<a class="chip" href="browse.html?q=${k(n).toLowerCase()}">${k(n)}</a>`).join("")}</div>`;
 const note = (a, b) => `<div class="note"><p class="small">${a}</p><p class="small">${b}</p></div>`;
-const checked = () => note(k(165).replace(/^(.*?means\.)/, "<strong>$1</strong>"), k(65));
+const checked = () => note(k("P-21").replace(/^(.*?means\.)/, "<strong>$1</strong>"), k(65));
 
 // Which listings each section shows. The order is the website's own “Recommended”: global, Africa, thematic, country, unknown, then the closest deadline.
 const place = { global: 0, africa: 1, thematic: 2, country: 3, unknown: 4 }, end = (o) => o.deadline ?? "9999-12-31";
 const recommended = (a, b) => place[a.scope] - place[b.scope] || end(a).localeCompare(end(b)) || a.title.localeCompare(b.title);
 const open = all.filter((o) => !closed(o)).sort(recommended), hidden = all.length - open.length, by = (id) => all.find((o) => o.id === id);
-const missing = (o) => !o.deadline * 3 + !o.funding_amount + !o.organization;
-const newest = [...open].sort((a, b) => b.added_at.localeCompare(a.added_at) || missing(a) - missing(b)).filter((o, i, l) => l.findIndex((x) => x.type === o.type) === i).slice(0, 3);
+const match = (o) => o.official_check?.date; // the day our values last equalled the official page's
+const latest = all.map(match).filter(Boolean).sort().at(-1), nb = (t) => t.replaceAll(" ", "\u00a0");
+const newest = open.filter((o) => match(o) && o.official_check.opened <= today && o.funding_amount).sort((a, b) => b.official_check.opened.localeCompare(a.official_check.opened)).filter((o, i, l) => l.findIndex((x) => x.organization === o.organization) === i).slice(0, 3);
 const hay = (o) => [type(o), scope(o), o.title, o.organization, o.description, o.country, o.region, o.category, ...o.theme, ...o.eligibility].filter(Boolean).join(" ").toLowerCase();
 
 const hard = by("doctoral-focal-award-chemical-threat-reduction-grant"), gaps = all.find((o) => toPublic(o) && !o.deadline), sample = by("rhodes-scholarship");
 const href = (o) => folder ? `listing-${all.indexOf(o) + 1}.html` : o === hard ? "record-long.html" : o === gaps ? "record-gaps.html" : "record.html";
 const org = (o) => esc(o.organization) || k(157);
 const facts = (o) => { const [d, n] = when(o); return `<dl class="facts"><div><dt class="meta">${k(141)}</dt><dd${o.deadline ? "" : ' class="missing"'}>${d}</dd><dd class="meta">${n}</dd></div><div><dt class="meta">${k(140)}</dt><dd${o.funding_amount ? "" : ' class="missing"'}>${esc(o.funding_amount || "") || k(13)}</dd></div></dl>`; };
-const unchecked = () => `<p class="status">${marker()}<span>${k("P-08")}</span></p>`;
-const card = (o, added) => `<article class="card"><p class="card-top"><span class="tag">${type(o)}</span><span class="meta">${added ? k("P-07", { addedDate: fmt(o.added_at) }) : scope(o)}</span></p><h3 class="subheading"><a class="card-link" href="${href(o)}">${esc(o.title)}</a></h3><p class="meta">${org(o)}${added ? ` · ${scope(o)}` : ""}</p>${facts(o)}${unchecked()}</article>`;
+const short = (o) => `<p class="status">${marker(match(o) ? " marker-checked" : "")}<span>${match(o) ? k("P-19", { checkDate: nb(fmt(match(o))) }) : k("P-08")}</span></p>`;
+const card = (o, added) => `<article class="card"><p class="card-top"><span class="tag">${type(o)}</span><span class="meta">${added ? k("P-07", { openedDate: fmt(o.official_check.opened) }) : scope(o)}</span></p><h3 class="subheading"><a class="card-link" href="${href(o)}">${esc(o.title)}</a></h3><p class="meta">${org(o)}${added ? ` · ${scope(o)}` : ""}</p>${facts(o)}${short(o)}</article>`;
 const section = (h, more, link, body) => `<section class="section"><div class="section-head"><h2 class="heading">${k(h)}</h2>${more ? `<a class="link link-action" href="${link}">${more}</a>` : ""}</div>${body}</section>`;
 
 const example = open.filter((o) => o.type === "fellowship" && hay(o).includes("leadership")).slice(0, 3); // the connector's own first three for “leadership”, type fellowship
@@ -116,7 +117,7 @@ const install = page(k(32), `${mast(23, 26)}
 const row = (o, i) => {
   const [d, n] = when(o), hand = o.added_by !== "collector";
   const data = ` data-rank="${i}" data-type="${o.type}"${closed(o) ? ' data-closed="1"' : ""} data-text="${esc(hay(o))}"`;
-  return `<tr role="row"${data}><td role="cell" data-label="${k(139)}"><a class="row-title" href="${href(o)}">${esc(o.title)}</a><p class="kind">${type(o)} · ${scope(o)} · ${org(o)}</p><p class="row-text">${esc(cut(clean(o.description), 120))}</p><p class="status">${marker()}<span>${state(k(hand ? 159 : 160))}</span></p></td>
+  return `<tr role="row"${data}><td role="cell" data-label="${k(139)}"><a class="row-title" href="${href(o)}">${esc(o.title)}</a><p class="kind">${type(o)} · ${scope(o)} · ${org(o)}</p><p class="row-text">${esc(cut(clean(o.description), 120))}</p><p class="status">${marker(match(o) ? " marker-checked" : "")}<span>${state(match(o) ? k("P-18", { checkDate: fmt(match(o)) }) : k(hand ? 159 : 160))}</span></p></td>
 <td role="cell" data-label="${k(140)}"><span class="amount${o.funding_amount ? "" : " missing"}">${esc(o.funding_amount || "") || k(13)}</span><span class="meta">${k(o.funding_amount ? 146 : 147)}</span></td><td role="cell" data-label="${k(141)}"><span class="date${o.deadline ? "" : " missing"}">${d}</span><span class="meta">${n}</span></td><td role="cell" data-label="${k(142)}"><a class="link link-action" href="${esc(o.application_link)}" target="_blank" rel="noopener" aria-label="${k(toPublic(o) ? 145 : 144, { title: o.title })}">${k(143)}</a></td></tr>`;
 };
 const table = (list) => `<table class="register" role="table"><caption class="visually-hidden">${k(138)}</caption><thead role="rowgroup"><tr role="row">${range(139, 142).map((n) => `<th role="columnheader" scope="col">${k(n)}</th>`).join("")}</tr></thead><tbody role="rowgroup">${list.map(row).join("\n")}</tbody></table>`;
@@ -126,7 +127,7 @@ const browse = page(k(33), `${mast(24, 27)}
 <div class="hero hero-search"><h1 class="title" tabindex="-1">${k(113)}</h1>
 <form class="searchbar" role="search" action="browse.html"><label>${k(7)}<input id="q" name="q" type="search" placeholder="${k(69)}" aria-describedby="hint"></label><button class="button button-filled">${k(70)}</button></form>
 <p class="message" id="hint" role="status" hidden>${k(8)}</p>
-<p class="small">${k(114)} ${k(116, { updatedDate: base.updatedDate.replaceAll(" ", "\u00a0") })}</p></div>
+<p class="small">${k("P-17", { matched: open.filter((o) => match(o) === latest).length, checkDate: nb(fmt(latest)) })}</p></div>
 <div class="start">
 ${section("P-01", k("P-06", { matches: open.length }), "browse.html?all=1", `<div class="cards">${newest.map((o) => card(o, true)).join("")}</div>`)}
 </div>
@@ -138,7 +139,7 @@ ${table([...open, ...all.filter(closed)])}
 ${checked()}</section>
 </div></main>`);
 
-const check = (n, v) => { const t = k(n, v), i = t.indexOf(". ") + 1, ok = n === 19; return `<div class="check${ok ? " check-done" : ""}">${marker(ok ? " marker-checked" : "")}<p><strong>${t.slice(0, i)}</strong> ${t.slice(i + 1)}</p></div>`; };
+const check = (n, v) => { const t = k(n, v), i = t.indexOf(". ") + 1, ok = n === 19 || n === "P-20"; return `<div class="check${ok ? " check-done" : ""}">${marker(ok ? " marker-checked" : "")}<p><strong>${t.slice(0, i)}</strong> ${t.slice(i + 1)}</p></div>`; };
 const record = (o) => {
   const [d, n] = when(o), st = !o.deadline ? [180, 181] : closed(o) ? [173, 174] : o.status === "upcoming" ? [176, 177] : [178, 179];
   const list = (xs) => `<ul>${xs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`;
@@ -149,7 +150,7 @@ const record = (o) => {
 <nav class="crumbs" aria-label="Breadcrumb"><div class="wrap"><ol><li><a class="link" href="browse.html">${k(166)}</a></li><li>${o.type === "other" ? type(o) : `<a class="link" href="browse.html?q=${o.type}">${type(o)}</a>`}</li><li><span aria-current="page">${esc(o.title)}</span></li></ol></div></nav>
 <main id="main" tabindex="-1"><div class="wrap"><div class="record"><div class="record-head"><div class="tags"><span class="tag tag-scope">${scope(o)}</span><span class="tag">${type(o)}</span></div><h1 class="title">${esc(o.title)}</h1><p class="label">${org(o)}</p><p class="lede">${esc(clean(o.description))}</p></div>
 <aside aria-labelledby="facts"><div class="panel"><h2 class="visually-hidden" id="facts">${k(171)}</h2><dl>${fact(141, o.deadline ? "date" : "date missing", d, n)}${fact(140, o.funding_amount ? "label" : "label missing", esc(o.funding_amount || "") || k(13), k(o.funding_amount ? 146 : 147))}${fact(172, "label", k(st[0]), k(st[1]))}${fact(129, o.country ? "label" : "label missing", esc(o.country || "") || k(13), o.country ? "" : k(182))}</dl>
-<a class="button button-filled" href="${esc(o.application_link)}" target="_blank" rel="noopener" aria-label="${k(toPublic(o) ? 145 : 144, { title: o.title })}">${k(toPublic(o) ? 183 : 17)}</a>${toPublic(o) ? `<p class="status">${marker(" marker-caution")}<span>${k(184)}</span></p>` : ""}${o.deadline && !closed(o) ? `<a class="link link-action" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent(o.title)}&amp;dates=${o.deadline.replaceAll("-", "")}/${new Date(Date.parse(o.deadline) + 864e5).toISOString().slice(0, 10).replaceAll("-", "")}" target="_blank" rel="noopener" aria-label="${k(186)}">${k(185)}</a>` : ""}${check(o.added_by === "collector" ? 188 : 187)}</div></aside>
+<a class="button button-filled" href="${esc(o.application_link)}" target="_blank" rel="noopener" aria-label="${k(toPublic(o) ? 145 : 144, { title: o.title })}">${k(toPublic(o) ? 183 : 17)}</a>${toPublic(o) ? `<p class="status">${marker(" marker-caution")}<span>${k(184)}</span></p>` : ""}${o.deadline && !closed(o) ? `<a class="link link-action" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${encodeURIComponent(o.title)}&amp;dates=${o.deadline.replaceAll("-", "")}/${new Date(Date.parse(o.deadline) + 864e5).toISOString().slice(0, 10).replaceAll("-", "")}" target="_blank" rel="noopener" aria-label="${k(186)}">${k(185)}</a>` : ""}${match(o) ? check("P-20", { checkDate: fmt(match(o)) }) : check(o.added_by === "collector" ? 188 : 187)}</div></aside>
 <div>${part(167, o.eligibility.length ? list(o.eligibility) : p(18))}${part(63, o.tips?.length ? list(o.tips) : p(169))}${part(168, o.theme.length ? list(o.theme.map((t) => t[0].toUpperCase() + t.slice(1))) : p(170))}</div></div>
 ${more.length ? section(plural, "", "", `<div class="cards">${more.map((x) => card(x)).join("")}</div>`) : ""}
 ${checked()}</div></main>`);
@@ -188,8 +189,8 @@ ${sheet("Copy row", `<div class="grid grid-wide">${demo("Success, for 2 seconds"
 ${sheet("Search field with nothing typed", `<form class="field" role="search"><label for="empty">${k(7)}</label><div class="field-row"><input id="empty" type="search" placeholder="${k(69)}"><button class="button">${k(70)}</button></div>${message(8)}</form>`)}
 ${sheet("Cards", `<div class="cards">${newest.map((o) => card(o, true)).join("")}</div>`)}
 ${sheet("Theme links", themes())}
-${sheet("Status", `<div class="grid grid-wide"><p class="status">${marker(" marker-checked")}<span>${state(k(158, { checkedDate: "3 Jan 2027" }))}</span></p><p class="status">${marker()}<span>${state(k(160))}</span></p><p class="status">${marker(" marker-caution")}<span>${k(184)}</span></p><p class="status">${marker()}<span>${k(16)}</span></p></div>`)}
-${sheet("Check block", `<div class="grid grid-wide">${check(188)}${check(19, { checkedDate: "3 Jan 2027" })}</div>`)}
+${sheet("Status", `<div class="grid grid-wide"><p class="status">${marker(" marker-checked")}<span>${state(k("P-18", { checkDate: "24 Dec 2026" }))}</span></p><p class="status">${marker(" marker-checked")}<span>${state(k(158, { checkedDate: "3 Jan 2027" }))}</span></p><p class="status">${marker()}<span>${state(k(160))}</span></p><p class="status">${marker(" marker-caution")}<span>${k(184)}</span></p><p class="status">${marker()}<span>${k(16)}</span></p></div>`)}
+${sheet("Check block", `<div class="grid grid-wide">${check(188)}${check("P-20", { checkDate: "24 Dec 2026" })}${check(19, { checkedDate: "3 Jan 2027" })}</div>`)}
 ${sheet("Tags", `<div class="tags"><span class="tag tag-scope">${k(126)}</span><span class="tag">${k(120)}</span></div>`)}
 ${sheet("A closed listing", table([all.find(closed)]))}
 ${sheet("Nothing matches", `<div class="empty"><p class="subheading">${k(11, { term: "volcano" })}</p><p class="text">${k(162, { hidden: 2 })}</p>${btn(k(163))}<p class="text">${k(8)}</p>${themes()}<a class="link link-action" href="browse.html?all=1">${k("P-06", { matches: open.length })}</a></div>`)}

@@ -16,7 +16,7 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 | `tokens.css` | The same values for a browser. Generated; never edit it by hand. |
 | `components.json` | The rules for each of the 29 parts: purpose, states, keyboard and screen-reader behaviour, small screens, and what it must never do. |
 | `components.css` | A working style for each part. |
-| `proposed-copy.json` | 12 short headings and labels that the new sections need. **They are not approved yet.** |
+| `proposed-copy.json` | 17 headings, labels and status lines that this revision needs. **They are not approved yet.** |
 | `contrast-pairs.json` | Every pair of colours the parts use, with the minimum each must reach. |
 | `build.mjs` | Generates `tokens.css` and the tables below, and stops if a rule is broken. |
 | `verify.cjs` | Opens the specimen pages in a real browser, tests them, then uses them as a visitor would. |
@@ -45,7 +45,9 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 | Nothing matches | A block that names the search and offers the six themes and every listing. If passed deadlines hide a match, it says how many and offers to show them. |
 | Without scripts | A line that says search needs JavaScript, and every listing. |
 
-**Which listings are new.** The latest `added_at` first, and no more than one of each type. Listings added on the same day are ordered by the fewest missing facts, then by the site's Recommended order.
+**Which listings are new.** Only listings that match an official government page and state an amount. The one that opened last comes first, by the official opening date, and no funder appears twice.
+
+**What the line under the search says.** It counts the open listings whose deadline and amount matched the official government page, with the date. `npm run check` in `collector/` does the comparison, corrects our facts where they differ, and records the date as `official_check`. The line never counts a listing that was not compared. Each other listing says "Not yet checked" on its own row, card and record.
 
 **How search works.** There are no filters, so the search box does all the work.
 
@@ -157,7 +159,7 @@ One sans-serif does everything. There are 9 sizes in 12 styles, and they follow 
 | C-17 | Results view | What Browse becomes once the visitor has searched. | Never leave listings out without saying how many. Never show the new opportunities beside results. |
 | C-18 | Register | The list of listings, as a table. | Never drop a row because a field is missing. Never cut the amount or the date. |
 | C-19 | Tags | Says what type of listing it is and where it applies. | Never use tags in the table: DESIGN.md revision 3 replaced them there with one quiet line. |
-| C-20 | Status line | Says whether a person has checked the listing. | Never show the solid circle without a check date. |
+| C-20 | Status line | Says whether the listing has been checked, how, and when. | Never show the solid circle without a check date. |
 | C-21 | Empty block | Replaces the table when nothing matches. | Never show an empty table. |
 | C-22 | Breadcrumb | Shows where a record sits and leads back. | Never drop the underline: the study did, which left colour as the only sign. |
 | C-23 | Record | One listing in full. | Never show a second filled button here. |
@@ -177,6 +179,8 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 |---|---|---|
 | Browse opens on a toolbar and a table of 30 | It opens on the search, then three new opportunities. The table comes after a search | `experience.json` ST-05-01 |
 | Type, scope and order menus, a Hide passed deadlines checkbox and Clear filters | None, as the owner asked. The search finds types and places. A button shows passed deadlines, and a link opens every listing | `product.json` AC-01b and AC-01c; `experience.json` ST-05-01, ST-05-05, ST-05-08 and its copy for filters |
+| A line under the heading says that no listing has a recorded check | It says how many open listings match the official government page, and when. The owner asked for the problem to be fixed or the line to go | `experience.json` K-114, K-116 and K-165 |
+| A solid green circle means that a person checked the listing | It also marks an automatic match. The words beside it say which | `experience.json` K-158, K-19 |
 | A search finds letters anywhere in a word | It matches the start of a word, and type and title matches come first | None |
 | No cards on Browse | Three cards on arrival and three on a record. The full list stays a table | `DESIGN.md`, "The card grid is removed" |
 | Square corners | Rounded | `DESIGN.md` |
@@ -192,9 +196,9 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 | Record tags after the title; description below the panel's line | Tags above the title, description with it | `experience.json` ST-06-01 |
 | The record panel scrolls away | It stays in view on wide screens, and comes earlier on a phone | None |
 
-**Kept on purpose:** every approved sentence that still has something to describe, the full check line in every listing of the full list, the amber "Not yet checked" block on every record, the ring and diamond markers, and one filled button to a page.
+**Kept on purpose:** every approved sentence that still has something to describe, the full check line in every listing of the full list, the amber "Not yet checked" block on every record without a check, the ring and diamond markers, and one filled button to a page.
 
-**New words.** `proposed-copy.json` holds them. Most are headings such as "New opportunities". One shortens an approved sentence: a card says only "Not yet checked", because the full advice stands above the cards and on every record.
+**New words.** `proposed-copy.json` holds them. Five report the automatic check, and never say that a person did it. Most are headings such as "New opportunities". One shortens an approved sentence: a card says only "Not yet checked", because the full advice stands on every record.
 
 ## What changed from the approved screens in revision 1
 
@@ -223,11 +227,13 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 
 ## Known gaps
 
-- **"New" cannot be ranked yet.** Every open listing carries the same date, 16 December 2026, because one collection run stamped them all. The cards show that date. The group becomes useful once later runs add listings on other days.
+- **The automatic check reaches two sites.** It covers UK Find a Grant and Grants.gov, which publish their facts as data. The 47 listings added by hand and the 80 from blogs still say "Not yet checked". Those need a person, or an official page that a program can read.
+- **New opportunities are UK and US government grants for now.** Only those can be checked. Fellowships and African listings appear after a search.
+- **The check compares the deadline and the amount.** It does not read who can apply, and every matched listing says so.
+- **Nothing runs the check on a schedule.** Somebody has to run it. The date on each listing shows how old the last check is.
 - **Without filters, some lists cannot be reached.** A visitor cannot put the closest deadlines first, and cannot ask for listings of one type only: "grants" also finds a few listings that mention grants.
 - **The search box does not say that types work.** Its approved hint names a theme, a funder or a country. "Fellowships" and "grants" work too.
 - **Two approved requirements no longer hold.** `product.json` still asks for type, scope and sort controls (AC-01b) and for Clear filters (AC-01c). They need changing when this is approved.
-- **Some new cards have gaps.** No open seminar or "other" listing states an amount, and only one event does, so those cards often say "Not stated".
 - **On arrival, three listings are visible.** `DESIGN.md` asks for nine rows at 1280 × 1100 px. After a search, 3 fit.
 - **The soft line between listings reverses an earlier finding.** Stage 06 darkened that line because a faint one was hard to see. Space now does its job, but nobody with low vision has tried it. To go back, point `rule-soft` at the colours of `rule`; nothing else has to change.
 - **One description is cut mid-word by its source.** It is shown as recorded.
