@@ -1,4 +1,4 @@
-# Fly.io deployment for the read-only Posivio MCP server (OAuth 2.1 + DCR).
+# Fly.io deployment for the Posivio website and its read-only MCP server (OAuth 2.1 + DCR).
 # Before deploying:
 #   1. Change `app` to a globally unique name (fly apps share one namespace).
 #   2. Set PUBLIC_URL below to https://<your-app>.fly.dev

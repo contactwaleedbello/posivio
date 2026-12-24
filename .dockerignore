@@ -3,6 +3,10 @@
 .gitignore
 node_modules
 server/node_modules
+website/node_modules
+website/.next
+website/out
+**/.env
 server/build
 server/.mcpb-bundle
 collector

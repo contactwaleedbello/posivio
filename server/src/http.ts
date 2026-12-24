@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -9,6 +9,7 @@ import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middlew
 import { loadOpportunities } from "./data.js";
 import { registerReadTools } from "./read-tools.js";
 import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
+import { serveWebsite } from "./website.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8")) as { version: string };
@@ -46,16 +47,6 @@ function countListings(): number {
 // --- Public endpoints --------------------------------------------------------
 app.get("/health", (_req, res) => {
   res.json({ ok: true, name: "posivio", version: SERVER_VERSION, listings: countListings() });
-});
-
-app.get("/", (_req, res) => {
-  res.json({
-    name: "posivio",
-    version: SERVER_VERSION,
-    description: "Read-only MCP endpoint for non-profit opportunities.",
-    mcp: mcpUrl.href,
-    documentation: "https://github.com/contactwaleedbello/posivio",
-  });
 });
 
 // --- OAuth 2.1 (authorization server + protected resource metadata) ----------
@@ -123,11 +114,30 @@ app.all("/mcp", (_req, res) => {
   res.set("Allow", "POST, OPTIONS").sendStatus(405);
 });
 
+// --- Website -----------------------------------------------------------------
+// Comes last, so it can never take an address that the connector uses. Without a
+// built website (`npm run build` in website/) the server still runs, as an API only.
+const websitePath = process.env.WEBSITE_PATH ?? path.resolve(__dirname, "../../website/out");
+const hasWebsite = existsSync(path.join(websitePath, "index.html"));
+if (hasWebsite) app.use(serveWebsite(websitePath));
+
+app.get("/", (_req, res) => {
+  res.json({
+    name: "posivio",
+    version: SERVER_VERSION,
+    description: "Read-only MCP endpoint for non-profit opportunities.",
+    mcp: mcpUrl.href,
+    documentation: "https://github.com/contactwaleedbello/posivio",
+  });
+});
+
 // --- Start -------------------------------------------------------------------
-const httpServer = app.listen(port, host, () => {
+const httpServer = app.listen(port, host, (error) => {
+  if (error) throw error; // Express reports a port it could not open here; stop loudly instead of looking started
   const address = httpServer.address();
   const boundPort = typeof address === "object" && address ? address.port : port;
   const displayHost = host.includes(":") && !host.startsWith("[") ? `[${host}]` : host;
   console.error(`Posivio read-only MCP: http://${displayHost}:${boundPort}/mcp`);
   console.error(`Public URL: ${publicUrl}/mcp (OAuth 2.1 + DCR enabled)`);
+  console.error(hasWebsite ? `Website: ${publicUrl}/` : `Website: none built at ${websitePath}`);
 });

@@ -79,7 +79,8 @@ npm run preview   # serve the export locally
 npm run check     # test the export in a browser; needs Playwright and axe-core, see check.cjs
 ```
 
-Deploy `website/out/` to any static host (GitHub Pages, Cloudflare Pages, Fly.io, …).
+The hosted server serves these pages next to the connector, so `fly deploy` updates both: see
+[Deploy](docs/install.md#deploy). `website/out/` also works on any static host.
 
 ## Data & contributing
 
