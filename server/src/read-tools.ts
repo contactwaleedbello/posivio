@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
+import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES, VERIFICATION_LABEL } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
 
@@ -16,6 +16,7 @@ function formatSummary(o: Opportunity): string {
     `    organization: ${o.organization}`,
     `    deadline: ${deadline}`,
     `    funding: ${funding}`,
+    `    verification: ${VERIFICATION_LABEL}`,
     `    ${linkLabel(o)}: ${o.application_link}`,
   ].join("\n");
 }
@@ -31,6 +32,7 @@ function formatDetail(o: Opportunity): string {
     `Deadline: ${deadlineLabel(o)}`,
     `Funding: ${o.funding_amount || "Not stated"}`,
     `Status: ${o.status}`,
+    `Verification: ${VERIFICATION_LABEL}`,
     ``,
     `## Description`,
     o.description,
