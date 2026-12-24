@@ -60,6 +60,8 @@ describe("the build", { concurrency: 3 }, () => {
       assert.ok(!row("total").includes(words["K-146"]) && row("closed-early").includes(words["K-146"]), "only an estimated total has its own caption");
       assert.ok(!row("region").includes(words["N-01"]), "a listing that names its region has a clear scope");
       for (const text of [row("codes"), record("codes")]) assert.ok(!/Read More|Example Feed/.test(text), "a collection source is named");
+      const total = json("data/opportunities.json").opportunities.length + Object.keys(extra).length - 1; // every new listing but the private one
+      assert.ok(plain(r.read("")).includes(`It already knows ${total} opportunities.`), "the homepage must count the listings");
       assert.ok(!browse.includes("<img src=x"), "a title was read as code");
       assert.ok(!browse.includes("Example private") && !r.has("opportunity/x-private"), "a private listing was published");
     });
