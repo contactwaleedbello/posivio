@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
   "projectId": "posivio",
-  "stage": 9,
-  "revision": 15,
-  "sequence": 41,
+  "stage": 10,
+  "revision": 16,
+  "sequence": 44,
   "status": "in_progress",
   "approvals": [
     {
@@ -342,6 +342,48 @@
         "contrast",
         "component-contracts",
         "specimen-browser-test"
+      ]
+    },
+    {
+      "stage": 9,
+      "revision": 15,
+      "actor": "owner",
+      "timestamp": "2026-12-24T21:53:40Z",
+      "manifest": [
+        {
+          "path": "product/added-words.json",
+          "sha256": "276c877ecdefe334ea707bd9624b77677fb0762fdce338fbb080171aefb8b496"
+        },
+        {
+          "path": "product/experience.json",
+          "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "design/system/tokens.css",
+          "sha256": "9665454c584edd60bacf0dac1239a564cd96947f421ea281eaaf8b80f207b5b3"
+        },
+        {
+          "path": "design/system/components.css",
+          "sha256": "f7e30f4cd0900c483876e13ecb26c71e5af0f9723243078fcfb2c72624f01d50"
+        },
+        {
+          "path": "publishing/linkedin/stage-09.md",
+          "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+        }
+      ],
+      "gateIds": [
+        "site-files",
+        "site-build",
+        "site-behaviour",
+        "site-browser-test"
       ]
     }
   ],
@@ -2007,6 +2049,137 @@
       "expectedRevision": 14,
       "actor": "owner",
       "timestamp": "2026-12-24T08:06:44Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 41,
+      "expectedStage": 9,
+      "expectedRevision": 15,
+      "actor": "owner",
+      "timestamp": "2026-12-24T21:53:40Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "product/added-words.json",
+            "sha256": "276c877ecdefe334ea707bd9624b77677fb0762fdce338fbb080171aefb8b496"
+          },
+          {
+            "path": "product/experience.json",
+            "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+          },
+          {
+            "path": "product/product.json",
+            "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+          },
+          {
+            "path": "product/ux.json",
+            "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+          },
+          {
+            "path": "design/system/tokens.css",
+            "sha256": "9665454c584edd60bacf0dac1239a564cd96947f421ea281eaaf8b80f207b5b3"
+          },
+          {
+            "path": "design/system/components.css",
+            "sha256": "f7e30f4cd0900c483876e13ecb26c71e5af0f9723243078fcfb2c72624f01d50"
+          },
+          {
+            "path": "publishing/linkedin/stage-09.md",
+            "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+          }
+        ],
+        "gates": [
+          {
+            "id": "site-files",
+            "status": "pass",
+            "evidence": {
+              "path": "publishing/linkedin/stage-09.md",
+              "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+            }
+          },
+          {
+            "id": "site-build",
+            "status": "pass",
+            "evidence": {
+              "path": "publishing/linkedin/stage-09.md",
+              "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+            }
+          },
+          {
+            "id": "site-behaviour",
+            "status": "pass",
+            "evidence": {
+              "path": "publishing/linkedin/stage-09.md",
+              "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+            }
+          },
+          {
+            "id": "site-browser-test",
+            "status": "pass",
+            "evidence": {
+              "path": "publishing/linkedin/stage-09.md",
+              "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-09.md",
+          "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 42,
+      "expectedStage": 9,
+      "expectedRevision": 15,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-24T21:53:40Z",
+      "manifest": [
+        {
+          "path": "product/added-words.json",
+          "sha256": "276c877ecdefe334ea707bd9624b77677fb0762fdce338fbb080171aefb8b496"
+        },
+        {
+          "path": "product/experience.json",
+          "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "product/ux.json",
+          "sha256": "e8e6b28d6bc66d9c64edf18a8cad2bd1a96e751baa2281fdb12c6256e48bb624"
+        },
+        {
+          "path": "design/system/tokens.css",
+          "sha256": "9665454c584edd60bacf0dac1239a564cd96947f421ea281eaaf8b80f207b5b3"
+        },
+        {
+          "path": "design/system/components.css",
+          "sha256": "f7e30f4cd0900c483876e13ecb26c71e5af0f9723243078fcfb2c72624f01d50"
+        },
+        {
+          "path": "publishing/linkedin/stage-09.md",
+          "sha256": "0b7a92af0e122d0adb03aadea84602a10ceb4c2044dfca1a9eeb24b85e8123ef"
+        }
+      ],
+      "gateIds": [
+        "site-files",
+        "site-build",
+        "site-behaviour",
+        "site-browser-test"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 43,
+      "expectedStage": 9,
+      "expectedRevision": 15,
+      "actor": "owner",
+      "timestamp": "2026-12-24T21:53:40Z"
     }
   ]
 }

@@ -1,26 +1,27 @@
 # Stage 09 — Build the site / revision 1
 
-**Status: draft, waiting for the owner.** The site is built and tested. It is not on the internet yet.
+**Status: approved by the owner on 2026-12-24**, with the three choices below. The site is built and tested. It is not on the internet yet.
 
 ## Objective and scope
 Build the real pages from the approved design, words and rules, without inventing any. The scope is every website behaviour in `product/experience.json` (I-01 to I-08): the homepage, the install page, the register, one page for each listing, and the not-found page. What the connector says inside an assistant (I-09) is not part of this build; see Unresolved.
 
-## Decisions for the owner
-Three pieces of wording are not covered by the approved list, or do not fit what the data now holds.
+## Decisions made by the owner
+Three pieces of wording were not covered by the list approved in stage 07, or did not fit what the data now holds. The owner approved the stage on 2026-12-24 with the option marked **chosen** in each case.
 
 1. **What do we call a listing when we do not know who can apply?** The data gained this value after stage 07. 23 listings have it.
-   - **Recommended, and built:** "Scope not clear", in the list and as a filter.
+   - **Chosen:** "Scope not clear", in the list and as a filter.
    - Alternative: "Scope unknown", the label on the old website.
-2. **What goes under an amount that is a whole programme's budget?** 2 listings show figures such as "~$1,172,700,000 (estimated)". The approved line, "Amount as published in the listing", could be read as what one applicant would get.
-   - **Recommended, and built:** "Estimated total for the whole programme, not for one applicant".
-   - Alternative: keep the approved line.
-3. **What do we say when every match has passed its deadline?** Search for "Chevening Scholarship" today and the page says "Nothing in the register matches", then "Matching listings with passed deadlines: 1". The first line is wrong.
-   - **Recommended, not built:** "Every listing that matches “{term}” has passed its deadline."
-   - Alternative: keep the approved words. They are on the page until the owner decides.
+2. **What goes under an amount that is a whole programme's budget?** 2 listings show figures such as "~$1,172,700,000 (estimated)". The earlier line, "Amount as published in the listing", could be read as what one applicant would get.
+   - **Chosen:** "Estimated total for the whole programme, not for one applicant".
+   - Alternative: keep the earlier line.
+3. **What do we say when every match has passed its deadline?** A search for "Chevening Scholarship" said "Nothing in the register matches", then "Matching listings with passed deadlines: 1". The first line was wrong.
+   - **Chosen:** "Every listing that matches “{term}” has passed its deadline." It shows only when that is true of the whole register, not only of the type or scope chosen.
+   - Alternative: keep the earlier words.
 
-The two built sentences are in `website/lib/draft-words.json`, marked as not approved. No approved file has changed.
+The three sentences are in `product/added-words.json`, beside the list approved in stage 07. That list, `product/experience.json`, is unchanged.
 
 ## Deliverables and artifact manifest
+- `product/added-words.json`: the three sentences chosen above.
 - `website/pages/`: the five kinds of page, and the frame around them.
 - `website/components/parts.js`: the parts of the design system, with the class names of its sample pages.
 - `website/client/`: four small scripts for copying, searching from the homepage, the register and the dates.
@@ -33,11 +34,13 @@ The two built sentences are in `website/lib/draft-words.json`, marked as not app
 
 The old website's pages, styles and parts are removed.
 
+The approval covers the exact contents of this file and `product/added-words.json`. The website's code is not fixed in the same way, because stage 10 tests it and may correct it. The version approved is the one in commit `6c9c4c3303ef8c432f4d1ade7b90480ecc7f033c`.
+
 ## Evidence and limitations
 - **Pages:** 228 files. One for each of the 223 listings, the homepage, install, browse, and the not-found page twice.
 - **Weight:** the browse page is 59 KB compressed, in one request. The old one was about 230 KB in ten. The limit is 200 KB.
 - **Behaviour:** 20 tests, among them copying that works and fails, every filter, search, clearing, no results, the Back button, day counts around a deadline, and scripts switched off.
-- **Damaged data:** the build stops with a stated reason in six cases, such as an unreadable file or a link that is not a web address. A copy with seven unusual listings built and showed each as specified.
+- **Damaged data:** the build stops with a stated reason in six cases, such as an unreadable file or a link that is not a web address. A copy with nine unusual listings built and showed each as specified.
 - **Looks:** 132 views, made of eleven pages at five widths in two themes, plus two widths with double-size text. They were checked with axe-core's WCAG 2.2 A and AA rules, and for sideways scrolling, small text, small targets, movement and light areas in the dark theme. 732 tab stops all showed the focus ring.
 - **Counts:** none is typed. The number of tools is counted from the server's code.
 - **Collection sites:** no page names one. The 80 links the owner accepted in stage 07 are the only exception.
@@ -57,10 +60,11 @@ The first browse page said "Showing 1–30 of 211" above an empty space. The scr
 
 The approved rule says the copy button must not move. "✓ Copied to clipboard" made it 16 px wider. The label now uses the button's inner space.
 
-The tests were then tried on 13 mistakes planted on purpose. They caught all 13.
+The tests were then tried on 13 mistakes planted on purpose. They caught all 13. A 14th, planted after the third sentence was added, was caught too.
 
 **Unresolved.**
 - **The connector's replies (I-09) still differ from the approved words.** Changing them means changing the live server, which should not be redeployed until its data file is compared with the repository's.
+- **One more search message can be wrong.** Search for "climate" and choose the type Event, and the page says "Nothing in the register matches “climate”". Climate listings exist, but none is an event. "Nothing matches these filters" is already approved and would be true. The rule from stage 07 asks for the first sentence, so changing it is the owner's decision.
 - **No listing has a recorded check**, so none is shown as checked (AC-14a). The page for one is built and tested with made-up data.
 - AC-10a in `product.json` still puts the register at `/`. The build follows `ux.json`, which puts it at `/browse/`.
 - The install steps for ChatGPT, Gemini, Cursor and the Claude Desktop extension are still untested.
@@ -75,7 +79,7 @@ The stage's original validation scripts and gate names are not in the repository
 - **Build** — pass, 7 tests on changed copies of the data.
 - **Behaviour** — pass, 20 tests.
 - **Browser views** — pass, 132 views and 732 tab stops.
-- **The tests themselves** — caught 13 of 13 planted mistakes.
+- **The tests themselves** — caught 14 of 14 planted mistakes.
 
 ## LinkedIn draft
 
@@ -91,7 +95,7 @@ So the tests changed. They now check that the table is there, not only that the 
 
 Some of what I am happiest with is what is missing. The old page made a phone download about 230 KB before you could search. The new one needs 59. There is no tracking and no account, and with scripts switched off all 223 listings are still there to read.
 
-One thing still bothers me. Search for a scholarship whose deadline has passed and the page says nothing matches. It does match. It is just too late. I approved those words, and I only saw the problem once they were on a real page.
+One mistake was in the words, not the code. Search for a scholarship whose deadline had passed, and the page said nothing matched. It did match. It was just too late. I had approved that sentence, and the problem only showed once it was on a real page. It now says the deadline has passed.
 
 A number on a screen tells you what the code believes. Look at what is under it.
 
@@ -102,9 +106,9 @@ A number on a screen tells you what the code believes. Look at what is under it.
 | Claim ID | Type | Source | Contributor | Qualification |
 |---|---|---|---|---|
 | CL-09-01 | fact | First picture of `/browse/`, 2026-12-24: "Showing 1–30 of 211" and no table | ai | Seen in a picture during the build; never published |
-| CL-09-02 | fact | `website/test/verify.mjs` run on 13 altered copies | ai | The mistakes were chosen by the same author as the tests |
+| CL-09-02 | fact | `website/test/verify.mjs` run on 13 altered copies | ai | The mistakes were chosen by the same author as the tests; a 14th came later |
 | CL-09-03 | fact | Compressed size of the built files: 52 KB page, 177 KB scripts, 2 KB styles before; 59 KB after | ai | Measured on files, not over a real connection |
-| CL-09-04 | decision | Wording for matches that have passed | ai | Waiting for the owner; change the draft if it is fixed before posting |
+| CL-09-04 | fact | A search for "Chevening Scholarship" before and after the third sentence was added | ai | Found in a picture during the build; the site was never public with the old words |
 | CL-09-05 | fact | All 223 listings with scripts off | ai | Tested in Chromium |
 
 Review status: pending. No public posting has been authorized.
