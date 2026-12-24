@@ -101,8 +101,8 @@ fly deploy --ha=false
 ```
 
 A deploy also signs every connected assistant out, because sign-ins are kept in
-memory. Assistants connect again without an account; some ask the person to press
-Connect.
+memory. They have to connect again, which needs no account. How each assistant asks
+for that is not tested.
 
 After deploying, verify against the live URL: `/` shows the website, `GET /health`
 answers, unauthenticated `POST /mcp` returns 401 with `WWW-Authenticate`, and the
