@@ -11,7 +11,7 @@ Test the finished website and the connector against every written requirement, i
 
 ## Decision for the owner
 **On small phones, the "Copy link" button is below the first screen.** AC-17a and AC-17b say a visitor must see it without scrolling. It ends 661 pixels down, and an iPhone SE shows 553, a common Android phone 560 to 640.
-- **Recommended:** on phones only, move the introduction below the copy box. The button then ends at 503. The words, the colours and larger screens do not change.
+- **Recommended:** on phones only, move the introduction below the copy box. The button then ends at 503. The words, the colours and larger screens do not change. On the smallest phones, 320 pixels wide, it would end at 589, still just below a first screen of 480 to 568.
 - Alternative: keep the approved order, and accept the scroll as an exception.
 
 This is not built, because it changes a layout the owner approved.
