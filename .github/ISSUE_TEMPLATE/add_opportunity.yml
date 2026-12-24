@@ -41,6 +41,7 @@ body:
         - africa
         - thematic (focused on a theme)
         - country (one country only)
+        - unknown (the source does not say)
     validations:
       required: true
   - type: input

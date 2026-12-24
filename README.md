@@ -18,7 +18,7 @@ a Claude Code / Cursor stdio server, and (Phase 2) connectors for ChatGPT and Ge
 - ✅ **Eligibility** summaries for every opportunity.
 - 📅 **Calendar scheduling** — generates an `.ics` file + a Google Calendar link with reminders so you never miss a deadline.
 - 💡 **Application tips** — what to use or do to strengthen your application.
-- 🌍 **Scope-first search** — global → Africa → thematic → country, so you're never limited to your own country.
+- 🌍 **Scope-first search** — global → Africa → thematic → country, so you're never limited to your own country. Listings that don't say who can apply come last.
 - 🤝 **Community-grown** — anyone can add opportunities via pull requests.
 
 ## Tools

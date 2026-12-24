@@ -1,13 +1,15 @@
 import type { Opportunity } from "./types.js";
 
 // Search returns results in priority order: global → africa → thematic → country,
-// so a user is never limited to their own country. When a free-text query is
-// present, relevance (number of matching terms) takes precedence over scope.
+// so a user is never limited to their own country. Listings with an unknown scope come
+// last. When a free-text query is present, relevance (number of matching terms) takes
+// precedence over scope.
 const SCOPE_PRIORITY: Record<string, number> = {
   global: 0,
   africa: 1,
   thematic: 2,
   country: 3,
+  unknown: 4,
 };
 
 export interface SearchOptions {

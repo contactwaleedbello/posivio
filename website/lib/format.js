@@ -4,7 +4,7 @@ export const REPO_URL = "https://github.com/contactwaleedbello/posivio";
 export const RELEASES_URL = `${REPO_URL}/releases/latest`;
 export const HOSTED_MCP_URL = "https://posivio.fly.dev/mcp";
 
-export const SCOPE_ORDER = { global: 0, africa: 1, thematic: 2, country: 3 };
+export const SCOPE_ORDER = { global: 0, africa: 1, thematic: 2, country: 3, unknown: 4 };
 export const TYPE_LABELS = {
   grant: "Grant",
   fellowship: "Fellowship",
@@ -17,6 +17,7 @@ export const SCOPE_LABELS = {
   africa: "Africa",
   thematic: "Thematic",
   country: "Country",
+  unknown: "Scope unknown",
 };
 
 export function isSourceListing(o) {
@@ -81,6 +82,7 @@ export function deadlineStateLabel(state, o) {
 export function scopeLabel(o) {
   const base = SCOPE_LABELS[o.scope] ?? o.scope;
   if (o.scope === "country" && o.country) return `${base} · ${o.country}`;
+  if (o.scope === "unknown" && o.region) return o.region;
   if (o.scope === "africa" && o.region) return `${base} · ${o.region}`;
   return base;
 }

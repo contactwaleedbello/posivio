@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, SCOPES } from "./types.js";
+import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
 
@@ -12,7 +12,7 @@ function formatSummary(o: Opportunity): string {
   return [
     `• ${o.title}`,
     `    id: ${o.id}`,
-    `    type: ${o.type}  |  scope: ${o.scope}${o.country ? ` (${o.country})` : ""}`,
+    `    type: ${o.type}  |  scope: ${scopeLabel(o)}${o.country ? ` (${o.country})` : ""}`,
     `    organization: ${o.organization}`,
     `    deadline: ${deadline}`,
     `    funding: ${funding}`,
@@ -26,7 +26,7 @@ function formatDetail(o: Opportunity): string {
     ``,
     `Organization: ${o.organization}`,
     `Type: ${o.type}`,
-    `Scope: ${o.scope}${o.country ? ` — ${o.country}` : ""}${o.region ? ` (${o.region})` : ""}`,
+    `Scope: ${scopeLabel(o)}${o.country ? ` — ${o.country}` : ""}${o.region ? ` (${o.region})` : ""}`,
     `Category: ${o.category}`,
     `Deadline: ${deadlineLabel(o)}`,
     `Funding: ${o.funding_amount || "Not stated"}`,
@@ -59,7 +59,8 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
       title: "Search opportunities",
       description:
         "Search for available fellowships, grants, seminars, and events that a person or non-profit is eligible to apply for. " +
-        "Returns results in priority order: global → africa → thematic → country, so a user is never limited to their own country. " +
+        "Returns results in priority order: global → africa → thematic → country → unknown, so a user is never limited to their own country. " +
+        "Scope 'unknown' means Posivio could not tell from the listing who can apply: tell the user to check before applying. " +
         "Use this whenever someone wants to find funding or development opportunities. " +
         "Results identify source listings and unknown deadlines when application details are unavailable.",
       inputSchema: {
@@ -74,7 +75,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         scope: z
           .enum(SCOPES)
           .optional()
-          .describe("Filter by scope: global, africa, thematic, or country."),
+          .describe("Filter by scope: global, africa, thematic, country, or unknown."),
         country: z
           .string()
           .optional()

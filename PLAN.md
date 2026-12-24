@@ -137,9 +137,9 @@ Each opportunity in `data/opportunities.json`:
   "title": "string",
   "type": "grant | fellowship | seminar | event | other",
   "organization": "string",              // host / funder
-  "scope": "global | africa | thematic | country",
+  "scope": "global | africa | thematic | country | unknown",
   "country": "string | null",            // when scope = country
-  "region": "string | null",             // e.g. "West Africa" when scope = africa
+  "region": "string | null",             // e.g. "West Africa" when scope = africa, or the group of countries when scope = unknown
   "theme": ["string"],                   // e.g. ["climate", "education"]
   "category": "string",
   "description": "string",
@@ -158,8 +158,8 @@ Each opportunity in `data/opportunities.json`:
 ```
 
 **Scope ordering** (user requirement): search returns results in priority order —
-`global` (anyone can apply) → `africa` → `thematic` → `country` — so a user is not
-limited to their own country.
+`global` (anyone can apply) → `africa` → `thematic` → `country` → `unknown` — so a user
+is not limited to their own country, and a listing never ranks as `global` by default.
 
 ---
 
@@ -168,7 +168,7 @@ limited to their own country.
 ### 8.1 `search_opportunities`
 Search for available and eligible opportunities.
 - **Params:** `query` (string, optional), `type` (enum, optional),
-  `scope` (enum: global/africa/thematic/country, optional), `country` (optional),
+  `scope` (enum: global/africa/thematic/country/unknown, optional), `country` (optional),
   `theme` (optional), `deadline_before` / `deadline_after` (date, optional),
   `open_only` (bool, default true), `limit` (int, default 10, max 25).
 - **Returns:** summary cards — id, title, type, organization, scope, deadline,
