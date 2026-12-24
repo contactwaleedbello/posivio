@@ -1,7 +1,16 @@
 // Collector configuration. Add RSS feeds / LLM page URLs here, or override
 // Grants.gov behaviour. No secrets in this file — keys come from env vars.
 
-export const RSS_FEEDS: { url: string; scope?: string; country?: string | null }[] = [
+export interface RssFeed {
+  url: string;
+  scope?: string;
+  country?: string | null;
+  // Where this feed reliably names the funder. Leave unset when it doesn't: the
+  // organization is then left blank for a person to fill in, never guessed.
+  organizationFrom?: "title" | "description";
+}
+
+export const RSS_FEEDS: RssFeed[] = [
   // Aggregates global + Africa grants, fellowships, and CFAs for NGOs.
   { url: "https://www.fundsforngos.org/feed/" },
   // Africa scholarships, fellowships, grants, and awards.
@@ -11,9 +20,9 @@ export const RSS_FEEDS: { url: string; scope?: string; country?: string | null }
   // Scholarships for students from developing countries.
   { url: "https://www.scholars4dev.com/feed/" },
   // Grants for developing countries: agriculture, energy, environment, water.
-  { url: "https://www.terravivagrants.org/feed" },
+  { url: "https://www.terravivagrants.org/feed", organizationFrom: "title" },
   // US government + foundation grants open to nonprofits.
-  { url: "https://grantsfornonprofits.org/feed.xml" },
+  { url: "https://grantsfornonprofits.org/feed.xml", organizationFrom: "description" },
 ];
 
 // Pages that list opportunities but have no API/feed. Extracted via LLM when

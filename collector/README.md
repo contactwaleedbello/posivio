@@ -68,7 +68,9 @@ touches the repo or shell history.
 
 ## Adding sources
 
-- **More RSS feeds:** add `{ url, scope?, country? }` to `RSS_FEEDS` in `src/config.ts`.
+- **More RSS feeds:** add `{ url, scope?, country?, organizationFrom? }` to `RSS_FEEDS` in `src/config.ts`.
+  Set `organizationFrom` only if the feed always names the funder in its title or description.
+  Otherwise the collector leaves `organization` blank. Fill it in by hand before you publish the data.
 - **More APIs:** add a new file in `src/sources/` following `grantsgov.ts`, and wire
   it into `src/index.ts`.
 - **More LLM pages:** add URLs to `LLM_URLS`.
