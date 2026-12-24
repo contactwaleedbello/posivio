@@ -2,7 +2,7 @@
   "schemaVersion": "1.0",
   "projectId": "posivio",
   "stage": 7,
-  "revision": 1,
+  "revision": 2,
   "designApproval": {
     "path": "design/DESIGN.md",
     "revision": 3,
@@ -10,11 +10,11 @@
   },
   "conventions": {
     "reviewState": "draft",
-    "reviewNote": "Every copy string is authored at the stage-07 draft. Strings marked reviewed in the copy inventory have been checked against the approved DESIGN.md revision 3; the strings whose layout is owned by the design studies stay draft until stage 09 renders them.",
-    "announcements": "State changes are announced through a visually hidden aria-live region: role=status for the copy confirmation and for the result count, role=alert for failures (clipboard rejection, not-found, no-results). The visible text always carries the same message, so nothing is conveyed by colour or by the live region alone.",
+    "reviewNote": "The stage stays draft until the owner approves it. A copy string marked reviewed was checked against the approved DESIGN.md revision 3, the studies, the dataset and the code on 2026-12-24. A string marked draft waits on an owner decision or on an outside fact that could not be confirmed; its context says which. The decisions are numbered in publishing/linkedin/stage-07.md.",
+    "announcements": "State changes are announced through a visually hidden live region: a polite status for a copy confirmation and for the result count, an alert for a copy that failed. The visible text always carries the same message, so nothing is conveyed by colour or by the live region alone.",
     "targets": "Every interactive target is at least 24x24 CSS pixels (the copy button is 44 px tall on mobile) and the visible focus ring is a 3 px accent outline with a 2 px offset on every focusable element.",
-    "locale": "en-GB throughout; dates are day-month-year with the month abbreviated, and day counts use the singular for one day.",
-    "claims": "No string claims a count that is not derived from the dataset at build time. The figure 223 and the 47/176 verification split are interpolated variables, not literals."
+    "locale": "en-GB throughout. Dates are day, short month and year. Each string stands on its own and none is assembled from fragments. Text that would change with a number either has its own singular string or puts the number last.",
+    "claims": "No count is typed. From the dataset at build time: {total} all listings; {curated} added by hand; {collected} collected automatically; {checked} carrying a check date; {unchecked} the rest; {countryCount} distinct countries, counting England, Wales and UK as United Kingdom; {updatedDate} the dataset's own date. From the server code: {toolCount} tools on the hosted connector; {localToolCount} in the desktop extension. In the visitor's browser: {days} until the deadline; {matches} listings after search and filters; {first} and {last} the rows shown; {hidden} matches removed by the passed-deadlines checkbox. From one record: {title}; {checkedDate}. From input, always inserted as text: {term}; {requested}. In a reply: {shown} listings returned. {endpoint} is the connector address from the site's settings."
   },
   "interactions": [
     {
@@ -34,43 +34,43 @@
         {
           "id": "ST-01-01",
           "kind": "default",
-          "feedback": "The eyebrow, the headline, the promise and the copy-link row are the first four elements on the page. The link is shown in a monospace code element next to an ink-filled button labelled Copy link. That button is the only reversed element on the page.",
+          "feedback": "The first screen shows, in order: eyebrow K-36, headline K-37, promise K-38, the copy row, the hint line K-40, the link K-05 and the quiet fallback line K-42. The copy row holds the connector link in a monospace code element, labelled K-39, beside an ink-filled button labelled Copy link. That button is the only reversed element on the page.",
           "copyKey": "K-01"
         },
         {
           "id": "ST-01-02",
           "kind": "hover",
-          "feedback": "The button darkens from ink to brand-800 and the pointer becomes a cursor. The link text does not change and no underline is added.",
-          "copyKey": null
+          "feedback": "The button ground moves from ink to brand-900 in the light theme, and from ink to ink-2 in the dark theme. The label does not change.",
+          "copyKey": "K-01"
         },
         {
           "id": "ST-01-03",
           "kind": "focus",
-          "feedback": "A 3 px accent outline with a 2 px offset appears around the button. The accessible name is the visible label, Copy link. Tabbing order is: masthead links, copy button, how-it-works link, then the rest of the page.",
+          "feedback": "A 3 px accent outline with a 2 px offset appears around the button. Tab order is: skip link, masthead links, copy button, See how it works first, the fallback link, then the rest of the page.",
           "copyKey": "K-01"
         },
         {
           "id": "ST-01-04",
           "kind": "pressed",
-          "feedback": "The label changes to Copied to clipboard and a tick glyph is appended. The status region announces the same text. The state lasts 2 seconds and then returns to default. The button is not disabled while the write is in flight.",
-          "copyKey": "K-02"
+          "feedback": "The copy is under way. The label stays as it is until the browser answers, so the page never says Copied before it is true. The button is not disabled.",
+          "copyKey": "K-01"
         },
         {
           "id": "ST-01-05",
           "kind": "success",
-          "feedback": "The status region announces Copied to clipboard. The link stays visible in the row so the visitor can still read it or paste it into their assistant.",
+          "feedback": "The label becomes Copied to clipboard with a decorative tick, and the status region announces the same words once. The button keeps its width so the row does not move. After 2 seconds the label returns; the link stays visible throughout.",
           "copyKey": "K-02"
         },
         {
           "id": "ST-01-06",
           "kind": "error",
-          "feedback": "The button label becomes Copy failed. A line under the row states that the browser blocked the copy and that the link can be selected and copied by hand. The code element is selected in full with the selection API when the write fails, so the visitor can press the copy shortcut immediately.",
+          "feedback": "The label becomes K-41, the link text is selected in full, and the recovery line appears under the row and is announced as an alert. The fallback line K-42 stays in view beneath it, so the visitor always has a second way forward (AC-17d). The message stays until the next attempt or until the visitor copies by hand.",
           "copyKey": "K-03"
         },
         {
           "id": "ST-01-07",
           "kind": "offline",
-          "feedback": "The page is static and does not depend on a network call to render. The copy action still works offline because it writes to the local clipboard. No offline banner is shown; the connector itself is what needs a connection later.",
+          "feedback": "Nothing visible changes. The page is already loaded, and copying uses the local clipboard, so it still works.",
           "copyKey": null
         }
       ],
@@ -79,13 +79,13 @@
           "from": "ST-01-01",
           "to": "ST-01-02",
           "event": "pointer enters the button",
-          "effect": "button background becomes brand-800"
+          "effect": "button ground changes"
         },
         {
           "from": "ST-01-02",
           "to": "ST-01-01",
           "event": "pointer leaves the button",
-          "effect": "button background returns to ink"
+          "effect": "button ground returns"
         },
         {
           "from": "ST-01-01",
@@ -95,39 +95,57 @@
         },
         {
           "from": "ST-01-03",
+          "to": "ST-01-01",
+          "event": "focus leaves the button",
+          "effect": "focus ring is removed"
+        },
+        {
+          "from": "ST-01-01",
+          "to": "ST-01-04",
+          "event": "visitor taps the button",
+          "effect": "the copy is attempted"
+        },
+        {
+          "from": "ST-01-02",
+          "to": "ST-01-04",
+          "event": "visitor clicks the button",
+          "effect": "the copy is attempted"
+        },
+        {
+          "from": "ST-01-03",
           "to": "ST-01-04",
           "event": "Enter or Space is pressed",
-          "effect": "clipboard.writeText is attempted; on resolve the label switches to Copied to clipboard and the status region is updated"
+          "effect": "the copy is attempted"
         },
         {
           "from": "ST-01-04",
           "to": "ST-01-05",
-          "event": "the promise resolves",
-          "effect": "success is announced; the row remains on screen"
-        },
-        {
-          "from": "ST-01-05",
-          "to": "ST-01-01",
-          "event": "2 seconds elapse",
-          "effect": "label returns to Copy link"
+          "event": "the browser confirms the copy",
+          "effect": "label and status region say Copied to clipboard"
         },
         {
           "from": "ST-01-04",
           "to": "ST-01-06",
-          "event": "clipboard.writeText rejects or the API is missing",
-          "effect": "the code element is selected; the recovery line is shown and announced with role=alert"
+          "event": "the browser refuses the copy or has no clipboard",
+          "effect": "the link is selected; the recovery line is shown and announced"
+        },
+        {
+          "from": "ST-01-05",
+          "to": "ST-01-01",
+          "event": "2 seconds pass",
+          "effect": "the label returns to Copy link"
         },
         {
           "from": "ST-01-06",
           "to": "ST-01-04",
-          "event": "visitor activates Copy link again",
-          "effect": "the write is retried"
+          "event": "visitor activates the button again",
+          "effect": "the copy is attempted again"
         },
         {
           "from": "ST-01-06",
           "to": "ST-01-01",
-          "event": "visitor copies by hand and dismisses the line",
-          "effect": "the recovery line is hidden; the default label returns"
+          "event": "visitor copies the selected text by hand",
+          "effect": "the recovery line is removed and the label returns"
         },
         {
           "from": "ST-01-01",
@@ -143,13 +161,15 @@
         }
       ],
       "initialStateId": "ST-01-01",
-      "accessibility": "Native button element with a visible label; the accessible name equals the label. The confirmation and the failure are both in the DOM as text and announced through a polite status region (failure through role=alert). The failure state also selects the link so the visitor does not have to drag-select it. Focus is never moved by the copy action.",
-      "responsive": "At 900 px and below the copy row stacks: the link sits above the button and the button spans the full row width at 44 px tall. At 390 px the headline drops to 36 px and the masthead wraps its tagline under the wordmark, so the brand and the navigation never collide.",
-      "recovery": "If the clipboard is unavailable the link text remains visible, is fully selected and is accompanied by the line: 'Your browser blocked the copy. The link above is selected — press Ctrl+C or ⌘C to copy it.' A visitor who cannot install at all is sent to the secondary door by the same page (see I-04).",
+      "accessibility": "Native button; the accessible name is always the visible label. Success goes to a polite status region and failure to an alert, and both are also visible text. Focus never moves. The tick is decorative and hidden from assistive technology.",
+      "responsive": "At 900 px and below the copy row stacks: the link sits above the button, and the button spans the row at 44 px tall. A long link wraps inside its box and never forces sideways scrolling. At 390 px the headline drops to 36 px and the tagline wraps under the wordmark.",
+      "recovery": "If the copy fails, the link is already selected and the recovery line explains the manual step for a keyboard and for a touch screen. A visitor who cannot add connectors at all follows the fallback line to the register. That line is always present, because the page cannot detect what the visitor's assistant supports.",
       "exclusions": [
-        "No loading state: clipboard.writeText is a single local API call with no network round trip, so a spinner would be theatre.",
-        "No disabled state: the button is always actionable; a second press simply retries the write.",
-        "No expired or denied state: the page has no account, session or permission model."
+        "No loading state: copying is a local browser call with no network round trip.",
+        "No disabled state: a second press simply tries again.",
+        "No empty or partial state: the link is fixed at build time, and the build fails without it.",
+        "No expired state: the connector link does not expire.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
@@ -160,27 +180,28 @@
       ],
       "requirementIds": [
         "R-05",
+        "R-11",
         "R-17",
         "R-18"
       ],
-      "title": "Homepage — how it works, the honest band and the secondary door",
+      "title": "Homepage — steps, assistants, how it works and the honest band",
       "states": [
         {
           "id": "ST-02-01",
           "kind": "default",
-          "feedback": "Below the hero the page carries the three numbered steps, the agents strip, the three-column What you get after you connect section, the What it will not do band, and the secondary door with a search field. The door is the last block before the footer and is never above the fold.",
-          "copyKey": "K-04"
+          "feedback": "Below the hero, in order. Three numbered steps: K-43 K-44, K-45 K-46, K-47 K-48. The assistants strip: K-49 K-50 K-51 K-52 K-53 K-54, then K-55, with K-56 beneath. The How it works section: K-57 K-58, with columns K-59 K-60, K-61 K-62 and K-63 K-64. The honest band: K-04, then K-65. The secondary door (I-04) is the last block before the footer and is never above the fold.",
+          "copyKey": "K-57"
         },
         {
           "id": "ST-02-02",
           "kind": "focus",
-          "feedback": "The how-it-works link in the hint line and the agents-strip links take the standard 3 px accent focus ring. The anchor target #how receives focus after the jump so a keyboard visitor lands on the heading.",
+          "feedback": "Every link takes the standard focus ring. After the jump to How it works, focus lands on the section heading, so a keyboard visitor continues from there. Each assistant name leads to that assistant's section on the install page.",
           "copyKey": "K-05"
         },
         {
           "id": "ST-02-03",
           "kind": "partial",
-          "feedback": "If the dataset has no listings at build time the build fails, so this state is never rendered. The page has no partial-data rendering path by design (R-11, AC-11c).",
+          "feedback": "A build with an unreadable dataset, or without the counts these lines need, stops with an explicit error. This state is a build failure and is never shown to a visitor (AC-05d, AC-11c).",
           "copyKey": null
         }
       ],
@@ -188,8 +209,8 @@
         {
           "from": "ST-02-01",
           "to": "ST-02-02",
-          "event": "visitor tabs to a link or activates 'or see how it works first'",
-          "effect": "focus ring is drawn and the anchor scrolls to the heading"
+          "event": "visitor tabs to a link or follows See how it works first",
+          "effect": "focus ring is drawn; the jump moves focus to the heading"
         },
         {
           "from": "ST-02-02",
@@ -201,29 +222,32 @@
           "from": "ST-02-01",
           "to": "ST-02-03",
           "event": "a build-time dataset check fails",
-          "effect": "the build aborts with an explicit error instead of rendering an empty page"
+          "effect": "the build stops with an error"
         },
         {
           "from": "ST-02-03",
           "to": "ST-02-01",
-          "event": "the dataset is repaired and the build is re-run",
-          "effect": "the page renders with the derived counts"
+          "event": "the dataset is repaired and the build runs again",
+          "effect": "the page renders with fresh counts"
         }
       ],
       "initialStateId": "ST-02-01",
-      "accessibility": "The steps are an ordered list so the sequence is announced. The how-it-works columns are headings with paragraphs, not cards. The honest band is a paragraph pair, not an image of text. The secondary door's search field has a visible label and its submit button is a native button.",
-      "responsive": "At 900 px the three steps and the three how-it-works columns stack into single-column rows separated by hairlines. The honest band's two spans stack. The agents strip wraps.",
-      "recovery": "There is no failure state to recover from on this block: all content is static. The partial state exists only as a build-time guard and its recovery is a rebuild.",
+      "accessibility": "The steps are an ordered list. The columns are headings with paragraphs. The assistants strip is a list of links. The honest band is two paragraphs of real text.",
+      "responsive": "At 900 px the steps and columns stack into single-column rows separated by hairlines, the two honest-band paragraphs stack, and the assistants strip wraps.",
+      "recovery": "Nothing here can fail in front of a visitor. The build error names the problem, and the fix is to repair the dataset and build again.",
       "exclusions": [
-        "No hover state on non-interactive text.",
-        "No error or success state: this block performs no action.",
-        "No empty state: the block is static copy."
+        "No hover state on text that is not a link; links underline on hover as they do across the site.",
+        "No pressed, success or error state: this block performs no action.",
+        "No loading or empty state: the content is fixed at build time.",
+        "No offline, disabled or expired state: the block is static.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
       "id": "I-03",
       "routeId": "RT-04",
       "flowIds": [
+        "FL-03",
         "FL-07"
       ],
       "requirementIds": [
@@ -231,36 +255,36 @@
         "R-06",
         "R-17"
       ],
-      "title": "Install page — per-agent steps and the endpoint copy control",
+      "title": "Install page — the steps for each assistant",
       "states": [
         {
           "id": "ST-03-01",
           "kind": "default",
-          "feedback": "The install page lists the agents in the order a first-time visitor is most likely to use them: Claude (web and desktop), ChatGPT, Gemini, Claude Desktop extension, Claude Code and Cursor, and the self-hosted transport. Each section is a numbered procedure, not a card.",
+          "feedback": "Below the connector link (I-07) comes K-56, then one section for each assistant. Claude: K-84 K-89, steps K-85 K-86 K-87 K-88. ChatGPT: K-51 K-90 K-91. Gemini: K-52 K-92 K-93. Desktop extension: K-94 K-97, steps K-95 K-96. Claude Code: K-53, steps K-98 K-99. Cursor: K-54 K-100. Anything else: K-103 K-104. After the sections: K-105 K-106, then K-107 K-108 K-109 K-110, K-111 K-112, and K-42. The limits of each assistant come before its steps. The steps inside a section are numbered, but the sections are not, because a visitor needs only one of them. The Claude Code command is: claude mcp add --transport http posivio {endpoint}. The Cursor settings are: {\"mcpServers\":{\"posivio\":{\"url\":\"{endpoint}\"}}}.",
           "copyKey": "K-06"
         },
         {
           "id": "ST-03-02",
           "kind": "focus",
-          "feedback": "The endpoint copy button takes the standard focus ring. Inside each step, the code block is a focusable region so a keyboard visitor can scroll it horizontally without a pointer.",
-          "copyKey": null
+          "feedback": "Copy buttons take the focus ring. A code block that scrolls sideways can also be focused, so a keyboard visitor can scroll it.",
+          "copyKey": "K-101"
         },
         {
           "id": "ST-03-03",
           "kind": "pressed",
-          "feedback": "The button label switches to Copied to clipboard for 2 seconds and the status region announces it.",
-          "copyKey": "K-02"
+          "feedback": "A copy is under way from a command or settings block. The label does not change until the browser answers. The Cursor block uses K-102.",
+          "copyKey": "K-101"
         },
         {
           "id": "ST-03-04",
           "kind": "success",
-          "feedback": "The status region announces the copy. The step list stays exactly where it was; nothing collapses or advances.",
+          "feedback": "The label becomes Copied to clipboard for 2 seconds and the status region announces it. The steps stay exactly where they are; nothing collapses or advances.",
           "copyKey": "K-02"
         },
         {
           "id": "ST-03-05",
           "kind": "error",
-          "feedback": "The label switches to Copy failed and the recovery line appears under the code block: the endpoint is selected so it can be copied by hand.",
+          "feedback": "The label becomes K-41, the whole block is selected, and the recovery line appears under it and is announced as an alert.",
           "copyKey": "K-03"
         }
       ],
@@ -268,54 +292,70 @@
         {
           "from": "ST-03-01",
           "to": "ST-03-02",
-          "event": "visitor tabs into a control",
+          "event": "visitor tabs to a copy button",
           "effect": "focus ring is drawn"
         },
         {
           "from": "ST-03-02",
+          "to": "ST-03-01",
+          "event": "focus leaves the button",
+          "effect": "focus ring is removed"
+        },
+        {
+          "from": "ST-03-01",
           "to": "ST-03-03",
-          "event": "the copy button is activated",
-          "effect": "clipboard.writeText is attempted"
+          "event": "visitor clicks or taps a copy button",
+          "effect": "the copy is attempted"
+        },
+        {
+          "from": "ST-03-02",
+          "to": "ST-03-03",
+          "event": "Enter or Space is pressed",
+          "effect": "the copy is attempted"
         },
         {
           "from": "ST-03-03",
           "to": "ST-03-04",
-          "event": "the write resolves",
-          "effect": "success is announced"
+          "event": "the browser confirms the copy",
+          "effect": "label and status region say Copied to clipboard"
         },
         {
           "from": "ST-03-04",
           "to": "ST-03-01",
-          "event": "2 seconds elapse",
-          "effect": "the label returns to Copy link"
+          "event": "2 seconds pass",
+          "effect": "the label returns"
         },
         {
           "from": "ST-03-03",
           "to": "ST-03-05",
-          "event": "the write rejects or the API is missing",
-          "effect": "the endpoint text is selected and the recovery line is announced"
+          "event": "the browser refuses the copy or has no clipboard",
+          "effect": "the block is selected and the recovery line is announced"
         },
         {
           "from": "ST-03-05",
           "to": "ST-03-03",
-          "event": "visitor retries the copy",
-          "effect": "the write is attempted again"
+          "event": "visitor activates the button again",
+          "effect": "the copy is attempted again"
         },
         {
           "from": "ST-03-05",
           "to": "ST-03-01",
-          "event": "visitor copies by hand",
-          "effect": "the recovery line is hidden"
+          "event": "visitor copies the selected text by hand",
+          "effect": "the recovery line is removed and the label returns"
         }
       ],
       "initialStateId": "ST-03-01",
-      "accessibility": "Each step is an ordered list item; the agent name is a heading. Code blocks use pre/code and carry an aria-label naming the agent they belong to. The page states the read-only guarantee and the three exposed tools in plain text above the first copy control, so a screen-reader user hears what the endpoint is before being asked to copy it.",
-      "responsive": "At 900 px the step grid collapses to a single column with the step number above the heading. Code blocks scroll horizontally rather than wrapping, because a wrapped command is a broken command.",
-      "recovery": "Clipboard failure falls back to manual selection exactly as on the homepage. A visitor whose agent is not listed is given the self-hosted transport section and the repository link.",
+      "accessibility": "Each assistant's name is a heading, and its steps are an ordered list. Code blocks use pre and code with an accessible name that includes the assistant. Notes about who can install come before the steps, in the reading order as well as on screen.",
+      "responsive": "At 900 px the step grid becomes one column with the number above the text. Code blocks scroll sideways inside their own box, because a wrapped command is easy to copy wrongly; the page itself never scrolls sideways. The approved install study does scroll sideways at 390 px, so its step grid must not be copied as it is.",
+      "recovery": "A failed copy falls back to selected text, as on the homepage. A visitor whose assistant is not listed uses the last section. A visitor who cannot install at all follows the closing line to the register.",
       "exclusions": [
-        "No loading state: no network call is made by this page.",
-        "No denied state: there is no account or permission model.",
-        "No expired state: the endpoint URL does not expire."
+        "No hover state of its own: buttons and links change as they do across the site.",
+        "No loading state: the page makes no network call.",
+        "No empty or partial state: the steps are fixed at build time.",
+        "No disabled state: every button can always be pressed.",
+        "No offline state: copying works without a connection; the links out are handled by the browser.",
+        "No expired state: the connector link does not expire.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
@@ -325,45 +365,40 @@
         "FL-07"
       ],
       "requirementIds": [
+        "R-01",
         "R-05",
         "R-17"
       ],
-      "title": "Secondary door — search from the homepage",
+      "title": "Homepage — the secondary door to the register",
       "states": [
         {
           "id": "ST-04-01",
           "kind": "default",
-          "feedback": "The door sits at the foot of the page under the kicker 'No assistant? Prefer to look first?' with one search field and one button. It is visually quieter than the hero: no reversed button, no wash, the search button is ink-on-surface.",
+          "feedback": "At the foot of the page: K-66 K-67 K-68, one labelled search field with the placeholder K-69, one button K-70, and the theme links K-71 K-72 K-73 K-74 K-75 K-76 K-77. The door is quieter than the hero: the button is ink on surface with an ink outline, not filled. The approved study draws it filled, but DESIGN.md revision 3 allows one filled element on the page and that is the copy button.",
           "copyKey": "K-07"
         },
         {
           "id": "ST-04-02",
           "kind": "focus",
-          "feedback": "The field and the button take the standard focus ring. The field has a visible label, Search the register, not a placeholder-only name.",
+          "feedback": "The field, the button and each theme link take the standard focus ring. The field keeps its visible label while it holds text.",
           "copyKey": "K-07"
         },
         {
           "id": "ST-04-03",
           "kind": "empty",
-          "feedback": "The field is empty and the visitor submits. Nothing is searched; the field keeps focus and the hint line states that a theme, funder or country is needed.",
+          "feedback": "The form was sent with nothing in it, or only spaces. The page does not move; focus stays in the field and the hint line appears and is announced.",
           "copyKey": "K-08"
         },
         {
           "id": "ST-04-04",
-          "kind": "loading",
-          "feedback": "The search is a client-side filter over data already in the bundle, so the loading state lasts less than one frame and is not rendered. The button is not disabled while filtering.",
-          "copyKey": "K-09"
+          "kind": "success",
+          "feedback": "The register opens at /browse/?q=<term>, already filtered, with the term in its own search field. Its count is the only result count; the door never shows one.",
+          "copyKey": "K-14"
         },
         {
           "id": "ST-04-05",
-          "kind": "success",
-          "feedback": "Submitting navigates to /browse/?q=<term> and the register opens already filtered. The result count on the register is the source of truth for how many matched.",
-          "copyKey": "K-10"
-        },
-        {
-          "id": "ST-04-06",
           "kind": "error",
-          "feedback": "The term is sent to the register and matches nothing. The register shows its no-results state rather than an empty table, and the door never renders an empty result list of its own.",
+          "feedback": "The term matches nothing. The register opens with its no-results block (I-05), which names the term and offers the way back.",
           "copyKey": "K-11"
         }
       ],
@@ -371,53 +406,63 @@
         {
           "from": "ST-04-01",
           "to": "ST-04-02",
-          "event": "field or button receives focus",
+          "event": "field, button or link receives focus",
           "effect": "focus ring is drawn"
         },
         {
           "from": "ST-04-02",
+          "to": "ST-04-01",
+          "event": "focus leaves the door",
+          "effect": "focus ring is removed"
+        },
+        {
+          "from": "ST-04-02",
           "to": "ST-04-03",
-          "event": "form submitted with an empty field",
+          "event": "form is sent empty",
           "effect": "hint line is shown and announced; focus stays in the field"
         },
         {
           "from": "ST-04-03",
           "to": "ST-04-02",
           "event": "visitor types a term",
-          "effect": "hint line is cleared"
+          "effect": "hint line is removed"
         },
         {
           "from": "ST-04-02",
           "to": "ST-04-04",
-          "event": "form submitted with a term",
-          "effect": "navigation to the filtered register begins"
+          "event": "form is sent with a term that matches, or a theme link is followed",
+          "effect": "the filtered register opens"
         },
         {
-          "from": "ST-04-04",
+          "from": "ST-04-02",
           "to": "ST-04-05",
-          "event": "the register renders with matches",
-          "effect": "the filtered register is shown with its count"
+          "event": "form is sent with a term that matches nothing",
+          "effect": "the register opens with its no-results block"
         },
         {
           "from": "ST-04-04",
-          "to": "ST-04-06",
-          "event": "the register renders with zero matches",
-          "effect": "the register's no-results state is shown"
+          "to": "ST-04-01",
+          "event": "visitor goes back",
+          "effect": "the homepage returns"
         },
         {
-          "from": "ST-04-06",
+          "from": "ST-04-05",
           "to": "ST-04-02",
-          "event": "visitor returns to the door and edits the term",
-          "effect": "a new search can be submitted"
+          "event": "visitor goes back and edits the term",
+          "effect": "a new search can be sent"
         }
       ],
       "initialStateId": "ST-04-01",
-      "accessibility": "A real form with a labelled input and a submit button; pressing Enter in the field submits. The hint line is associated with the field through aria-describedby. The navigation is a normal same-origin link so the back button returns to the homepage.",
-      "responsive": "The search row stacks at 900 px and below: the field spans the width above the button.",
-      "recovery": "An empty submission is answered in place. A zero-result term is answered on the register, which offers Clear filters and the full 223-listing set (AC-01c).",
+      "accessibility": "A real form with a labelled field and a submit button; Enter in the field sends it. The hint line is tied to the field, so it is read with it. Theme links are ordinary links.",
+      "responsive": "At 900 px and below the field spans the width above the button, and the theme links wrap.",
+      "recovery": "An empty search is answered in place. A search with no matches is answered on the register, which offers Clear filters. Without JavaScript the form still opens the register, which then shows every listing.",
       "exclusions": [
-        "No offline state: the page is already loaded; a navigation while offline is the browser's own error page.",
-        "No denied or expired state: there is no account."
+        "No loading state: the register filters data it already has, so there is nothing to wait for. Revision 1 held a Searching… string for this; it is removed.",
+        "No hover, pressed or disabled state of its own: controls behave as they do across the site.",
+        "No partial state: the door shows no listing data.",
+        "No offline state: if the register cannot load, the browser says so.",
+        "No expired state: nothing here has a date.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
@@ -431,51 +476,67 @@
         "R-01",
         "R-02",
         "R-03",
-        "R-11"
+        "R-05",
+        "R-11",
+        "R-14",
+        "R-15",
+        "R-18"
       ],
-      "title": "Register — toolbar, rows and the honesty states of a cell",
+      "title": "Register — scope line, toolbar, rows and the states of a cell",
       "states": [
         {
           "id": "ST-05-01",
           "kind": "default",
-          "feedback": "The toolbar reads Showing 1–9 of 223, with Type, Scope and Sort selects and a Hide passed deadlines checkbox that starts checked. Nine ruled rows are visible at 1280 × 1100. Each row's identity cell carries a qualifier line (type · scope), a serif title link, the organisation where one exists, a truncated description and a state line. Funding, Deadline and Apply are columns.",
+          "feedback": "Above the table: the heading K-113, then the scope line. The scope line is K-114 while no record carries a check date, and K-115 once one does, followed by K-116. The toolbar holds the search field K-07 K-69 K-70; the filters K-117 K-118 K-119 K-120 K-121 K-122 K-123 and K-124 K-125 K-126 K-127 K-128 K-129; the order K-130 K-131 K-132; the ticked checkbox K-133; the count; and K-134. The table has the caption K-138 and the columns K-139 K-140 K-141 K-142. It opens with 30 rows, and K-137 adds 30. A row shows type and scope, title, organisation, description and a state line: K-158, K-159 or K-160. Funding shows the amount over K-146. Deadline shows the date over K-148, K-149 or K-150. Apply shows K-143, named K-144 or K-145. Below the table: K-165 and K-65.",
           "copyKey": "K-12"
         },
         {
           "id": "ST-05-02",
           "kind": "focus",
-          "feedback": "Every link, select and checkbox takes the 3 px accent ring. Tab order follows the DOM: skip link, masthead, toolbar controls, then each row's title link and apply link.",
+          "feedback": "Every link, field, select, checkbox and button takes the focus ring. Tab order follows the page: skip link, masthead, search, filters, then each row's title and Open link, then Show more listings.",
           "copyKey": null
         },
         {
           "id": "ST-05-03",
           "kind": "hover",
-          "feedback": "A row's background lightens to bg-2 and the title underlines. There is no transform, no shadow and no lift on the row.",
+          "feedback": "The row ground becomes bg-2 and the title underlines. Nothing moves or lifts.",
           "copyKey": null
         },
         {
           "id": "ST-05-04",
           "kind": "partial",
-          "feedback": "A row whose record is incomplete still renders: the missing field states its own reason in the same cell. Funding reads Not stated with the sub-line The funder has not published an amount; Deadline reads No date in the dataset with the sub-line No date in the dataset; the organisation line is omitted rather than left blank. The row is never dropped from the register (AC-02e).",
+          "feedback": "A listing with a gap still gets a full row, and each gap gives its reason in its own cell. Funding: Not stated over K-147. Deadline: K-152 over K-153, or K-154 over K-155. Organisation: K-157. A damaged Funding or Deadline value: K-156. The row is never dropped (AC-02e, AC-03c).",
           "copyKey": "K-13"
         },
         {
           "id": "ST-05-05",
           "kind": "success",
-          "feedback": "A filter or search changes the visible set and the count updates in the toolbar, announced through the polite status region: Showing 1–9 of 34 for 'climate'.",
+          "feedback": "A search or filter has changed the list, or more rows were added. The count updates in the toolbar and is announced politely. With a term it reads as shown here; with only a type or scope filter it reads K-136. After Show more listings, the count's last number grows and focus moves to the first new row's title. The address keeps the term and filters, so Back from a record returns to the same list.",
           "copyKey": "K-14"
         },
         {
           "id": "ST-05-06",
           "kind": "empty",
-          "feedback": "The active filters match nothing. The table is replaced by a no-results block that names the term and offers Clear filters; no empty table is rendered (AC-01d).",
-          "copyKey": "K-15"
+          "feedback": "Nothing matches. A block replaces the table: K-11 when there is a term, otherwise K-15; then K-161 with the button K-135. If the checkbox is hiding matches, K-162 appears with the button K-163. No empty table is shown (AC-01d).",
+          "copyKey": "K-11"
         },
         {
           "id": "ST-05-07",
           "kind": "error",
-          "feedback": "A record carries a verification value the interface does not recognise. It falls back to the unchecked state with the stated reason 'We could not confirm this entry's check status — confirm on the funder's page' rather than rendering as verified or throwing the row away (AC-03e).",
+          "feedback": "The listing's check status is not a value the site knows. The row falls back to the unchecked marker and this line. It is never shown as checked and never dropped (AC-03e).",
           "copyKey": "K-16"
+        },
+        {
+          "id": "ST-05-08",
+          "kind": "expired",
+          "feedback": "The checkbox is off, so listings with passed deadlines are in the list. Each keeps its date over this line. They sort after every other listing, so clearing the filters never puts closed listings first (AC-15b).",
+          "copyKey": "K-151"
+        },
+        {
+          "id": "ST-05-09",
+          "kind": "offline",
+          "feedback": "Scripts did not run, for example because the connection dropped while they loaded. This line takes the place of the toolbar. Every listing is in the page as plain HTML, with dates but no day counts and nothing hidden.",
+          "copyKey": "K-164"
         }
       ],
       "transitions": [
@@ -486,74 +547,117 @@
           "effect": "focus ring is drawn"
         },
         {
+          "from": "ST-05-02",
+          "to": "ST-05-01",
+          "event": "focus moves on",
+          "effect": "focus ring is removed"
+        },
+        {
           "from": "ST-05-01",
           "to": "ST-05-03",
           "event": "pointer enters a row",
-          "effect": "row background becomes bg-2"
+          "effect": "row ground becomes bg-2"
         },
         {
           "from": "ST-05-03",
           "to": "ST-05-01",
           "event": "pointer leaves the row",
-          "effect": "row background returns to the wash"
+          "effect": "row ground returns"
         },
         {
           "from": "ST-05-01",
           "to": "ST-05-04",
-          "event": "the visible set includes a record with a missing or unrecognised field",
-          "effect": "the cell renders the stated reason instead of a blank"
+          "event": "the list includes a record with a gap",
+          "effect": "the cell gives its reason"
+        },
+        {
+          "from": "ST-05-04",
+          "to": "ST-05-01",
+          "event": "the filters leave only complete records",
+          "effect": "rows render in full"
         },
         {
           "from": "ST-05-01",
           "to": "ST-05-05",
-          "event": "visitor types a term or changes a filter",
-          "effect": "the list is re-filtered and the count is announced"
+          "event": "visitor sends a search, changes a filter or order, or shows more",
+          "effect": "the list and the count update"
+        },
+        {
+          "from": "ST-05-05",
+          "to": "ST-05-01",
+          "event": "visitor returns the controls to their opening values",
+          "effect": "the opening list returns"
         },
         {
           "from": "ST-05-05",
           "to": "ST-05-06",
-          "event": "the filtered set is empty",
+          "event": "no listing matches",
           "effect": "the no-results block replaces the table"
         },
         {
           "from": "ST-05-06",
+          "to": "ST-05-08",
+          "event": "visitor activates Clear filters or Show passed deadlines",
+          "effect": "Clear filters empties the search and filters, unticks the checkbox and shows the full register, so the count equals the register's total (AC-01c); Show passed deadlines unticks the checkbox only"
+        },
+        {
+          "from": "ST-05-06",
           "to": "ST-05-05",
-          "event": "visitor activates Clear filters",
-          "effect": "the full 223-listing set is restored and the count reads Showing 1–9 of 223"
+          "event": "visitor edits the term or a filter",
+          "effect": "the list and the count update"
         },
         {
           "from": "ST-05-05",
+          "to": "ST-05-08",
+          "event": "visitor activates Clear filters",
+          "effect": "the full register is shown and the count equals its total (AC-01c)"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-08",
+          "event": "visitor unticks Hide passed deadlines",
+          "effect": "closed listings join the end of the list"
+        },
+        {
+          "from": "ST-05-08",
           "to": "ST-05-01",
-          "event": "filters are cleared or the term is emptied",
-          "effect": "the default ordering and count return"
+          "event": "visitor ticks Hide passed deadlines",
+          "effect": "closed listings are hidden and their number is stated"
         },
         {
           "from": "ST-05-01",
           "to": "ST-05-07",
-          "event": "a record's verification value is not one of the known states",
-          "effect": "the row shows the unchecked fallback with its reason"
-        },
-        {
-          "from": "ST-05-07",
-          "to": "ST-05-04",
-          "event": "visitor reads the stated reason and the row stays in the register",
-          "effect": "the row remains visible with its unchecked fallback and reason"
+          "event": "a record has an unknown check status",
+          "effect": "the row falls back to unchecked"
         },
         {
           "from": "ST-05-07",
           "to": "ST-05-01",
-          "event": "visitor clears the filters",
-          "effect": "the register returns to its default ordering"
+          "event": "the record is corrected and the site is rebuilt",
+          "effect": "the row shows its proper state"
+        },
+        {
+          "from": "ST-05-01",
+          "to": "ST-05-09",
+          "event": "the page opens without scripts",
+          "effect": "the full list is shown without the toolbar"
+        },
+        {
+          "from": "ST-05-09",
+          "to": "ST-05-01",
+          "event": "scripts run on a later visit",
+          "effect": "the toolbar returns"
         }
       ],
       "initialStateId": "ST-05-01",
-      "accessibility": "The register is a real table with a real thead. At 900 px and below the thead is visually hidden but stays in the accessibility tree, and every cell carries a data-label that is rendered as its column name, so the stacked mobile view still says FUNDING, DEADLINE and APPLY. Status is a word plus a shape, never colour alone. The count and the no-results message are announced through a polite status region.",
-      "responsive": "At 900 px the toolbar wraps, the thead is visually hidden, and each row becomes a stacked block with labelled cells. No horizontal scrolling is required to read a listing (AC-07b). The qualifier line, title and state stay first in the stacked order.",
-      "recovery": "The no-results block offers Clear filters, which restores the full set. A malformed field is answered in place with a stated reason and the row stays in the register.",
+      "accessibility": "A real table with a caption and column headings. On narrow screens the headings are visually hidden but stay in the accessibility tree, and each cell shows its column name. A check state is a word plus the approved marker: solid for checked, dashed outline for unchecked, amber for a rolling deadline or a link to a public listing. Closed is stated in words. The count is announced politely, once per change, and is not announced when the page opens.",
+      "responsive": "At 900 px the toolbar wraps, search first, and each row becomes a stacked block with labelled cells. No sideways scrolling is needed to read a listing (AC-07b). The scope line stays above the toolbar at every width, so it is seen before the first listing (AC-05a).",
+      "recovery": "Clear filters always leads back to the whole register. Matches hidden by the checkbox are counted and can be shown with one press. A damaged field explains itself, and its row stays. Day counts and closed states are worked out in the visitor's browser from today's date, so an old build cannot show a stale count. Text in a description that names a collection site, such as 'first appeared on', is removed before display (R-18); 37 descriptions held such text on 2026-12-24.",
       "exclusions": [
-        "No loading state: filtering is client-side over data in the bundle.",
-        "No offline state: the register is fully rendered in the static export before any request.",
-        "No denied or expired state: there is no account."
+        "No loading state: the data is already in the page.",
+        "No pressed state beyond the browser's own.",
+        "No disabled state: Show more listings is removed, not disabled, when nothing is left to show.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
@@ -568,38 +672,46 @@
         "R-03",
         "R-04",
         "R-05",
-        "R-14"
+        "R-14",
+        "R-15",
+        "R-18"
       ],
       "title": "Opportunity record — the ruled record sheet",
       "states": [
         {
           "id": "ST-06-01",
           "kind": "default",
-          "feedback": "The record shows the title, the organisation where one exists, the qualifier tags, the description, the Eligibility list, the Application tips where the dataset has them, the Themes, and a Record panel with Funding, Deadline, Status and Country. The panel carries one ink-filled link, Open official listing, which goes to the funder's application page. No source link, domain or name appears anywhere on the page.",
+          "feedback": "Breadcrumb: K-166, the type, the title. Then the title, organisation, type and scope tags, and description, followed by the sections K-167, K-63 and K-168. The panel K-171 lists K-140, K-141, K-172 and K-129. Status is K-178 over K-179, or K-176 over K-177. The panel's one filled link is Open official listing, named K-144. When the link goes to a public listing site it reads K-183, named K-145, with K-184 beneath. Then K-185, named K-186, and the verification block. At the foot: K-165 and K-65.",
           "copyKey": "K-17"
         },
         {
           "id": "ST-06-02",
           "kind": "focus",
-          "feedback": "The breadcrumb links, the official-listing link, the add-to-calendar link and the back link take the standard focus ring. The official-listing link is visually distinct from in-site navigation: it is the only reversed element on the page and it opens in a new tab with a visible ↗.",
+          "feedback": "Breadcrumb links, the listing link and the calendar link take the focus ring. The listing link is the only reversed element on the page and shows ↗, so it is distinct from links within the site (AC-04c).",
           "copyKey": null
         },
         {
           "id": "ST-06-03",
           "kind": "partial",
-          "feedback": "A field the funder has not published states its own reason in place: Funding reads Not stated with 'The funder has not published an amount'; Deadline reads No date in the dataset; Eligibility reads 'Eligibility is not published for this opportunity' rather than an empty list; Country reads Not stated with 'No country published in this listing'.",
+          "feedback": "Every gap gives its reason in place. Funding: K-13 over K-147. Deadline: K-152 over K-153, with no calendar link and the status K-180 over K-181. Country: K-13 over K-182. Organisation: K-157. Tips: K-169. Themes: K-170. Eligibility reads as shown here (AC-04d).",
           "copyKey": "K-18"
         },
         {
           "id": "ST-06-04",
           "kind": "success",
-          "feedback": "The verification block states either 'Details checked — verified by a person against the official portal' or 'Not yet checked — taken from a public listing; confirm on the funder's page before you apply'. The two states differ by word and by a solid or dashed marker, not by colour alone.",
-          "copyKey": "K-19"
+          "feedback": "The verification block has rendered. With no check date, which is every record today, it shows K-187 for a listing added by hand or the text shown here for one collected automatically, with a dashed marker. With a check date it shows K-19 and a solid marker. An unknown value shows K-16 and the dashed marker.",
+          "copyKey": "K-188"
         },
         {
           "id": "ST-06-05",
+          "kind": "expired",
+          "feedback": "The deadline has passed. The date stays over K-151, and Status reads as shown here over K-174, or over K-175 when only the dataset says so. The calendar link is removed. The listing link stays, because many funders reopen each year (AC-15a).",
+          "copyKey": "K-173"
+        },
+        {
+          "id": "ST-06-06",
           "kind": "error",
-          "feedback": "A request for an id that is not in the dataset resolves to the not-found page, which says the listing does not exist and offers a link back to the register. No empty record is rendered (AC-04e).",
+          "feedback": "The address holds an id that is not in the dataset. The site's not-found page shows this heading, then K-189 and the link K-190. No empty record is rendered (AC-04e).",
           "copyKey": "K-20"
         }
       ],
@@ -611,76 +723,114 @@
           "effect": "focus ring is drawn"
         },
         {
+          "from": "ST-06-02",
+          "to": "ST-06-01",
+          "event": "focus moves on",
+          "effect": "focus ring is removed"
+        },
+        {
           "from": "ST-06-01",
           "to": "ST-06-03",
-          "event": "the record has a field with no published value",
-          "effect": "the field renders its stated reason in place"
+          "event": "the record has a gap",
+          "effect": "the field gives its reason"
+        },
+        {
+          "from": "ST-06-03",
+          "to": "ST-06-01",
+          "event": "the dataset gains the value and the site is rebuilt",
+          "effect": "the field shows the value"
         },
         {
           "from": "ST-06-01",
           "to": "ST-06-04",
-          "event": "the verification block renders",
+          "event": "the record's check state is read",
           "effect": "the checked or unchecked wording is shown with its marker"
+        },
+        {
+          "from": "ST-06-04",
+          "to": "ST-06-01",
+          "event": "a person records a check and the site is rebuilt",
+          "effect": "the block is drawn again from the new date"
         },
         {
           "from": "ST-06-01",
           "to": "ST-06-05",
-          "event": "the requested id is not in the dataset",
-          "effect": "the not-found page is shown"
+          "event": "today is later than the deadline",
+          "effect": "the record is marked closed"
         },
         {
           "from": "ST-06-05",
           "to": "ST-06-01",
-          "event": "visitor follows the link back to the register",
-          "effect": "a valid record or the register is shown"
+          "event": "a new deadline is recorded and the site is rebuilt",
+          "effect": "the record is no longer closed"
+        },
+        {
+          "from": "ST-06-01",
+          "to": "ST-06-06",
+          "event": "the requested id is not in the dataset",
+          "effect": "the not-found page is shown"
+        },
+        {
+          "from": "ST-06-06",
+          "to": "ST-06-01",
+          "event": "visitor returns to the register and opens a listing",
+          "effect": "a valid record is shown"
         }
       ],
       "initialStateId": "ST-06-01",
-      "accessibility": "The record is a main landmark with one h1. The Record panel is a definition list. The verification block is a text paragraph with a shape marker, so it survives greyscale. The official-listing link carries an accessible name that names the destination, 'Open official listing on the funder's site (opens in a new tab)'.",
-      "responsive": "At 900 px the two columns collapse to one: the narrative first, the Record panel second. The h1 drops to 30 px. The Record panel keeps its top rule so it still reads as a panel rather than a paragraph.",
-      "recovery": "A missing id lands on the not-found page with a link back to the register. A field without a published value states its reason in place and the record completes.",
+      "accessibility": "One h1 inside a main landmark. The Record panel is a definition list. The verification block is text with a shape, so it survives greyscale. Links that open a new tab say so in their accessible name.",
+      "responsive": "At 900 px the two columns become one: the narrative first, then the Record panel, which keeps its top rule. The h1 drops to 30 px. CR-04 (uneven column heights on wide screens) is a layout matter and stays open.",
+      "recovery": "A wrong address leads to the not-found page and back to the register. A field with no value explains itself and the record still completes. The status comes from the recorded date first and from the dataset's own status second, because 8 listings marked active on 2026-12-24 had already passed. Text in a description that names a collection site is removed before display (R-18).",
       "exclusions": [
-        "No loading state: each record is pre-rendered at build time.",
-        "No offline state: the record is static HTML.",
-        "No denied or expired state: there is no account."
+        "No loading or offline state: each record is ready-made HTML.",
+        "No hover state beyond the link underline.",
+        "No pressed or disabled state beyond the browser's own.",
+        "No empty state: a record exists in full or not at all.",
+        "No denied state: there is no account or permission model."
       ]
     },
     {
       "id": "I-07",
-      "routeId": "RT-03",
+      "routeId": "RT-04",
       "flowIds": [
-        "FL-03",
-        "FL-04"
+        "FL-03"
       ],
       "requirementIds": [
         "R-06",
         "R-10",
+        "R-11",
         "R-13"
       ],
-      "title": "Homepage — endpoint identity and the tools it exposes",
+      "title": "Install page — the connector link and what it can do",
       "states": [
         {
           "id": "ST-07-01",
           "kind": "default",
-          "feedback": "Above the first copy control the install page states the endpoint address in full, that it is read-only, that it needs no account, key or paid plan, and names the tools it exposes: search, opportunity details and application tips.",
-          "copyKey": "K-06"
+          "feedback": "Under the page heading: K-78, then K-79, then the copy row with the visible label K-39, the full address and the copy button. Beneath it: K-80, then the tools K-81 K-82 K-83. The number of tools is counted from the hosted server, not typed.",
+          "copyKey": "K-01"
         },
         {
           "id": "ST-07-02",
           "kind": "focus",
-          "feedback": "The endpoint address, the read-only statement and the exposed-tool list are static text; the copy button beside the address takes the standard focus ring and is the next tab stop.",
-          "copyKey": null
+          "feedback": "The copy button takes the focus ring and is the first stop after the masthead.",
+          "copyKey": "K-01"
         },
         {
           "id": "ST-07-03",
-          "kind": "success",
-          "feedback": "After a copy the status region announces the confirmation and the address stays visible so it can be compared with the one pasted into the assistant.",
-          "copyKey": "K-02"
+          "kind": "pressed",
+          "feedback": "The copy is under way. The label does not change until the browser answers.",
+          "copyKey": "K-01"
         },
         {
           "id": "ST-07-04",
+          "kind": "success",
+          "feedback": "The label becomes Copied to clipboard for 2 seconds and is announced. The address stays visible, so it can be compared with the one pasted.",
+          "copyKey": "K-02"
+        },
+        {
+          "id": "ST-07-05",
           "kind": "error",
-          "feedback": "If the clipboard rejects the write the address is selected and the recovery line explains how to copy it by hand.",
+          "feedback": "The label becomes K-41, the address is selected, and the recovery line is shown and announced as an alert.",
           "copyKey": "K-03"
         }
       ],
@@ -693,36 +843,296 @@
         },
         {
           "from": "ST-07-02",
-          "to": "ST-07-03",
-          "event": "the copy button is activated and the write resolves",
-          "effect": "confirmation is announced"
+          "to": "ST-07-01",
+          "event": "focus moves on",
+          "effect": "focus ring is removed"
         },
         {
-          "from": "ST-07-03",
-          "to": "ST-07-01",
-          "event": "2 seconds elapse",
-          "effect": "the label returns to Copy link"
+          "from": "ST-07-01",
+          "to": "ST-07-03",
+          "event": "visitor clicks or taps the button",
+          "effect": "the copy is attempted"
         },
         {
           "from": "ST-07-02",
+          "to": "ST-07-03",
+          "event": "Enter or Space is pressed",
+          "effect": "the copy is attempted"
+        },
+        {
+          "from": "ST-07-03",
           "to": "ST-07-04",
-          "event": "the write rejects",
-          "effect": "the address is selected and the recovery line is announced"
+          "event": "the browser confirms the copy",
+          "effect": "label and status region say Copied to clipboard"
         },
         {
           "from": "ST-07-04",
-          "to": "ST-07-02",
-          "event": "visitor copies by hand or retries",
-          "effect": "the visitor is back at the address with it in hand"
+          "to": "ST-07-01",
+          "event": "2 seconds pass",
+          "effect": "the label returns to Copy link"
+        },
+        {
+          "from": "ST-07-03",
+          "to": "ST-07-05",
+          "event": "the browser refuses the copy or has no clipboard",
+          "effect": "the address is selected and the recovery line is announced"
+        },
+        {
+          "from": "ST-07-05",
+          "to": "ST-07-03",
+          "event": "visitor activates the button again",
+          "effect": "the copy is attempted again"
+        },
+        {
+          "from": "ST-07-05",
+          "to": "ST-07-01",
+          "event": "visitor copies the address by hand",
+          "effect": "the recovery line is removed and the label returns"
         }
       ],
       "initialStateId": "ST-07-01",
-      "accessibility": "The endpoint address is a code element with a visible label, Endpoint address. The tool list is a definition list naming each tool and what it does. The read-only statement is a paragraph, not an icon.",
-      "responsive": "At 900 px the address wraps onto its own line above the copy button, and the tool list stacks.",
-      "recovery": "Clipboard failure falls back to manual selection of the address exactly as in I-01.",
+      "accessibility": "The address is a code element with a visible label. The tools are a list. The read-only statement is a sentence placed before the copy button, so it is heard first.",
+      "responsive": "At 900 px the address sits above the button and wraps inside its box. The tools list stacks.",
+      "recovery": "A failed copy falls back to the selected address, as in I-01.",
       "exclusions": [
-        "No loading state: no network call is made.",
-        "No denied or expired state: the endpoint needs no account."
+        "No hover state of its own: the button behaves as in I-01.",
+        "No loading state: the page makes no network call.",
+        "No empty or partial state: the address and tool list are fixed at build time.",
+        "No disabled, offline or expired state: the button always works and the address does not expire.",
+        "No denied state: there is no account or permission model."
+      ]
+    },
+    {
+      "id": "I-08",
+      "routeId": "RT-01",
+      "flowIds": [
+        "FL-05"
+      ],
+      "requirementIds": [
+        "R-05",
+        "R-07",
+        "R-08",
+        "R-09",
+        "R-10",
+        "R-12"
+      ],
+      "title": "Every page — masthead, footer, keyboard, small screens and theme",
+      "states": [
+        {
+          "id": "ST-08-01",
+          "kind": "default",
+          "feedback": "Every page has the masthead: K-22 with K-23 on the homepage and install page or K-24 on the register and records, then K-25, K-26, K-27 and K-28, named K-29. The current page is marked in the masthead by a solid underline and for assistive technology. Every page ends with the footer. Browser titles are K-31, K-32, K-33, K-34 and K-35. Pages use system fonts only and draw before any script runs (AC-09a).",
+          "copyKey": "K-30"
+        },
+        {
+          "id": "ST-08-02",
+          "kind": "focus",
+          "feedback": "The skip link is the first stop on every page and appears only when focused. Following it moves focus to the main content. Every control shows the same focus ring (AC-07c).",
+          "copyKey": "K-21"
+        },
+        {
+          "id": "ST-08-03",
+          "kind": "partial",
+          "feedback": "The screen is 390 px wide. The masthead wraps onto two lines with every link still visible; there is no menu button. Nothing on any page needs sideways scrolling except the inside of a code block.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-08-04",
+          "kind": "success",
+          "feedback": "The reader's device asks for dark. The dark surfaces apply on first paint, with no flash of light, and brand green appears as an accent. There is no theme switch on the page: the site follows the device.",
+          "copyKey": null
+        },
+        {
+          "id": "ST-08-05",
+          "kind": "error",
+          "feedback": "An element keeps a light surface in the dark theme. This is a defect found by the stage 10 check, not something the site reports to a visitor (AC-12b).",
+          "copyKey": null
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-08-01",
+          "to": "ST-08-02",
+          "event": "visitor presses Tab on a new page",
+          "effect": "the skip link appears"
+        },
+        {
+          "from": "ST-08-02",
+          "to": "ST-08-01",
+          "event": "visitor follows the skip link or moves on",
+          "effect": "the skip link hides"
+        },
+        {
+          "from": "ST-08-01",
+          "to": "ST-08-03",
+          "event": "the window is 900 px wide or less",
+          "effect": "the layout reflows"
+        },
+        {
+          "from": "ST-08-03",
+          "to": "ST-08-01",
+          "event": "the window is wider than 900 px",
+          "effect": "the wide layout returns"
+        },
+        {
+          "from": "ST-08-01",
+          "to": "ST-08-04",
+          "event": "the device prefers dark",
+          "effect": "dark surfaces apply"
+        },
+        {
+          "from": "ST-08-04",
+          "to": "ST-08-01",
+          "event": "the device prefers light",
+          "effect": "light surfaces apply"
+        },
+        {
+          "from": "ST-08-04",
+          "to": "ST-08-05",
+          "event": "the check finds a surface with a fixed light colour",
+          "effect": "the defect is recorded and blocks release"
+        },
+        {
+          "from": "ST-08-05",
+          "to": "ST-08-04",
+          "event": "the surface is tied to a theme token and the site is rebuilt",
+          "effect": "the page is fully dark"
+        }
+      ],
+      "initialStateId": "ST-08-01",
+      "accessibility": "Landmarks: header, navigation, main and footer. One h1 per page, and headings in order. Targets are at least 24 by 24 px. There is no motion, so nothing needs to be reduced (AC-08d).",
+      "responsive": "Breakpoints are 900 px and 720 px, as in the approved design. At 390 px body text stays at 15 px or larger, and lines of text use the full width.",
+      "recovery": "A theme defect is fixed at its token and the site is rebuilt. If a system font is missing, the next one in the stack is used and the layout holds.",
+      "exclusions": [
+        "No hover state beyond the link underline.",
+        "No pressed or disabled state: the masthead and footer hold only links.",
+        "No loading state: pages are ready-made HTML.",
+        "No empty or offline state: the content is part of each page.",
+        "No expired state: the address of each page is permanent (R-10).",
+        "No denied state: there is no account or permission model."
+      ]
+    },
+    {
+      "id": "I-09",
+      "routeId": "RT-03",
+      "flowIds": [
+        "FL-04"
+      ],
+      "requirementIds": [
+        "R-03",
+        "R-13",
+        "R-14",
+        "R-15"
+      ],
+      "title": "Connector — what the assistant receives",
+      "states": [
+        {
+          "id": "ST-09-01",
+          "kind": "default",
+          "feedback": "The assistant sends a search. This interaction has no screen of its own: its words are what the assistant reads and repeats. Three tools are available, and none can write, apply or create an account (AC-13b).",
+          "copyKey": null
+        },
+        {
+          "id": "ST-09-02",
+          "kind": "success",
+          "feedback": "The reply opens with this line, then the listings. Each listing states its title, id, type, scope, organisation, deadline, funding, check state and link. Check state uses K-19, K-187, K-188 or K-16, the same words as the site (AC-13a). The reply ends with K-65.",
+          "copyKey": "K-191"
+        },
+        {
+          "id": "ST-09-03",
+          "kind": "partial",
+          "feedback": "A gap is stated, never left out or sent as an empty value: K-152, K-154, K-13, K-157 and K-18 (AC-13c).",
+          "copyKey": "K-152"
+        },
+        {
+          "id": "ST-09-04",
+          "kind": "expired",
+          "feedback": "A search leaves out closed listings unless the assistant asks for them. When one is returned, by search or by id, its deadline is followed by this text.",
+          "copyKey": "K-151"
+        },
+        {
+          "id": "ST-09-05",
+          "kind": "empty",
+          "feedback": "The search matched nothing.",
+          "copyKey": "K-192"
+        },
+        {
+          "id": "ST-09-06",
+          "kind": "error",
+          "feedback": "The assistant asked for a listing that does not exist. The reply names what was asked for and says how to find the right id (AC-13d).",
+          "copyKey": "K-193"
+        }
+      ],
+      "transitions": [
+        {
+          "from": "ST-09-01",
+          "to": "ST-09-02",
+          "event": "listings match",
+          "effect": "the listings are returned"
+        },
+        {
+          "from": "ST-09-02",
+          "to": "ST-09-03",
+          "event": "a returned listing has a gap",
+          "effect": "the gap is stated in words"
+        },
+        {
+          "from": "ST-09-03",
+          "to": "ST-09-02",
+          "event": "the assistant reads the reply",
+          "effect": "the listing is passed on with its gap stated"
+        },
+        {
+          "from": "ST-09-02",
+          "to": "ST-09-04",
+          "event": "a returned listing has closed",
+          "effect": "the reply says so"
+        },
+        {
+          "from": "ST-09-04",
+          "to": "ST-09-01",
+          "event": "the assistant searches again",
+          "effect": "a new reply is sent"
+        },
+        {
+          "from": "ST-09-01",
+          "to": "ST-09-05",
+          "event": "nothing matches",
+          "effect": "the reply suggests a broader search"
+        },
+        {
+          "from": "ST-09-05",
+          "to": "ST-09-01",
+          "event": "the assistant searches again with fewer words",
+          "effect": "a new reply is sent"
+        },
+        {
+          "from": "ST-09-01",
+          "to": "ST-09-06",
+          "event": "the id or title is unknown",
+          "effect": "the reply names what is missing"
+        },
+        {
+          "from": "ST-09-06",
+          "to": "ST-09-01",
+          "event": "the assistant searches for the right id",
+          "effect": "a new reply is sent"
+        },
+        {
+          "from": "ST-09-02",
+          "to": "ST-09-01",
+          "event": "the visitor asks another question",
+          "effect": "a new search is sent"
+        }
+      ],
+      "initialStateId": "ST-09-01",
+      "accessibility": "Replies are plain text with one fact per line, so an assistant can read them aloud in order. No meaning depends on a symbol.",
+      "responsive": "Does not apply: the assistant decides how the reply is displayed.",
+      "recovery": "An empty reply and a not-found reply each give the next step. The dataset's source field stays in the reply (AC-18c), so hiding sources on the website loses nothing.",
+      "exclusions": [
+        "No hover, focus or pressed state: there is no screen.",
+        "No loading or offline state: the assistant reports a slow or failed connection in its own words.",
+        "No disabled or denied state: the connector approves every sign-in and all three tools are always available."
       ]
     }
   ],
@@ -730,7 +1140,7 @@
     {
       "id": "K-01",
       "text": "Copy link",
-      "context": "Homepage hero, the primary button beside the endpoint URL. Also the accessible name of the button.",
+      "context": "The copy button beside the connector link, on the homepage hero and the install page. Also its accessible name.",
       "locale": "en-GB",
       "purpose": "Name the one action on the first screen without jargon.",
       "variables": [],
@@ -739,7 +1149,7 @@
     {
       "id": "K-02",
       "text": "Copied to clipboard",
-      "context": "Button label and status-region text for 2 seconds after a successful copy. Also the pressed state of the install-page copy control.",
+      "context": "Label of any copy button for 2 seconds after the copy succeeds, and the status message announced at the same moment.",
       "locale": "en-GB",
       "purpose": "Confirm the copy in words, not by colour alone.",
       "variables": [],
@@ -747,26 +1157,26 @@
     },
     {
       "id": "K-03",
-      "text": "Your browser blocked the copy. The link above is selected — press Ctrl+C or ⌘C to copy it.",
-      "context": "Recovery line under the copy row when clipboard.writeText rejects or is unavailable. The button label at the same moment reads Copy failed.",
+      "text": "Your browser blocked the copy. The text above is selected — press Ctrl+C or ⌘C, or touch and hold it, to copy.",
+      "context": "Recovery line under a copy row when the browser refuses the copy or has no clipboard. Revision 2 covers touch screens and code blocks as well as the link.",
       "locale": "en-GB",
-      "purpose": "Explain what happened and give the visitor a way to finish by hand.",
+      "purpose": "Explain what happened and give the visitor a way to finish by hand on any device.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-04",
-      "text": "What it will not do. It does not apply for you, does not create an account, and does not see your files or your chats.",
-      "context": "The honest band, first span. The second span carries the standing caveat: Deadlines change. Always confirm on the funder's own page before you apply.",
+      "text": "What it will not do. It does not apply for you and does not create an account. It receives only the search your assistant sends, not your files or your whole chat.",
+      "context": "Honest band on the homepage, first paragraph; the first sentence is set in bold. Revision 2 replaces 'does not see your files or your chats', because the search words an assistant sends do come from the chat.",
       "locale": "en-GB",
-      "purpose": "State the limits before the visitor commits, in the same breath as the promise.",
+      "purpose": "State the limits before the visitor commits, and state them exactly.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-05",
-      "text": "or see how it works first",
-      "context": "Inline link in the hint line under the copy row; jumps to the #how section.",
+      "text": "See how it works first",
+      "context": "Text link after the hint line in the hero; jumps to the How it works section. Revision 2 makes it a phrase of its own instead of the tail of a sentence.",
       "locale": "en-GB",
       "purpose": "Offer the explanation without making it a prerequisite.",
       "variables": [],
@@ -775,162 +1185,1758 @@
     {
       "id": "K-06",
       "text": "Add Posivio to your AI assistant.",
-      "context": "Install page h1. The lede under it says the endpoint is read-only, needs no account, key or paid plan, and exposes three tools.",
+      "context": "Install page h1.",
       "locale": "en-GB",
-      "purpose": "Tell a visitor who already knows they want to install what this page is for.",
+      "purpose": "Tell a visitor who already wants to install what this page is for.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-07",
       "text": "Search the register",
-      "context": "Visible label and accessible name of the secondary-door search field on the homepage. The door kicker above reads: No assistant? Prefer to look first?",
+      "context": "Visible label and accessible name of the search field, in the homepage door and in the register toolbar.",
       "locale": "en-GB",
-      "purpose": "Name the secondary path plainly and subordinate it to the install action.",
+      "purpose": "Name the field plainly in both places it appears.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-08",
       "text": "Type a theme, a funder or a country to search.",
-      "context": "Hint line shown when the secondary-door form is submitted with an empty field.",
+      "context": "Hint line shown when the homepage search is submitted empty.",
       "locale": "en-GB",
       "purpose": "Say what is missing and what to type, without blame.",
       "variables": [],
       "review": "reviewed"
     },
     {
-      "id": "K-09",
-      "text": "Searching…",
-      "context": "Loading state of the secondary-door search. Not rendered in practice because the filter is synchronous; kept so the state has content if a future build makes it asynchronous.",
+      "id": "K-11",
+      "text": "Nothing in the register matches “{term}”.",
+      "context": "First line of the no-results block when a search term is active. {term} is the visitor's text, inserted as text and never as HTML.",
       "locale": "en-GB",
-      "purpose": "Name the loading state if it ever appears.",
-      "variables": [],
-      "review": "draft"
-    },
-    {
-      "id": "K-10",
-      "text": "Showing {first}–{last} of {total} results for '{term}'",
-      "context": "Register toolbar count after a homepage search lands on /browse/?q=term. {first}, {last} and {total} are numbers; {term} is the visitor's text, inserted as text not HTML.",
-      "locale": "en-GB",
-      "purpose": "Tell the visitor how many listings matched and where they are in the list.",
+      "purpose": "State the term that was searched and that the register itself is not empty.",
       "variables": [
-        "first",
-        "last",
-        "total",
         "term"
       ],
       "review": "reviewed"
     },
     {
-      "id": "K-11",
-      "text": "Nothing in the register matches '{term}'.",
-      "context": "Register no-results block, first line. Followed by the Clear filters button and the line 'Clear the filters to see all {total} listings.'",
-      "locale": "en-GB",
-      "purpose": "State the term that was searched and that the register itself is not empty.",
-      "variables": [
-        "term",
-        "total"
-      ],
-      "review": "reviewed"
-    },
-    {
       "id": "K-12",
-      "text": "Showing {first}–{last} of {total}",
-      "context": "Register toolbar count in the default state, before any filter is applied.",
+      "text": "Showing {first}–{last} of {matches}",
+      "context": "Register count with no search term and no type or scope filter.",
       "locale": "en-GB",
       "purpose": "Give the visitor the size of the set they are looking at.",
       "variables": [
         "first",
         "last",
-        "total"
+        "matches"
       ],
       "review": "reviewed"
     },
     {
       "id": "K-13",
       "text": "Not stated",
-      "context": "Funding column and Record panel when the funder has not published an amount. The sub-line reads: The funder has not published an amount. Deadline equivalent: No date in the dataset. A rolling deadline reads Rolling — check listing.",
+      "context": "Value shown in Funding and Country when the listing has none. Always followed by its own reason in the same field.",
       "locale": "en-GB",
-      "purpose": "Make absence a designed value with its reason, never a blank or an em dash.",
+      "purpose": "Make absence a designed value, never a blank, a zero or a dash.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-14",
-      "text": "Showing {first}–{last} of {total} for '{term}'",
-      "context": "Register toolbar count after a search or filter on the register itself. When a type, scope or sort filter is active and there is no term, the suffix becomes ' · {filter}' instead of \" for '{term}'\".",
+      "text": "Showing {first}–{last} of {matches} for “{term}”",
+      "context": "Register count when a search term is active, whether it was typed on the register or arrived from the homepage.",
       "locale": "en-GB",
-      "purpose": "Confirm which filter is active and how many listings it leaves.",
+      "purpose": "Confirm the search and how many listings it leaves.",
       "variables": [
         "first",
         "last",
-        "total",
-        "term",
-        "filter"
+        "matches",
+        "term"
       ],
       "review": "reviewed"
     },
     {
       "id": "K-15",
       "text": "Nothing matches these filters.",
-      "context": "Register no-results block when the active filters (not a text term) match nothing. Followed by the Clear filters button.",
+      "context": "First line of the no-results block when filters, and no search term, match nothing.",
       "locale": "en-GB",
-      "purpose": "Name the cause as the filters rather than the register, and point to the recovery.",
+      "purpose": "Name the filters as the cause and point to the recovery.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-16",
       "text": "We could not confirm this entry's check status — confirm on the funder's page.",
-      "context": "State line of a row whose verification value is not one of the known states. Shown with the dashed unchecked marker, never as verified.",
+      "context": "State line of a row or record whose check status is not one of the known values. Shown with the dashed unchecked marker.",
       "locale": "en-GB",
-      "purpose": "Fail safe to unchecked with a reason, and keep the row in the register.",
+      "purpose": "Fail safe to unchecked with a reason, and keep the listing.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-17",
       "text": "Open official listing ↗",
-      "context": "The one ink-filled link in the Record panel of an opportunity record. Opens the funder's application page in a new tab. No source link is shown anywhere on the record.",
+      "context": "The one ink-filled link in the Record panel, for a listing whose link goes to the funder's own site or an official grants portal. Opens in a new tab.",
       "locale": "en-GB",
-      "purpose": "Send the visitor to the funder's own page, and only there.",
+      "purpose": "Send the visitor to the official page.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-18",
-      "text": "Eligibility is not published for this opportunity.",
-      "context": "Eligibility section of the record when the dataset has no eligibility list. The section is shown with this sentence rather than omitted.",
+      "text": "Eligibility is not published in this listing. Check the funder's page for who can apply.",
+      "context": "Eligibility section of a record with no eligibility list. Revision 2 says 'in this listing', because an empty field in the dataset does not prove the funder published nothing.",
       "locale": "en-GB",
-      "purpose": "State the absence of eligibility as a fact about the listing, not a gap in the page.",
+      "purpose": "State the absence as a fact about the listing, and say where to look.",
       "variables": [],
       "review": "reviewed"
     },
     {
       "id": "K-19",
-      "text": "Details checked — verified by a person against the official portal. Re-check before you apply.",
-      "context": "Verification block of the record for a curated listing. The unchecked counterpart reads: Not yet checked — taken from a public listing; confirm on the funder's page before you apply.",
+      "text": "Details checked on {checkedDate}. A person compared the deadline, amount and eligibility with the funder's own page. Confirm again before you apply.",
+      "context": "Verification block of a record that carries a check date in the dataset. No record carries one today, so this string must not appear until the owner settles decision 1 in the stage 07 notes.",
       "locale": "en-GB",
-      "purpose": "Carry the curator's work as a visible state and bound the claim it supports.",
-      "variables": [],
-      "review": "reviewed"
+      "purpose": "Carry the checker's work as a visible state and bound the claim it supports.",
+      "variables": [
+        "checkedDate"
+      ],
+      "review": "draft"
     },
     {
       "id": "K-20",
       "text": "That listing does not exist.",
-      "context": "Not-found page for a request to /opportunity/<id>/ whose id is not in the dataset. Followed by a link back to the register.",
+      "context": "Heading of the not-found page for an /opportunity/<id>/ address whose id is not in the dataset.",
       "locale": "en-GB",
-      "purpose": "Say what happened and where to go next; never render an empty record.",
+      "purpose": "Say what happened; never render an empty record.",
       "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-21",
+      "text": "Skip to the main content",
+      "context": "First focusable element on every page; visible only when focused.",
+      "locale": "en-GB",
+      "purpose": "Let a keyboard visitor pass the masthead.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-22",
+      "text": "Posivio",
+      "context": "Wordmark in the masthead; links to the homepage.",
+      "locale": "en-GB",
+      "purpose": "Name the product and give a way home.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-23",
+      "text": "Funding inside your AI",
+      "context": "Tagline beside the wordmark on the homepage and the install page.",
+      "locale": "en-GB",
+      "purpose": "Say what the product does in four words.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-24",
+      "text": "Funding register",
+      "context": "Tagline beside the wordmark on the register and record pages.",
+      "locale": "en-GB",
+      "purpose": "Say which part of the site this is.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-25",
+      "text": "How it works",
+      "context": "Masthead link to the How it works section of the homepage, and nothing else.",
+      "locale": "en-GB",
+      "purpose": "Give a hesitant visitor the explanation from any page.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-26",
+      "text": "Install",
+      "context": "Masthead link to /install/.",
+      "locale": "en-GB",
+      "purpose": "Reach the per-assistant steps from any page.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-27",
+      "text": "Browse",
+      "context": "Masthead link to /browse/.",
+      "locale": "en-GB",
+      "purpose": "Reach the register from any page.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-28",
+      "text": "Source code",
+      "context": "Masthead link to the public repository; opens in a new tab. Revision 2 replaces 'Source', which on a listing page reads as the source of the listing.",
+      "locale": "en-GB",
+      "purpose": "Offer the code without suggesting where a listing came from.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-29",
+      "text": "Source code on GitHub (opens in a new tab)",
+      "context": "Accessible name of the source-code link.",
+      "locale": "en-GB",
+      "purpose": "Tell a screen-reader user where the link goes and that it opens a new tab.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-30",
+      "text": "Posivio is free and open source (MIT). Deadlines and eligibility change without warning — always confirm on the funder's official page before you apply.",
+      "context": "Footer on every page. Carries the standing instruction that AC-05c requires on each page.",
+      "locale": "en-GB",
+      "purpose": "Repeat the one instruction that protects the visitor.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-31",
+      "text": "Posivio — funding inside your AI assistant",
+      "context": "Browser title of the homepage.",
+      "locale": "en-GB",
+      "purpose": "Identify the page in a tab, a bookmark and a search result.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-32",
+      "text": "Install Posivio",
+      "context": "Browser title of the install page.",
+      "locale": "en-GB",
+      "purpose": "Identify the page in a tab.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-33",
+      "text": "Browse funding — Posivio",
+      "context": "Browser title of the register.",
+      "locale": "en-GB",
+      "purpose": "Identify the page in a tab.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-34",
+      "text": "{title} — Posivio",
+      "context": "Browser title of a record. {title} is the listing's title.",
+      "locale": "en-GB",
+      "purpose": "Identify the listing in a tab or a bookmark.",
+      "variables": [
+        "title"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-35",
+      "text": "Listing not found — Posivio",
+      "context": "Browser title of the not-found page.",
+      "locale": "en-GB",
+      "purpose": "Say in the tab that nothing was found.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-36",
+      "text": "A free connector for Claude, ChatGPT & Gemini",
+      "context": "Eyebrow, the first line of the homepage. Approved wording. Kept as draft because ChatGPT and Gemini have not been tested with Posivio (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Tell the visitor at once that this is for the tool they use.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-37",
+      "text": "Ask your AI for funding. It already knows {total} opportunities.",
+      "context": "Homepage h1.",
+      "locale": "en-GB",
+      "purpose": "Make a promise to the visitor rather than describe the product.",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-38",
+      "text": "Posivio is a small, read-only connector. Copy the link, add it to the assistant you already use, and ask for grants, fellowships and deadlines in plain language. Every listing comes with a link so you can check it yourself.",
+      "context": "Promise line under the h1. Revision 2 replaces 'with the funder's own page attached', which is not true of the 80 listings that link to a public listing site.",
+      "locale": "en-GB",
+      "purpose": "Say what the connector does and what the visitor gets back, without overclaiming.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-39",
+      "text": "Connector link",
+      "context": "Label of the address in the copy row: visually hidden on the homepage, visible on the install page.",
+      "locale": "en-GB",
+      "purpose": "Name the address in plain words.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-40",
+      "text": "That's the whole install. Posivio needs no account, no key and no payment. Paste the link into your assistant's connector settings.",
+      "context": "Hint line under the copy row on the homepage.",
+      "locale": "en-GB",
+      "purpose": "Answer the first objections before they form.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-41",
+      "text": "Copy failed",
+      "context": "Label of a copy button after the browser refuses the copy, until the next attempt.",
+      "locale": "en-GB",
+      "purpose": "Say in words that the copy did not happen.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-42",
+      "text": "If your assistant can't add connectors, you can't install Posivio there. Search the {total} listings here instead.",
+      "context": "Quiet line at the end of the hero and of the install page; the second sentence links to /browse/. Always present, because a page cannot detect what the visitor's assistant supports.",
+      "locale": "en-GB",
+      "purpose": "Say plainly when installing is not possible and give the way round it (AC-17d).",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-43",
+      "text": "Copy the link",
+      "context": "Homepage step 1, heading.",
+      "locale": "en-GB",
+      "purpose": "Name the first step.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-44",
+      "text": "One click. The link is read-only: your assistant can look things up with it and nothing else.",
+      "context": "Homepage step 1, text. Revision 2 drops the term 'MCP endpoint'.",
+      "locale": "en-GB",
+      "purpose": "Say what the link can and cannot do.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-45",
+      "text": "Add it to your assistant",
+      "context": "Homepage step 2, heading.",
+      "locale": "en-GB",
+      "purpose": "Name the second step.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-46",
+      "text": "Open your assistant's connector settings, add a custom connector and paste the link.",
+      "context": "Homepage step 2, text. Revision 2 drops the single shared menu path, because each assistant uses a different one.",
+      "locale": "en-GB",
+      "purpose": "Describe the step truthfully for every assistant.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-47",
+      "text": "Ask in plain language",
+      "context": "Homepage step 3, heading.",
+      "locale": "en-GB",
+      "purpose": "Name the third step.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-48",
+      "text": "“Find leadership fellowships and tell me when they close.” You get matching listings, their deadlines where known, and a link to check each one.",
+      "context": "Homepage step 3, text. The example replaces the Kenya one, which returned two listings, neither with a deadline. This one returned 14 on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Show a question that works, and set the expectation that some deadlines are missing.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-49",
+      "text": "Works with",
+      "context": "Lead-in of the assistants strip. Draft for the same reason as the eyebrow (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Introduce the list of assistants.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-50",
+      "text": "Claude",
+      "context": "Assistants strip link to the Claude steps on the install page.",
+      "locale": "en-GB",
+      "purpose": "Take a Claude user to their steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-51",
+      "text": "ChatGPT",
+      "context": "Assistants strip link, and heading of the ChatGPT section on the install page.",
+      "locale": "en-GB",
+      "purpose": "Take a ChatGPT user to their steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-52",
+      "text": "Gemini",
+      "context": "Assistants strip link, and heading of the Gemini section on the install page.",
+      "locale": "en-GB",
+      "purpose": "Take a Gemini user to their steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-53",
+      "text": "Claude Code",
+      "context": "Assistants strip link, and heading of the Claude Code section on the install page.",
+      "locale": "en-GB",
+      "purpose": "Take a Claude Code user to their steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-54",
+      "text": "Cursor",
+      "context": "Assistants strip link, and heading of the Cursor section on the install page.",
+      "locale": "en-GB",
+      "purpose": "Take a Cursor user to their steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-55",
+      "text": "Step-by-step install for each →",
+      "context": "Last link in the assistants strip; goes to /install/.",
+      "locale": "en-GB",
+      "purpose": "Offer the detailed steps.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-56",
+      "text": "Some assistants limit custom connectors by plan, country or age. Check your assistant's steps before you start.",
+      "context": "Line under the assistants strip and at the top of the per-assistant steps. New in revision 2.",
+      "locale": "en-GB",
+      "purpose": "Warn a visitor before they spend time on an install their plan does not allow.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-57",
+      "text": "What you get after you connect",
+      "context": "Heading of the How it works section (#how).",
+      "locale": "en-GB",
+      "purpose": "Frame the section around the visitor's result.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-58",
+      "text": "The connector gives your assistant {toolCount} read-only tools. They can look up listings. They cannot save, send or pay for anything.",
+      "context": "Line under the How it works heading.",
+      "locale": "en-GB",
+      "purpose": "State the limits as facts about the tools.",
+      "variables": [
+        "toolCount"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-59",
+      "text": "Search",
+      "context": "How it works, column 1 heading.",
+      "locale": "en-GB",
+      "purpose": "Name the first tool.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-60",
+      "text": "Ask for funding by theme, country, type or deadline. The assistant searches all {total} listings and returns the ones that fit.",
+      "context": "How it works, column 1 text.",
+      "locale": "en-GB",
+      "purpose": "Say what can be asked.",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-61",
+      "text": "Read one listing",
+      "context": "How it works, column 2 heading.",
+      "locale": "en-GB",
+      "purpose": "Name the second tool.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-62",
+      "text": "Deadline, amount, eligibility and scope for any single opportunity — with “not stated” shown honestly when the listing does not give it.",
+      "context": "How it works, column 2 text.",
+      "locale": "en-GB",
+      "purpose": "Say what one listing holds, gaps included.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-63",
+      "text": "Application tips",
+      "context": "How it works, column 3 heading; also the heading of the tips section on a record.",
+      "locale": "en-GB",
+      "purpose": "Name the third tool and the matching section of a record.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-64",
+      "text": "Short, practical notes on making a strong application. Some listings have their own tips; for the rest you get general advice for that type of funding.",
+      "context": "How it works, column 3 text. Revision 2 states what the tool really does: 176 listings had no tips of their own on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Describe the tips without promising specific ones for every listing.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-65",
+      "text": "Deadlines change. Always confirm on the funder's own page before you apply.",
+      "context": "Second paragraph of the honest band, of the register's note, and the last line of every assistant reply that contains a listing.",
+      "locale": "en-GB",
+      "purpose": "Repeat the standing instruction where decisions are made.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-66",
+      "text": "No assistant? Prefer to look first?",
+      "context": "Kicker of the homepage search section.",
+      "locale": "en-GB",
+      "purpose": "Invite the visitor who will not install.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-67",
+      "text": "Search the register directly",
+      "context": "Heading of the homepage search section.",
+      "locale": "en-GB",
+      "purpose": "Name the second way in.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-68",
+      "text": "The same {total} listings are here to browse. It is a quieter way in — no install, no connector — and every entry still shows its deadline, its amount and whether someone has checked it.",
+      "context": "Text of the homepage search section.",
+      "locale": "en-GB",
+      "purpose": "Reassure the visitor that they lose nothing by browsing.",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-69",
+      "text": "Search by theme, funder or country…",
+      "context": "Placeholder of the search field. A hint only; the visible label carries the name.",
+      "locale": "en-GB",
+      "purpose": "Suggest what can be typed.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-70",
+      "text": "Search",
+      "context": "Submit button beside the search field.",
+      "locale": "en-GB",
+      "purpose": "Name the action.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-71",
+      "text": "Browse by theme:",
+      "context": "Lead-in of the theme links. Each link opens /browse/ with its word as the search term.",
+      "locale": "en-GB",
+      "purpose": "Introduce the theme links.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-72",
+      "text": "Climate",
+      "context": "Theme link; searches for 'climate'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-73",
+      "text": "Education",
+      "context": "Theme link; searches for 'education'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-74",
+      "text": "Leadership",
+      "context": "Theme link; searches for 'leadership'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-75",
+      "text": "Women",
+      "context": "Theme link; searches for 'women'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-76",
+      "text": "Entrepreneurship",
+      "context": "Theme link; searches for 'entrepreneurship'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-77",
+      "text": "Community",
+      "context": "Theme link; searches for 'community'.",
+      "locale": "en-GB",
+      "purpose": "Offer a one-click search.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-78",
+      "text": "Posivio is a read-only connector to an open list of non-profit funding. Add the link once, then ask for grants, fellowships and deadlines in plain language.",
+      "context": "Install page lede. Revision 2 drops 'live deadlines': the dataset is a dated copy, not a live feed.",
+      "locale": "en-GB",
+      "purpose": "Say what is being installed.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-79",
+      "text": "The link is read-only and gives your assistant {toolCount} tools. Posivio needs no account, no key and no payment.",
+      "context": "Line above the copy row on the install page. Revision 2 drops 'or paid plan', because some assistants do need one.",
+      "locale": "en-GB",
+      "purpose": "State the three facts AC-06b requires before asking for a copy.",
+      "variables": [
+        "toolCount"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-80",
+      "text": "If your assistant asks you to connect or sign in, continue. Posivio approves the request and never asks for a name or password.",
+      "context": "Line under the copy row on the install page. New in revision 2.",
+      "locale": "en-GB",
+      "purpose": "Prepare the visitor for a sign-in step they were told does not exist.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-81",
+      "text": "Search opportunities: find listings by theme, country, type or deadline.",
+      "context": "Install page, first item in the list of tools.",
+      "locale": "en-GB",
+      "purpose": "Say what the tool does.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-82",
+      "text": "Opportunity details: read one listing in full.",
+      "context": "Install page, second item in the list of tools.",
+      "locale": "en-GB",
+      "purpose": "Say what the tool does.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-83",
+      "text": "Application tips: get advice for one listing or one type of funding.",
+      "context": "Install page, third item in the list of tools.",
+      "locale": "en-GB",
+      "purpose": "Say what the tool does.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-84",
+      "text": "Claude (web and desktop app)",
+      "context": "Install page, Claude section heading.",
+      "locale": "en-GB",
+      "purpose": "Name the assistant the steps belong to.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-85",
+      "text": "Open claude.ai/customize/connectors, select Add, then Add custom connector.",
+      "context": "Claude step 1. Labels match Claude's own help pages, read on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Give the exact path.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-86",
+      "text": "Paste the link, select Continue, check the name, then select Add.",
+      "context": "Claude step 2. Labels match Claude's own help pages, read on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Give the exact path.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-87",
+      "text": "If the connector shows Connect, select it.",
+      "context": "Claude step 3. Labels match Claude's own help pages, read on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Cover the sign-in step when it appears.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-88",
+      "text": "In a chat, select +, then Connectors, and turn Posivio on.",
+      "context": "Claude step 4. Labels match Claude's own help pages, read on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Get the visitor to a working chat.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-89",
+      "text": "The Free plan allows one custom connector. On Team and Enterprise plans, an owner has to add it first.",
+      "context": "Note under the Claude heading, from Claude's own help pages, read on 2026-12-24.",
+      "locale": "en-GB",
+      "purpose": "Say who can install before they try.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-90",
+      "text": "ChatGPT allows custom connectors only on some plans, and the rules change. Check OpenAI's help page before you start.",
+      "context": "Note under the ChatGPT heading. Draft: OpenAI's page could not be opened, and other sources disagree on which plans qualify (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Say who can install without naming plans that are not confirmed.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-91",
+      "text": "In ChatGPT on the web, open Settings, find the section for apps or connectors, add a custom one and paste the link.",
+      "context": "ChatGPT step. Draft: the menu names are not confirmed and the install has not been tested (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Give the best path known today.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-92",
+      "text": "Google limits custom apps to people aged 18 or over in the US, and you can add them only on the web.",
+      "context": "Note under the Gemini heading. Draft: taken from a search summary of Google's help page, which could not be opened directly (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Say who can install before they try.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-93",
+      "text": "Open gemini.google.com, go to Settings, then Connected Apps, add a custom app and paste the link.",
+      "context": "Gemini step. Draft: the menu names come from a search summary and the install has not been tested (decision 3).",
+      "locale": "en-GB",
+      "purpose": "Give the best path known today.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-94",
+      "text": "Claude Desktop extension (runs on your computer)",
+      "context": "Install page, desktop extension section heading.",
+      "locale": "en-GB",
+      "purpose": "Tell the two Claude routes apart.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-95",
+      "text": "Download posivio.mcpb from the latest release.",
+      "context": "Desktop extension step 1; 'the latest release' links to the releases page.",
+      "locale": "en-GB",
+      "purpose": "Get the file.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-96",
+      "text": "Open the file, or go to Settings, then Extensions, and install it from there.",
+      "context": "Desktop extension step 2. Draft: the install has not been tested in Claude Desktop.",
+      "locale": "en-GB",
+      "purpose": "Install the file.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-97",
+      "text": "This version has {localToolCount} tools. It can also save listings and make calendar files on your computer.",
+      "context": "Note under the desktop extension heading.",
+      "locale": "en-GB",
+      "purpose": "Explain why someone would choose this route.",
+      "variables": [
+        "localToolCount"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-98",
+      "text": "Run this command in your terminal.",
+      "context": "Claude Code step 1; the command follows in a code block.",
+      "locale": "en-GB",
+      "purpose": "Introduce the command.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-99",
+      "text": "In Claude Code, run /mcp, choose posivio and sign in.",
+      "context": "Claude Code step 2.",
+      "locale": "en-GB",
+      "purpose": "Finish the connection.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-100",
+      "text": "Add this to your mcp.json file, then restart Cursor.",
+      "context": "Cursor step; the settings follow in a code block. Draft: Cursor's page could not be opened and the install has not been tested.",
+      "locale": "en-GB",
+      "purpose": "Introduce the settings.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-101",
+      "text": "Copy command",
+      "context": "Copy button beside the Claude Code command.",
+      "locale": "en-GB",
+      "purpose": "Name exactly what is copied.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-102",
+      "text": "Copy settings",
+      "context": "Copy button beside the Cursor settings.",
+      "locale": "en-GB",
+      "purpose": "Name exactly what is copied.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-103",
+      "text": "Another assistant, or your own server",
+      "context": "Install page, last assistant section heading.",
+      "locale": "en-GB",
+      "purpose": "Catch every visitor not covered above.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-104",
+      "text": "Any assistant that accepts a remote MCP link can use the same address. To run your own copy, follow the installation guide in the source code.",
+      "context": "Text of the last assistant section; 'the installation guide' links to docs/install.md in the repository.",
+      "locale": "en-GB",
+      "purpose": "Give a route to everyone else.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-105",
+      "text": "Then ask a question",
+      "context": "Install page, heading after the assistant steps.",
+      "locale": "en-GB",
+      "purpose": "Move the visitor from installing to using.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-106",
+      "text": "Find leadership fellowships and tell me when they close.",
+      "context": "Example question in a code block. The approved example, for climate fellowships for African women under 35, matched one listing, and that has no deadline.",
+      "locale": "en-GB",
+      "purpose": "Give a first question that works.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-107",
+      "text": "What you get",
+      "context": "Install page, first summary heading.",
+      "locale": "en-GB",
+      "purpose": "Introduce the summary.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-108",
+      "text": "{total} funding opportunities, including listings for {countryCount} named countries",
+      "context": "Install page, first summary item. Revision 2 corrects '104 countries and regions': 104 is the number of listings limited to one country.",
+      "locale": "en-GB",
+      "purpose": "State the size of the dataset correctly.",
+      "variables": [
+        "total",
+        "countryCount"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-109",
+      "text": "Deadlines as recorded on {updatedDate}, with gaps stated plainly",
+      "context": "Install page, second summary item. Revision 2 replaces 'live deadlines', because nothing refreshes the dataset automatically.",
+      "locale": "en-GB",
+      "purpose": "Date the information honestly.",
+      "variables": [
+        "updatedDate"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-110",
+      "text": "No account, no tracking and no paid tier",
+      "context": "Install page, third summary item. The website code holds no analytics today; recheck if any is added.",
+      "locale": "en-GB",
+      "purpose": "State what the visitor is not asked for.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-111",
+      "text": "What it is not",
+      "context": "Install page, second summary heading.",
+      "locale": "en-GB",
+      "purpose": "Introduce the limits.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-112",
+      "text": "Posivio does not apply for you, and it does not guess a deadline. Where a listing has no date, it says so.",
+      "context": "Install page, limits text (AC-06d).",
+      "locale": "en-GB",
+      "purpose": "State what the connector does not do.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-113",
+      "text": "Browse the funding register",
+      "context": "Register h1. The approved study shows no page heading; one is needed for structure (decision 4).",
+      "locale": "en-GB",
+      "purpose": "Name the page.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-114",
+      "text": "{curated} of these {total} listings were added by hand. The other {collected} were collected automatically from public listings. None has a recorded check against the funder's page yet, so confirm every detail before you apply.",
+      "context": "Scope line under the register h1 while no record carries a check date, which is the case today (AC-05a, AC-05b).",
+      "locale": "en-GB",
+      "purpose": "State the limits of the data before the first listing.",
+      "variables": [
+        "curated",
+        "total",
+        "collected"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "K-115",
+      "text": "{checked} of these {total} listings have been checked by a person against the funder's own page. The other {unchecked} have not, so treat them as a starting point, not a fact.",
+      "context": "Scope line under the register h1 once at least one record carries a check date. Waits on decision 1.",
+      "locale": "en-GB",
+      "purpose": "State the split between checked and unchecked listings.",
+      "variables": [
+        "checked",
+        "total",
+        "unchecked"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "K-116",
+      "text": "Listings last updated {updatedDate}.",
+      "context": "After the scope line on the register.",
+      "locale": "en-GB",
+      "purpose": "Date the information.",
+      "variables": [
+        "updatedDate"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-117",
+      "text": "Type",
+      "context": "Visible label of the type filter.",
+      "locale": "en-GB",
+      "purpose": "Name the filter.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-118",
+      "text": "All types",
+      "context": "First option of the type filter.",
+      "locale": "en-GB",
+      "purpose": "Show that nothing is filtered.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-119",
+      "text": "Grant",
+      "context": "Type option, row qualifier, record tag and breadcrumb.",
+      "locale": "en-GB",
+      "purpose": "Name the type.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-120",
+      "text": "Fellowship",
+      "context": "Type option, row qualifier, record tag and breadcrumb.",
+      "locale": "en-GB",
+      "purpose": "Name the type.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-121",
+      "text": "Seminar",
+      "context": "Type option, row qualifier, record tag and breadcrumb.",
+      "locale": "en-GB",
+      "purpose": "Name the type.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-122",
+      "text": "Event",
+      "context": "Type option, row qualifier, record tag and breadcrumb.",
+      "locale": "en-GB",
+      "purpose": "Name the type.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-123",
+      "text": "Other",
+      "context": "Type option, row qualifier, record tag and breadcrumb.",
+      "locale": "en-GB",
+      "purpose": "Name the type.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-124",
+      "text": "Scope",
+      "context": "Visible label of the scope filter.",
+      "locale": "en-GB",
+      "purpose": "Name the filter.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-125",
+      "text": "All scopes",
+      "context": "First option of the scope filter.",
+      "locale": "en-GB",
+      "purpose": "Show that nothing is filtered.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-126",
+      "text": "Global",
+      "context": "Scope option, row qualifier and record tag.",
+      "locale": "en-GB",
+      "purpose": "Name the scope.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-127",
+      "text": "Africa",
+      "context": "Scope option, row qualifier and record tag.",
+      "locale": "en-GB",
+      "purpose": "Name the scope.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-128",
+      "text": "Thematic",
+      "context": "Scope option, row qualifier and record tag.",
+      "locale": "en-GB",
+      "purpose": "Name the scope.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-129",
+      "text": "Country",
+      "context": "Scope option, and the Country label in the Record panel. A row or tag shows the country's own name instead.",
+      "locale": "en-GB",
+      "purpose": "Name the scope and the field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-130",
+      "text": "Sort",
+      "context": "Visible label of the sort control.",
+      "locale": "en-GB",
+      "purpose": "Name the control.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-131",
+      "text": "Recommended",
+      "context": "Default sort option: global, then Africa, then thematic, then country; within each, soonest deadline first.",
+      "locale": "en-GB",
+      "purpose": "Name the default order.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-132",
+      "text": "Deadline soonest",
+      "context": "Second sort option. Listings with no date come after dated ones.",
+      "locale": "en-GB",
+      "purpose": "Say which end of the order comes first.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-133",
+      "text": "Hide passed deadlines",
+      "context": "Checkbox in the register toolbar; ticked when the page opens.",
+      "locale": "en-GB",
+      "purpose": "Name the filter.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-134",
+      "text": "Passed deadlines hidden: {hidden}",
+      "context": "Beside the count while the checkbox is ticked and hides at least one listing.",
+      "locale": "en-GB",
+      "purpose": "Explain why the count is lower than the full register.",
+      "variables": [
+        "hidden"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-135",
+      "text": "Clear filters",
+      "context": "Button in the toolbar and in the no-results block. Shown when the search, type, scope or checkbox differs from showing everything.",
+      "locale": "en-GB",
+      "purpose": "Name the way back to the full register.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-136",
+      "text": "Showing {first}–{last} of {matches}, filtered",
+      "context": "Register count when a type or scope filter is active and there is no search term.",
+      "locale": "en-GB",
+      "purpose": "Say that a filter is on.",
+      "variables": [
+        "first",
+        "last",
+        "matches"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-137",
+      "text": "Show more listings",
+      "context": "Button under the table while more listings match than are shown.",
+      "locale": "en-GB",
+      "purpose": "Reach the rest of the register.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-138",
+      "text": "Funding opportunities",
+      "context": "Caption of the register table, visually hidden.",
+      "locale": "en-GB",
+      "purpose": "Name the table for a screen-reader user.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-139",
+      "text": "Opportunity",
+      "context": "First column heading, repeated as the cell label on narrow screens.",
+      "locale": "en-GB",
+      "purpose": "Name the column.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-140",
+      "text": "Funding",
+      "context": "Second column heading and cell label; also a label in the Record panel.",
+      "locale": "en-GB",
+      "purpose": "Name the field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-141",
+      "text": "Deadline",
+      "context": "Third column heading and cell label; also a label in the Record panel.",
+      "locale": "en-GB",
+      "purpose": "Name the field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-142",
+      "text": "Apply",
+      "context": "Fourth column heading and cell label.",
+      "locale": "en-GB",
+      "purpose": "Name the column.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-143",
+      "text": "Open ↗",
+      "context": "Link in the Apply column. Its accessible name is one of the two longer names that follow.",
+      "locale": "en-GB",
+      "purpose": "Keep the row quiet while still offering the way out.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-144",
+      "text": "Open official listing for {title} (opens in a new tab)",
+      "context": "Accessible name of the row link and the record link when the link goes to an official page.",
+      "locale": "en-GB",
+      "purpose": "Name the listing, the destination and the new tab.",
+      "variables": [
+        "title"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-145",
+      "text": "Open public listing for {title} (opens in a new tab)",
+      "context": "Accessible name of the row link and the record link when the link goes to a public listing site. Waits on decision 2.",
+      "locale": "en-GB",
+      "purpose": "Avoid calling a listing site official.",
+      "variables": [
+        "title"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "K-146",
+      "text": "Amount as published in the listing",
+      "context": "Under a funding amount. Revision 2 replaces 'published by the funder', which the dataset cannot show.",
+      "locale": "en-GB",
+      "purpose": "Say where the amount comes from.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-147",
+      "text": "No amount published in this listing",
+      "context": "Under 'Not stated' in Funding.",
+      "locale": "en-GB",
+      "purpose": "Give the reason in the same field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-148",
+      "text": "{days} days left",
+      "context": "Under a deadline two or more days ahead.",
+      "locale": "en-GB",
+      "purpose": "Turn a date into time remaining.",
+      "variables": [
+        "days"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-149",
+      "text": "1 day left",
+      "context": "Under a deadline one day ahead.",
+      "locale": "en-GB",
+      "purpose": "Use the singular.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-150",
+      "text": "Closes today",
+      "context": "Under a deadline that is today.",
+      "locale": "en-GB",
+      "purpose": "Flag the last day.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-151",
+      "text": "Closed — this deadline has passed",
+      "context": "Under a deadline in the past, in a row and in the Record panel (AC-15a, AC-15b).",
+      "locale": "en-GB",
+      "purpose": "Say in words that the listing is closed.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-152",
+      "text": "No date in the dataset",
+      "context": "Deadline value when the listing has no date.",
+      "locale": "en-GB",
+      "purpose": "State the absence.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-153",
+      "text": "Check the listing for a closing date",
+      "context": "Under 'No date in the dataset'. Revision 2 stops the field repeating the same phrase twice.",
+      "locale": "en-GB",
+      "purpose": "Say what to do about the gap.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-154",
+      "text": "Rolling — check listing",
+      "context": "Deadline value when the listing is marked as rolling or annual. No record is marked so today.",
+      "locale": "en-GB",
+      "purpose": "Tell a rolling deadline apart from a missing one.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-155",
+      "text": "No fixed closing date",
+      "context": "Under a rolling deadline.",
+      "locale": "en-GB",
+      "purpose": "Explain the value.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-156",
+      "text": "Could not be read — check the listing",
+      "context": "Funding or Deadline value when the field in the dataset is damaged (AC-02e).",
+      "locale": "en-GB",
+      "purpose": "Keep the row and give the reason.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-157",
+      "text": "Organisation not named in this listing",
+      "context": "Organisation line of a row or record with no organisation.",
+      "locale": "en-GB",
+      "purpose": "Give the reason instead of dropping the line.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-158",
+      "text": "Details checked on {checkedDate} — confirm again before you apply.",
+      "context": "State line of a row that carries a check date. Waits on decision 1.",
+      "locale": "en-GB",
+      "purpose": "Show the check and its age.",
+      "variables": [
+        "checkedDate"
+      ],
+      "review": "draft"
+    },
+    {
+      "id": "K-159",
+      "text": "Added by hand, not yet checked — confirm the deadline, amount and eligibility before you apply.",
+      "context": "State line of a hand-added row with no check date.",
+      "locale": "en-GB",
+      "purpose": "Tell hand-added from collected listings without claiming a check.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-160",
+      "text": "Not yet checked — confirm the deadline, amount and eligibility before you apply.",
+      "context": "State line of an automatically collected row.",
+      "locale": "en-GB",
+      "purpose": "Name what has not been checked (AC-02d).",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-161",
+      "text": "Clear the filters to see all {total} listings.",
+      "context": "Second line of the no-results block.",
+      "locale": "en-GB",
+      "purpose": "Say what the button will do.",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-162",
+      "text": "Matching listings with passed deadlines: {hidden}",
+      "context": "Third line of the no-results block, only when the checkbox is hiding matches.",
+      "locale": "en-GB",
+      "purpose": "Explain that matches exist but are closed.",
+      "variables": [
+        "hidden"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-163",
+      "text": "Show passed deadlines",
+      "context": "Button beside that third line; unticks the checkbox.",
+      "locale": "en-GB",
+      "purpose": "Offer the closed matches.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-164",
+      "text": "Search and filters need JavaScript. All {total} listings are shown below.",
+      "context": "In place of the toolbar when scripts do not run.",
+      "locale": "en-GB",
+      "purpose": "Explain the missing controls and what is still there.",
+      "variables": [
+        "total"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-165",
+      "text": "What “checked” means. A person compared the deadline, amount and eligibility with the funder's own page on the date shown. A listing without that date has not been checked.",
+      "context": "Note under the register table and on every record; the first sentence is set in bold.",
+      "locale": "en-GB",
+      "purpose": "Define the word the whole register relies on.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-166",
+      "text": "Register",
+      "context": "First breadcrumb on a record; links to /browse/. The second is the type and the third is the title.",
+      "locale": "en-GB",
+      "purpose": "Lead back to the list.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-167",
+      "text": "Eligibility",
+      "context": "Section heading on a record.",
+      "locale": "en-GB",
+      "purpose": "Name the section.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-168",
+      "text": "Themes",
+      "context": "Section heading on a record.",
+      "locale": "en-GB",
+      "purpose": "Name the section.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-169",
+      "text": "No tips recorded for this opportunity. Once Posivio is connected, your assistant can suggest general ones.",
+      "context": "Tips section of a record with no tips of its own.",
+      "locale": "en-GB",
+      "purpose": "State the absence and offer what does exist.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-170",
+      "text": "No themes recorded for this listing.",
+      "context": "Themes section of a record with no themes.",
+      "locale": "en-GB",
+      "purpose": "State the absence.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-171",
+      "text": "Record",
+      "context": "Heading of the Record panel.",
+      "locale": "en-GB",
+      "purpose": "Name the panel.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-172",
+      "text": "Status",
+      "context": "Label in the Record panel.",
+      "locale": "en-GB",
+      "purpose": "Name the field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-173",
+      "text": "Closed",
+      "context": "Status when the deadline has passed or the dataset marks the listing closed.",
+      "locale": "en-GB",
+      "purpose": "State that it is closed.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-174",
+      "text": "The deadline has passed",
+      "context": "Under 'Closed' when the date shows it.",
+      "locale": "en-GB",
+      "purpose": "Give the reason.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-175",
+      "text": "Listed as closed in the dataset",
+      "context": "Under 'Closed' when only the dataset's status says so.",
+      "locale": "en-GB",
+      "purpose": "Give the reason.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-176",
+      "text": "Upcoming",
+      "context": "Status when the dataset says upcoming and the deadline has not passed.",
+      "locale": "en-GB",
+      "purpose": "State the status.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-177",
+      "text": "Listed as upcoming in the dataset",
+      "context": "Under 'Upcoming'.",
+      "locale": "en-GB",
+      "purpose": "Say who says so.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-178",
+      "text": "Open",
+      "context": "Status when a recorded deadline has not passed.",
+      "locale": "en-GB",
+      "purpose": "State the status.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-179",
+      "text": "The recorded deadline has not passed",
+      "context": "Under 'Open'.",
+      "locale": "en-GB",
+      "purpose": "Bound the claim to what the date shows.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-180",
+      "text": "Not confirmed",
+      "context": "Status when there is no deadline and the dataset does not say closed or upcoming.",
+      "locale": "en-GB",
+      "purpose": "Avoid calling an undated listing open.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-181",
+      "text": "No closing date recorded — check that it is still open",
+      "context": "Under 'Not confirmed'.",
+      "locale": "en-GB",
+      "purpose": "Say what to do.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-182",
+      "text": "No country published in this listing",
+      "context": "Under 'Not stated' in Country.",
+      "locale": "en-GB",
+      "purpose": "Give the reason in the same field.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-183",
+      "text": "Open public listing ↗",
+      "context": "The Record panel link when it goes to a public listing site instead of the funder. Waits on decision 2.",
+      "locale": "en-GB",
+      "purpose": "Avoid calling a listing site official.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-184",
+      "text": "This link goes to a public listing, not to the funder's own page. Find the funder's page from there before you apply.",
+      "context": "Under that link. Waits on decision 2.",
+      "locale": "en-GB",
+      "purpose": "Tell the visitor where the link really goes.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-185",
+      "text": "Add deadline to Google Calendar ↗",
+      "context": "Second link in the Record panel, only when the deadline is a date that has not passed. Revision 2 names the service, because the link opens it.",
+      "locale": "en-GB",
+      "purpose": "Offer a reminder and say what opens.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-186",
+      "text": "Add deadline to Google Calendar (opens in a new tab)",
+      "context": "Accessible name of the calendar link.",
+      "locale": "en-GB",
+      "purpose": "Tell a screen-reader user that a new tab opens.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-187",
+      "text": "Not yet checked. A person added this listing by hand, but no check against the funder's page is recorded. Confirm the deadline, amount and eligibility before you apply.",
+      "context": "Verification block of a hand-added record with no check date.",
+      "locale": "en-GB",
+      "purpose": "Credit the hand-added listing without claiming a check.",
+      "variables": [],
+      "review": "draft"
+    },
+    {
+      "id": "K-188",
+      "text": "Not yet checked. This listing was collected automatically from a public listing. Confirm the deadline, amount and eligibility before you apply.",
+      "context": "Verification block of an automatically collected record.",
+      "locale": "en-GB",
+      "purpose": "Say what has not been checked and how the listing got here.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-189",
+      "text": "It may have been removed, or the link may be wrong.",
+      "context": "Under the not-found heading.",
+      "locale": "en-GB",
+      "purpose": "Offer the likely reasons.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-190",
+      "text": "Back to the register",
+      "context": "Link on the not-found page to /browse/.",
+      "locale": "en-GB",
+      "purpose": "Give the way on.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-191",
+      "text": "Showing {shown} of {matches} matching listings.",
+      "context": "First line of a search reply from the connector, before the listings.",
+      "locale": "en-GB",
+      "purpose": "Let the assistant know when there are more.",
+      "variables": [
+        "shown",
+        "matches"
+      ],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-192",
+      "text": "No listings match this search. Try fewer words or remove a filter.",
+      "context": "Search reply from the connector when nothing matches.",
+      "locale": "en-GB",
+      "purpose": "Give the assistant a next step.",
+      "variables": [],
+      "review": "reviewed"
+    },
+    {
+      "id": "K-193",
+      "text": "No listing has the id or title “{requested}”. Use search_opportunities to find the right one.",
+      "context": "Details reply from the connector when the listing does not exist (AC-13d). {requested} is what the assistant asked for.",
+      "locale": "en-GB",
+      "purpose": "Name what is missing, so it cannot be read as an empty listing.",
+      "variables": [
+        "requested"
+      ],
       "review": "reviewed"
     }
   ],
   "limitations": [
-    "This snapshot specifies behaviour and content only. No interaction has been implemented or tested yet; stage 09 implements it and stage 10 verifies it in a real browser.",
-    "Strings are drafted against the approved DESIGN.md revision 3 and the studies' rendered copy. The layout-owned strings (the three steps, the how-it-works columns, the agents strip, the honest band and the footer) are reproduced in the studies but are not yet keyed here; stage 09 must key them before implementation.",
-    "No screen-reader testing has been performed. Accessible names, live-region behaviour and focus order are specified, not observed.",
-    "Locale is en-GB only. The copy is written so that no string is a concatenation of fragments, so a later translation can replace each key whole.",
-    "The 223, 47, 176 and 104 figures are interpolated from the dataset at build time and must never be typed as literals."
+    "This snapshot specifies behaviour and content only. Nothing here has been built or tested. Stage 09 builds it and stage 10 checks it in a real browser.",
+    "The dataset has no field that records a check. Copy that says a person checked a listing is therefore written but must not be shown until a check date exists. Until then every listing reads as not yet checked, which leaves AC-14a unmet (decision 1).",
+    "80 of 223 listings link to a public listing site, not to the funder. Showing that link breaks AC-18a, and removing it leaves the visitor with no way on. The draft shows the link and labels it truthfully (decision 2).",
+    "The install steps for ChatGPT, Gemini, Cursor and the Claude Desktop extension have not been tested with Posivio. The OpenAI, Google and Cursor help pages could not be opened during this stage (decision 3).",
+    "Three elements are not in the approved studies: a page heading and scope line above the register, a search field in the register toolbar, and the Show more listings button. AC-05a, AC-01a and the size of the register require them (decision 4).",
+    "The new copy was placed on the approved studies and viewed at 1280 px and 390 px. It fits on the homepage, the register and the record. The install study already scrolls sideways at 390 px before any new copy is added, and stage 09 must correct that.",
+    "Many listings carry the scope Global only because the collector falls back to it. 34 of them come from one feed of US state and federal grants. The scope labels are worded correctly, but the data behind them is not reliable.",
+    "The live connector prints a check-status line that is not in the repository's code. I-09 describes what replies should say, not what either version says today. The repository's not-found reply does not name the missing id (AC-13d).",
+    "AC-10a in product.json still gives the register's address as '/'. This snapshot follows DESIGN.md revision 3 and ux.json, where the register is at /browse/. FL-03 in ux.json still places the install page at RT-03; I-07 uses RT-04.",
+    "No screen-reader test and no user test has been done. Accessible names, announcements and focus order are specified, not observed.",
+    "The original validation scripts are not in the repository. This revision was checked with a replacement script written for this stage, which covers references, reachability, coverage and variables, and not whatever else the original checked."
   ]
 }
