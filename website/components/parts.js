@@ -1,109 +1,62 @@
-// The parts of the design system (project/design/system), as React components. The class names and markup
-// follow its sample pages. No part holds a sentence of its own: k() and raw() fetch the approved words.
-import Head from "next/head";
-import { LINK, REPO, k, linkName, scopeName, typeName } from "../lib/words";
-import { formatDate } from "../lib/listings";
+// The parts that more than one page uses. Names and rules are in project/design/system/components.json.
+import { ENDPOINT, REPO, say } from "../lib/words";
 
-export const Marker = ({ kind }) => <span className={`marker${kind ? ` marker-${kind}` : ""}`} aria-hidden="true" />;
+/** The opening words of a sentence, up to and including `end`, in bold. */
+export function Strong({ text, end = ". " }) {
+  const at = text.indexOf(end) + end.trimEnd().length;
+  if (at < end.trimEnd().length) return text;
+  return end === " — " ? <><strong>{text.slice(0, text.indexOf(end))}</strong>{text.slice(text.indexOf(end))}</> : <><strong>{text.slice(0, at)}</strong>{text.slice(at)}</>;
+}
 
-// Makes the opening of a sentence bold, up to and including the text that `end` matches.
-const Bold = ({ text, end }) => { const i = text.search(end) + 1; return i ? <><strong>{text.slice(0, i)}</strong>{text.slice(i)}</> : text; };
-export const Lead = ({ text }) => <Bold text={text} end={/\.(?=\s)/} />;
-const State = ({ text }) => <Bold text={text} end={/\S(?= — )/} />;
+/** Turns some of the words in a sentence into a link. */
+export function LinkIn({ text, words, href }) {
+  const [before, after] = text.split(words);
+  if (after === undefined) throw new Error(`Cannot build: "${words}" is not in "${text}"`);
+  return <>{before}<a href={href}>{words}</a>{after}</>;
+}
 
-export function Page({ title, about, tagline, now, children }) {
-  const nav = [["/#how", 25], ["/install/", 26], ["/browse/", 27]];
+export function Masthead({ tag, current }) {
   return (
-    <>
-      <Head>
-        <title>{title}</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {about && <meta name="description" content={about} />}
-        {/* No icon has been approved. This stops browsers asking for one. */}
-        <link rel="icon" href="data:," />
-      </Head>
-      <a className="skip" href="#main">{k(21)}</a>
-      <header className="masthead"><div className="wrap">
-        <a className="wordmark" href="/"><b>{k(22)}</b><span className="label label-quiet">{k(tagline)}</span></a>
+    <header className="masthead">
+      <div className="wrap">
+        <a className="wordmark" href="/"><b>{say("K-22")}</b><span className="label label-quiet">{say(tag)}</span></a>
         <nav aria-label="Main">
-          {nav.map(([to, n]) => <a key={n} href={to} aria-current={n === now ? "page" : undefined}>{k(n)}</a>)}
-          <a href={REPO} target="_blank" rel="noopener" aria-label={k(29)}>{k(28)}</a>
+          {[["/#how", "K-25"], ["/install/", "K-26"], ["/browse/", "K-27"]].map(([href, id]) => <a key={id} href={href} aria-current={id === current ? "page" : undefined}>{say(id)}</a>)}
+          <a href={REPO} target="_blank" rel="noopener noreferrer" aria-label={say("K-29")}>{say("K-28")}</a>
         </nav>
-      </div></header>
-      {children}
-      <footer className="footer"><div className="wrap"><p className="small">{k(30)}</p></div></footer>
-      {/* Scripts write here so a screen reader hears what has changed. */}
-      <p className="visually-hidden" role="status" id="status" />
-      <p className="visually-hidden" role="alert" id="alert" />
-    </>
+      </div>
+    </header>
   );
 }
 
-export const CopyRow = ({ hideLabel, children }) => (
+export const Main = (props) => <main id="main" tabIndex={-1} {...props} />;
+export const Text = ({ id, ...rest }) => <p className="text" {...rest}>{say(id)}</p>;
+
+export const CopyButton = ({ label, filled }) => <button className={filled ? "button button-filled" : "button"} type="button" data-copy>{say(label)}</button>;
+export const CopyNotes = () => <><p className="visually-hidden" role="status" /><p className="message" role="alert" hidden>{say("K-03")}</p></>;
+export const CopyRow = ({ children }) => (
   <div className="copy-block">
-    <p className={hideLabel ? "visually-hidden" : "label label-quiet"} id="link-label">{k(39)}</p>
-    <div className="copy-row"><code aria-labelledby="link-label">{LINK}</code><button className="button button-filled" type="button" data-copy="">{k(1)}</button></div>
+    <p className="label label-quiet" id="link-label">{say("K-39")}</p>
+    <div className="copy-row"><code aria-labelledby="link-label">{ENDPOINT}</code><CopyButton label="K-01" filled /></div>
+    <CopyNotes />
     {children}
   </div>
 );
+export const Fallback = () => <p className="small"><LinkIn text={say("K-42")} words={say("K-42").split("there. ")[1]} href="/browse/" /></p>;
 
-export const CodeBlock = ({ name, code, button }) => (
-  <div className="code-block">
-    <pre tabIndex={0} role="region" aria-label={name}><code>{code}</code></pre>
-    <button className="button" type="button" data-copy="">{k(button)}</button>
-  </div>
-);
-
-export function Fallback() {
-  const [first, second] = k(42).split(/(?<=there\.) /);
-  return <p className="small">{first} <a href="/browse/">{second}</a></p>;
-}
-
-export const Search = ({ id, children }) => (
-  <form className="field" role="search" action="/browse/" id={id}>
-    <label htmlFor={`${id}-term`}>{k(7)}</label>
-    <div className="field-row"><input id={`${id}-term`} name="q" type="search" placeholder={k(69)} autoComplete="off" /><button className="button">{k(70)}</button></div>
+export const Section = ({ heading, more, children }) => (
+  <section className="section">
+    <div className="section-head"><h2 className="heading">{say(heading)}</h2>{more}</div>
     {children}
-  </form>
+  </section>
 );
+export const Columns = ({ list }) => <div className="columns">{list.map(([title, text]) => <div key={title}><h3 className="label">{title}</h3><p className="text">{text}</p></div>)}</div>;
+export const Note = ({ children }) => <div className="note">{children}</div>;
+export const CheckNote = () => <Note><p className="small"><Strong text={say("P-21")} /></p><p className="small">{say("K-65")}</p></Note>;
 
-export const Band = ({ first, second }) => <div className="band"><div className="wrap"><p className="small">{first}</p><p className="small">{second}</p></div></div>;
-export const WhatCheckedMeans = () => <Band first={<Lead text={k(165)} />} second={k(65)} />;
-
-const amount = (o) => (o.amount ? [o.amount, k(o.wholeProgramme ? "N-02" : 146)] : o.amount === null ? [k(13), k(147)] : [k(156)]);
-export const Amount = ({ of }) => { const [value, note] = amount(of); return <><span className="amount">{value}</span>{note && <span className="meta">{note}</span>}</>; };
-
-// The number of days depends on the day of the visit, so a script writes it. Without scripts only the date shows.
-export function Deadline({ of: o }) {
-  if (o.deadline) return <><span className="date">{formatDate(o.deadline)}</span><span className="meta" data-days="" /></>;
-  if (o.deadline === false) return <span className="date">{k(156)}</span>;
-  if (o.status === "closed") return <><span className="date">{k(152)}</span><span className="meta">{k(175)}</span></>;
-  if (o.rolling) return <><p className="status"><Marker kind="caution" /><span className="date">{k(154)}</span></p><span className="meta">{k(155)}</span></>;
-  return <><span className="date">{k(152)}</span><span className="meta">{k(153)}</span></>;
-}
-
-export function CheckLine({ of: o }) {
-  if (o.check.state === "unknown") return <p className="status"><Marker /><span><State text={k(16)} /></span></p>;
-  if (o.check.state === "checked") return <p className="status"><Marker kind="checked" /><span><State text={k(158, { checkedDate: o.check.date })} /></span></p>;
-  return <p className="status"><Marker /><span><State text={k(o.byHand ? 159 : 160)} /></span></p>;
-}
-
-export function CheckBlock({ of: o }) {
-  if (o.check.state === "checked") return <div className="check check-done"><Marker kind="checked" /><p><Lead text={k(19, { checkedDate: o.check.date })} /></p></div>;
-  return <div className="check"><Marker /><p>{o.check.state === "unknown" ? <State text={k(16)} /> : <Lead text={k(o.byHand ? 187 : 188)} />}</p></div>;
-}
-
-export const Row = ({ of: o, place }) => (
-  <tr role="row" data-place={place} data-type={o.type} data-scope={o.scope} data-date={o.deadline || undefined} data-closed={o.status === "closed" ? "" : undefined} data-words={o.words}>
-    <td role="cell" data-label={k(139)}>
-      <p className="kind">{typeName(o)} · {scopeName(o)}</p>
-      <a className="row-title" href={`/opportunity/${o.id}/`}>{o.title}</a>
-      <span className="meta">{o.organisation || k(157)}</span>
-      {o.summary && <p className="row-text">{o.summary}</p>}
-      <CheckLine of={o} />
-    </td>
-    <td role="cell" data-label={k(140)}><Amount of={o} /></td>
-    <td role="cell" data-label={k(141)}><Deadline of={o} /></td>
-    <td role="cell" data-label={k(142)}><a className="link link-action" href={o.link} target="_blank" rel="noopener" aria-label={linkName(o)}>{k(143)}</a></td>
-  </tr>
+export const Themes = () => (
+  <div className="chips">
+    <span className="meta">{say("K-71")}</span>
+    {["K-72", "K-73", "K-74", "K-75", "K-76", "K-77"].map((id) => <a key={id} className="chip" href={`/browse/?q=${say(id).toLowerCase()}`}>{say(id)}</a>)}
+  </div>
 );

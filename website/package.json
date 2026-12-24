@@ -1,13 +1,12 @@
 {
   "name": "posivio-website",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "private": true,
-  "type": "module",
   "scripts": {
+    "dev": "next dev",
     "build": "next build && node scripts/finish.mjs",
-    "preview": "node scripts/serve.mjs",
-    "dev": "npm run build && npm run preview",
-    "test": "node test/verify.mjs"
+    "check": "node check.cjs",
+    "preview": "npx --yes serve out"
   },
   "dependencies": {
     "next": "^16.5.2",

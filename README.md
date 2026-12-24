@@ -63,25 +63,23 @@ Double-click the `.mcpb` file, or add it via Claude Desktop → Settings → Ext
 
 See [`docs/install.md`](docs/install.md) for per-platform instructions.
 
-### Website (install + browse)
+### Website (home, install, browse)
 
-`website/` builds the public site as plain pages: how to add Posivio to an AI assistant (`/` and
-`/install/`), the searchable register (`/browse/`) and one page for each listing.
+`website/` is a static Next.js export: a homepage, install steps for each AI client, a
+searchable register and a page for every listing. Each finished page is one file that
+loads nothing else. Its styles come from `project/design/system/`, its words from there
+and from `project/product/experience.json`, and its counts from the dataset, so build it
+again whenever any of those change.
 
 ```bash
 cd website
-npm ci
-npm run build     # writes the site to website/out/
-npm run preview   # serves it at http://localhost:3000/
+npm install
+npm run build     # static export to website/out/
+npm run preview   # serve the export locally
+npm run check     # test the export in a browser; needs Playwright and axe-core, see check.cjs
 ```
 
-- **Words** come from `project/product/experience.json`, by number. Do not type a sentence or a count into a page.
-- **Styles** come from `project/design/system/`. `website/site.css` holds only what the system does not cover.
-- **Listings** come from `data/opportunities.json`. The build stops if the file is damaged or a listing is unsafe to publish.
-- **Tests:** after a build, run `npm test`. It needs Playwright and axe-core; `website/test/verify.mjs` says how.
-
-Deploy `website/out/` to any static host (GitHub Pages, Cloudflare Pages, Fly.io, …). It must serve
-`404.html` for an address that does not exist.
+Deploy `website/out/` to any static host (GitHub Pages, Cloudflare Pages, Fly.io, …).
 
 ## Data & contributing
 

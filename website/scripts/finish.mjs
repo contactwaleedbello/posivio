@@ -1,12 +1,19 @@
-// Runs after `next build`. The pages carry their own styles and scripts, so Next's browser files are not
-// used. They would also publish the whole dataset, including where each listing came from, so they go.
-import { readdirSync, readFileSync, rmSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-import { join } from "node:path";
+// Runs after `next build`. The pages are plain HTML that works alone, so this takes out the 180 KB of framework scripts that Next.js adds.
+import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
 
-const out = fileURLToPath(new URL("../out/", import.meta.url));
-const pages = readdirSync(out, { recursive: true }).filter((f) => f.endsWith(".html"));
-const using = pages.filter((f) => readFileSync(join(out, f), "utf8").includes("/_next/"));
-if (using.length) throw new Error(`${using.length} pages still load Next's browser files, for example ${using[0]}.`);
-rmSync(join(out, "_next"), { recursive: true, force: true });
-console.log(`${pages.length} pages ready in out/`);
+const out = path.resolve(import.meta.dirname, "..", "out");
+for (const folder of ["_next", "_not-found"]) rmSync(path.join(out, folder), { recursive: true });
+let pages = 0;
+for (const name of readdirSync(out, { recursive: true })) {
+  const file = path.join(out, name);
+  if (/(^|[\\/])(index|__next\..*)\.txt$/.test(name)) rmSync(file); // the framework's copies of each page
+  if (!name.endsWith(".html")) continue;
+  const html = readFileSync(file, "utf8")
+    .replace(/<script\b(?![^>]*\bdata-site\b)[^>]*>[\s\S]*?<\/script>/g, "")
+    .replace(/<link\b[^>]*\bhref="\/_next\/[^>]*>/g, "");
+  if (html.includes("/_next/") || html.includes("__next_f")) throw new Error(`${name} still needs a framework file`);
+  writeFileSync(file, html);
+  pages++;
+}
+console.log(`${pages} finished pages in website/out/`);

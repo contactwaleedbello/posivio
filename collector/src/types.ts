@@ -1,4 +1,13 @@
 // Opportunity type — mirrors data/opportunities.json and the MCP server's schema.
+// A program compared the listing with the official government page it links to.
+// This is not a review: nobody read the page, and eligibility is not compared.
+export interface OfficialCheck {
+  date: string; // YYYY-MM-DD
+  source: string; // the page
+  fields: string[]; // what was compared
+  opened: string | null; // when the official page says applications opened
+}
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -20,6 +29,7 @@ export interface Opportunity {
   added_by: string | null;
   added_at: string;
   status: string;
+  official_check?: OfficialCheck;
 }
 
 export function slugify(input: string): string {

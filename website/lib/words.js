@@ -1,28 +1,38 @@
-// Every sentence on the site comes from the approved lists, by its number. An unknown number or a missing
-// value stops the build, so a page can never show a gap or a typed count.
-import experience from "../../project/product/experience.json";
-import added from "../../project/product/added-words.json";
-import { counts } from "./listings";
+// Every sentence on the site. Words come from the approved files, and every number in them is counted when the site is built.
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { all, formatDate, updatedAt } from "./register";
 
-export const LINK = "https://posivio.fly.dev/mcp";
+export const ENDPOINT = "https://posivio.fly.dev/mcp";
 export const REPO = "https://github.com/contactwaleedbello/posivio";
 
-const words = { ...Object.fromEntries(experience.copy.map((c) => [c.id, c.text])), ...added.words };
-const known = { ...counts, toolCount: process.env.TOOL_COUNT, localToolCount: process.env.LOCAL_TOOL_COUNT };
-const id = (n) => (typeof n === "number" ? `K-${String(n).padStart(2, "0")}` : n);
+const read = (file) => readFileSync(path.resolve(process.cwd(), "..", file), "utf8");
+const texts = Object.fromEntries(
+  ["project/product/experience.json", "project/design/system/copy.json"].flatMap((file) => JSON.parse(read(file)).copy.map((c) => [c.id, c.text])),
+);
 
-// The sentence as written, with its {names} still in place. For text a script fills in later.
-export function raw(n) {
-  const text = words[id(n)];
-  if (!text) throw new Error(`There are no approved words numbered ${id(n)}.`);
-  return text;
+const tools = (file) => read(`server/src/${file}`).split("server.registerTool(").length - 1;
+const countries = all.filter((o) => o.country).flatMap((o) => o.country.split(" and ")); // one listing names two countries
+const counts = {
+  total: all.length,
+  countryCount: new Set(countries.map((c) => (["England", "Wales", "UK"].includes(c) ? "United Kingdom" : c))).size,
+  toolCount: tools("read-tools.ts"),
+  localToolCount: tools("read-tools.ts") + tools("index.ts"),
+  updatedDate: formatDate(updatedAt),
+};
+for (const [name, n] of Object.entries(counts)) if (!n) throw new Error(`Cannot build: ${name} could not be counted`);
+
+/** The approved text as written, with its braces. */
+export function raw(id) {
+  if (!texts[id]) throw new Error(`Cannot build: there is no approved text ${id}`);
+  return texts[id];
 }
-export const k = (n, values = {}) => raw(n).replace(/\{(\w+)\}/g, (_, name) => {
-  const value = { ...known, ...values }[name];
-  if (value === undefined || value === null || value === "") throw new Error(`${id(n)} needs a value for {${name}}.`);
-  return value;
-});
 
-export const typeName = (o) => k({ grant: 119, fellowship: 120, seminar: 121, event: 122, other: 123 }[o.type]);
-export const scopeName = (o) => o.place || k({ global: 126, africa: 127, thematic: 128, country: 129, unknown: "N-01" }[o.scope]);
-export const linkName = (o) => k(o.toPublicListing ? 145 : 144, { title: o.title });
+/** The approved text with its braces filled. */
+export function say(id, values = {}) {
+  return raw(id).replace(/\{(\w+)\}/g, (_, name) => {
+    const value = values[name] ?? counts[name];
+    if (value === undefined) throw new Error(`Cannot build: ${id} needs a value for ${name}`);
+    return value;
+  });
+}

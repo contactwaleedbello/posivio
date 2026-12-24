@@ -57,6 +57,16 @@ const template = entries.find((o) => o.id === "rhodes-scholarship");
 for (const [id, value] of Object.entries(reviewCases)) {
   entries.push({ ...template, id, title: `Zzreview ${id}`, review: value });
 }
+// A program's comparison with an official page is not a review, and says so.
+const officialCheck = { date: "2026-12-20", source: "https://example.org/official", fields: ["deadline", "funding_amount"], opened: null };
+const officialCases = {
+  "official-complete": officialCheck,
+  "official-bad-date": { ...officialCheck, date: "soon" },
+  "official-missing-field": { ...officialCheck, fields: ["deadline"] },
+};
+for (const [id, value] of Object.entries(officialCases)) {
+  entries.push({ ...template, id, title: `Zzofficial ${id}`, official_check: value });
+}
 writeFileSync(DATA_TMP, JSON.stringify(dataset, null, 2));
 
 function freePort() {
@@ -294,6 +304,13 @@ try {
   assert.equal(reviewSearch.match(/verification: Details checked/g)?.length, 1);
   assert.equal(reviewSearch.match(/verification: Unverified/g)?.length, 4);
   pass("only complete review evidence shows Details checked");
+
+  for (const id of Object.keys(officialCases)) {
+    const expected = id === "official-complete" ? "Deadline and amount matched the official government page on 2026-12-20; eligibility not checked" : "Unverified";
+    const text = await callText("get_opportunity", { opportunity_id: id });
+    assert.ok(text.includes(`\nVerification: ${expected}\n`), `${id} should show "${expected}"`);
+  }
+  pass("an official-page match is dated and never shown as a review");
 
   for (const id of ["fellowship", "rhodes", ""]) {
     assert.match(await callText("get_opportunity", { opportunity_id: id }), /^Opportunity not found/);

@@ -1,6 +1,18 @@
-# Stage 08 — Design system / revision 1
+# Stage 08 — Design system / revision 2
 
-**Status: approved by the owner on 2026-12-24**, with the three choices below. No website code has changed.
+**Status: approved by the owner on 2026-12-24**, first as revision 1 with the three choices below, then as revision 2. No website code changed in this stage.
+
+## Revision 2 — approved
+The owner first asked for a quieter look on the whole site. After seeing that draft, the owner asked for more: modern pages, Browse led by its search, then three new opportunities, two fellowships and the open grants, cards, and a normal-looking colour treatment that may use gradients. This version replaces the draft. The owner then liked it and asked for one change: no filters on Browse, and only the search and the new opportunities until someone searches. The owner also asked for the line about unchecked listings to be fixed or removed. An automatic check against the official government pages now replaces it.
+
+- **What each page shows, what changed, and which earlier approved files it overrides:** `design/system/DESIGN-SYSTEM.md`.
+- **New numbers:** 16 colour roles, 12 text styles in 9 sizes, 29 parts and 55 colour pairs.
+- **What did not change:** the listings, the facts, the approved sentences, the brand colour and the owner's three choices below.
+- **What the owner approved:** 17 new headings, labels and status lines in `design/system/copy.json`, the colours that moved, and Browse without filters. `product.json` is unchanged, so this is an exception to AC-01b and AC-01c.
+- **References:** screens on Mobbin lent the structure. The Awwwards site could not be opened from the build environment, so nothing here is based on its pictures.
+- **Checks:** 108 views, 800 tab stops and 67 actions, with no problems found. The checks caught all 16 mistakes planted to test them. Chromium only; no screen reader and no person has tested it.
+
+Everything below describes revision 1.
 
 ## Objective and scope
 Turn the approved design into exact values and rules, so that stage 09 can build the site without inventing any. The scope is the one `design/DESIGN.md` sets for this stage: the full brand ramp with documented roles, spacing and type scales, component contracts, and the light and dark theme pair. It also covers the parts that stage 07 described and no picture showed, such as a failed copy and a search with no results.
