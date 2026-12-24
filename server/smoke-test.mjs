@@ -3,6 +3,7 @@
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -16,11 +17,22 @@ const tmpDir = mkdtempSync(path.join(tmpdir(), "opp-mcp-"));
 const DATA_TMP = path.join(tmpDir, "opportunities.json");
 copyFileSync(DATA_SRC, DATA_TMP);
 
+// Serve the dataset over local HTTP for refresh_data. It is too large to pass in an
+// environment variable: Linux rejects any single value over 128 KB (spawn E2BIG).
+const dataServer = createServer((_req, res) => {
+  res.writeHead(200, { "content-type": "application/json" });
+  res.end(readFileSync(DATA_SRC));
+});
+await new Promise((resolve, reject) => {
+  dataServer.once("error", reject);
+  dataServer.listen(0, "127.0.0.1", resolve);
+});
+
 const transport = new StdioClientTransport({
   command: "node",
   args: [path.resolve(__dirname, "build/index.js")],
   env: { ...process.env, HOME: tmpDir, OPPORTUNITIES_DATA_PATH: DATA_TMP,
-    OPPORTUNITIES_DATA_URL: `data:application/json;base64,${readFileSync(DATA_SRC).toString("base64")}` },
+    OPPORTUNITIES_DATA_URL: `http://127.0.0.1:${dataServer.address().port}/opportunities.json` },
 });
 
 const client = new Client({ name: "smoke-test", version: "1.0.0" });
@@ -83,5 +95,6 @@ for (let i = 0; i < 2; i++) {
 }
 
 await client.close();
+dataServer.close();
 rmSync(tmpDir, { recursive: true, force: true });
 console.log("\nDone. Temp data cleaned up.");
