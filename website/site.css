@@ -1,0 +1,10 @@
+/* Three rules the design system does not have. None sets a colour or a font. */
+
+/* The search and filters need a script. Without one, a sentence takes their place (K-164). */
+html:not(.js) .toolbar:not(.toolbar-off) { display: none; }
+
+/* As wide as the button in the copy row, so "Copied to clipboard" fits and nothing moves. */
+.code-block .button { min-width: 11.5rem; }
+
+/* On the register, the toolbar above and the band below already draw these lines. */
+.toolbar ~ .wrap .empty { border-block: 0; }
