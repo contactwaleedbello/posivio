@@ -1,22 +1,18 @@
 {
-  "$description": "Every text, marker or line colour that carries meaning, on each ground the components place it on. The gradient at the top of a page is measured at both of its ends, and so is the fellowship card. rule-soft is left out because it only decorates and is below 3:1 (see DESIGN-SYSTEM.md). build.mjs measures each pair in both themes and stops if one falls below its minimum. Minimums are WCAG 2.2 AA: 4.5 for text, 3 for shapes and lines that carry meaning.",
+  "$description": "Every text, marker or line colour that carries meaning, on each ground the components place it on. The gradient at the top of a page is measured at both of its ends. rule-soft is left out because it only decorates and is below 3:1 (see DESIGN-SYSTEM.md). build.mjs measures each pair in both themes and stops if one falls below its minimum. Minimums are WCAG 2.2 AA: 4.5 for text, 3 for shapes and lines that carry meaning.",
   "text": {
     "ink": ["bg", "bg-2", "surface", "wash-1", "wash-2", "accent-soft", "warn-soft"],
     "ink-2": ["bg", "bg-2", "surface", "wash-1", "wash-2", "warn-soft"],
     "muted": ["bg", "bg-2", "surface", "wash-1", "wash-2", "warn-soft"],
     "accent": ["bg", "bg-2", "surface", "wash-1", "wash-2", "accent-soft", "warn-soft"],
     "warn": ["bg", "bg-2", "surface", "warn-soft"],
-    "on-brand": ["ink", "ink-hover"],
-    "on-feature": ["feature-1", "feature-2"],
-    "on-feature-2": ["feature-1", "feature-2"]
+    "on-brand": ["ink", "ink-hover"]
   },
   "shape": {
     "rule": ["bg", "bg-2", "surface"],
     "ink": ["bg", "bg-2", "surface", "wash-1", "wash-2"],
     "accent": ["bg", "bg-2", "surface", "wash-1", "wash-2", "accent-soft", "warn-soft"],
     "warn": ["bg", "bg-2", "surface", "warn-soft"],
-    "muted": ["bg", "bg-2", "surface", "warn-soft"],
-    "on-feature": ["feature-1", "feature-2"],
-    "on-feature-2": ["feature-1", "feature-2"]
+    "muted": ["bg", "bg-2", "surface", "warn-soft"]
   }
 }

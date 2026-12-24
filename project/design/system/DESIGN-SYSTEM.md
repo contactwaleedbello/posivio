@@ -2,6 +2,8 @@
 
 **Status: revision 2, proposed on 2026-12-24 and waiting for the owner's approval.** Revision 1 was approved the same day (commit `6b5be73`). An earlier draft of revision 2 (commit `98e6fef`) was shown to the owner, who asked for a larger change instead. This version replaces that draft.
 
+The owner then liked it and asked for one change: Browse has no filters and shows only the search and the new opportunities until someone searches.
+
 The owner asked for modern pages, a better order of what is seen first, cards, and a normal-looking colour treatment that may use gradients. The listings, facts and approved sentences stay the same. "What changed in revision 2" lists what moved and which earlier files it overrides.
 
 Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact values and rules, so stage 09 can build the site without inventing any. It is not the website, and no website code has changed.
@@ -14,7 +16,7 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 | `tokens.css` | The same values for a browser. Generated; never edit it by hand. |
 | `components.json` | The rules for each of the 29 parts: purpose, states, keyboard and screen-reader behaviour, small screens, and what it must never do. |
 | `components.css` | A working style for each part. |
-| `proposed-copy.json` | 15 short headings and labels that the new sections need. **They are not approved yet.** |
+| `proposed-copy.json` | 12 short headings and labels that the new sections need. **They are not approved yet.** |
 | `contrast-pairs.json` | Every pair of colours the parts use, with the minimum each must reach. |
 | `build.mjs` | Generates `tokens.css` and the tables below, and stops if a rule is broken. |
 | `verify.cjs` | Opens the specimen pages in a real browser, tests them, then uses them as a visitor would. |
@@ -37,17 +39,20 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 
 | When | What shows |
 |---|---|
-| On arrival | The search bar, with the type and scope menus inside it. Six themes. Then three new opportunities, two fellowships, and the five grants that close soonest. Each group has a link that opens all of it. |
-| After a search, a filter, a theme or an "All" link | The heading shrinks and the groups give way to the results: the count, the order, Hide passed deadlines, Clear filters, and the full list, 30 at a time. |
-| Search pressed with nothing typed or chosen | One line of help. Nothing else moves. |
-| Nothing matches | A block that names the search and offers the way back. If passed deadlines hide a match, it says how many and offers to show them. |
+| On arrival | The search bar, then three new opportunities with a link to every open listing. Nothing else. |
+| After a search, or the link to every listing | The heading shrinks and the new opportunities give way to the results: the count, how many passed deadlines are left out with a button to show them, and the list, 30 at a time. |
+| Search pressed with nothing typed | One line of help. From results, it returns to the new opportunities. |
+| Nothing matches | A block that names the search and offers the six themes and every listing. If passed deadlines hide a match, it says how many and offers to show them. |
 | Without scripts | A line that says search needs JavaScript, and every listing. |
 
-**Which listings the groups show**
+**Which listings are new.** The latest `added_at` first, and no more than one of each type. Listings added on the same day are ordered by the fewest missing facts, then by the site's Recommended order.
 
-- **New opportunities:** the latest `added_at` first, and no more than one of each type. Listings added on the same day are ordered by the fewest missing facts, then by the site's Recommended order. Fellowships and the five grants below are left out, so nothing appears twice.
-- **Fellowships:** the first two in Recommended order that have a deadline.
-- **Open grants:** the five with the closest deadlines.
+**How search works.** There are no filters, so the search box does all the work.
+
+- It looks in the title, organisation, description, type, scope, country, region, category, themes and eligibility.
+- Each word typed must begin a word in the listing. "ngo" finds "NGOs" but not "ongoing".
+- A plural also finds the single word: "grants" finds "grant".
+- Listings whose type or title matches come first, then the site's Recommended order. Passed deadlines come last.
 
 **Record.** The deadline, the amount, the status and the one button sit in a panel that stays in view. On a phone the panel comes straight after the description. Three more listings of the same type close the page.
 
@@ -58,9 +63,9 @@ Stage 08. It turns the approved design (`../DESIGN.md`, revision 3) into exact v
 ## Principles
 
 - **The first thing on a page is the thing the visitor came to do.** On Browse that is the search.
-- **Show a few, then offer all.** A group never hides how many more there are.
+- **Show a few, then offer all.** The new opportunities never hide how many more there are.
 - **One filled button to a page.**
-- **White ground, one soft gradient at the top, and dark green for fellowships only.** Colour marks a place on the page. It never decorates a listing.
+- **White ground and one soft gradient at the top.** Colour marks a place on the page. It never decorates a listing.
 - **Amber means a fact is unverified.** It is never an error, a sale or a rush.
 - **A gap is content.** It says what is missing and what to do. No cell is blank.
 - **Cards to glance, a table to compare.** A full list is always a table.
@@ -76,13 +81,9 @@ Each role points to a named foundation colour in `tokens.json`. The brand colour
 |---|---|---|---|
 | `bg` | #FFFFFF | #0F1412 | Page ground. |
 | `bg-2` | #F5F7F6 | #161D1A | Quiet panels, assistant tiles, tags on cards, code blocks, and hovered rows and buttons. |
-| `surface` | #FFFFFF | #1A2320 | Fields, menus and cards. |
+| `surface` | #FFFFFF | #1A2320 | Fields and cards. |
 | `wash-1` | #D3F0E3 | #143A2D | Left end of the soft gradient at the top of every page and behind the homepage search. Never used for anything else. |
 | `wash-2` | #DBE9FA | #162C40 | Right end of the same gradient. Never used for anything else. |
-| `feature-1` | #102C23 | #143C2E | Dark end of a fellowship card. |
-| `feature-2` | #1B5642 | #1F5B45 | Light end of a fellowship card. |
-| `on-feature` | #FFFFFF | #EDF2EF | Text on a fellowship card. |
-| `on-feature-2` | #CDE5DA | #CDE5DA | Quiet text and lines on a fellowship card. |
 | `ink` | #102C23 | #EDF2EF | Primary text, and the ground of the filled button. |
 | `ink-hover` | #0B1F19 | #C6D0CB | Ground of the filled button on hover. |
 | `on-brand` | #FFFFFF | #0A0F0D | Text on the filled button. |
@@ -92,13 +93,13 @@ Each role points to a named foundation colour in `tokens.json`. The brand colour
 | `accent-soft` | #EEF7F3 | #173529 | Ground of the example question on the homepage and the install page. |
 | `warn` | #8A5A00 | #E0B25A | Unverified or uncertain facts only. Never an error or a sale-style prompt. |
 | `warn-soft` | #FFF5DF | #2A2110 | Ground of the not-yet-checked block. |
-| `rule` | #7C8983 | #6F7F78 | Outlines of fields, menus, buttons and theme links. |
+| `rule` | #7C8983 | #6F7F78 | Outlines of fields, buttons and theme links. |
 | `rule-soft` | #E1E7E4 | #2B3732 | Decoration only: card edges and lines between listings, where space already separates them. Below 3:1, so never on a control and never as the only sign of anything. |
 <!-- roles:end -->
 
-**Gradients.** There are three. The page top fades from soft green and soft blue into the page ground within 680 px. The homepage search uses the same two colours. Fellowship cards run from the brand colour to a lighter green. Text on each is measured against both ends.
+**Gradients.** There are two. The page top fades from soft green and soft blue into the page ground within 680 px. The homepage search uses the same two colours. Text on each is measured against both ends.
 
-**`rule-soft` is for decoration only.** It is far below the 3:1 that a meaningful line needs. It may edge a card or part two listings, because space and a bold title already separate them. The build fails if it is used on a button, field, menu, search bar, theme link, tag, check block or marker.
+**`rule-soft` is for decoration only.** It is far below the 3:1 that a meaningful line needs. It may edge a card or part two listings, because space and a bold title already separate them. The build fails if it is used on a button, field, search bar, theme link, tag, check block or marker.
 
 ## Text
 
@@ -109,7 +110,7 @@ One sans-serif does everything. There are 9 sizes in 12 styles, and they follow 
 |---|---|---|---|---|
 | `display` | 50 px | 36 px | sans, 600 | The homepage headline only. |
 | `title` | 44 px | 32 px | sans, 600 | The h1 of every other page. |
-| `heading` | 26 px | 23 px | sans, 600 | Section headings, step numerals, fellowship titles and the date in the record panel. The wordmark uses it at 700. |
+| `heading` | 26 px | 23 px | sans, 600 | Section headings, step numerals and the date in the record panel. The wordmark uses it at 700. |
 | `subheading` | 17 px | 17 px | sans, 600 | Listing titles, assistant names and the no-results message. |
 | `lede` | 18 px | 17 px | sans, 400 | The opening paragraph of a page or record, and the text in the search bar. |
 | `body` | 16 px | 16 px | sans, 400 | Paragraphs, lists and fields. |
@@ -128,7 +129,7 @@ One sans-serif does everything. There are 9 sizes in 12 styles, and they follow 
 - **Space** moves in steps of 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 56, 72.
 - **Page** is at most 1180 px wide, with side margins of 32 px, or 16 px at 720 px and below. The search bar is at most 800 px.
 - **Corners** are 8 px on tags and theme links, 12 px on buttons and fields, and 16 px on cards, panels and the search bar.
-- **Targets** are at least 24 px high. Buttons, fields and menus are 44 px or more.
+- **Targets** are at least 24 px high. Buttons and fields are 44 px or more.
 - **Lines** are 1 px. The only thicker ones are the ring of a status marker, a hovered underline and the current page in the masthead (2 px), and the focus ring and the bar of a message (3 px).
 - **Breakpoints** are 900 px and 720 px.
 
@@ -150,10 +151,10 @@ One sans-serif does everything. There are 9 sizes in 12 styles, and they follow 
 | C-11 | Section | One group of content with a heading and, where there is more, a link that opens all of it. | Never show part of a list without a link to the rest of it. |
 | C-12 | Note panel | States a limit or a caution as part of the page, not as small print. | Never let the note be dismissed. |
 | C-13 | Search field | Searches the register from the homepage. | Never rely on the placeholder as the label. |
-| C-14 | Search bar | The first thing on Browse. It searches and filters in one place. | Never move the menus out of this bar: they are part of the question. Never put anything above it but the heading. |
-| C-15 | Theme links | A way to start for someone who has nothing to type. | Never show them above results; there the search already holds the theme. |
+| C-14 | Search bar | The first thing on Browse, and the only control on it. One box finds a theme, a funder, a country, or a type such as “fellowships”. | Never add menus or filters here: the owner removed them. Never put anything above it but the heading. |
+| C-15 | Theme links | A way to start for someone who has nothing to type: on the homepage, and when a search finds nothing. | Never show them on Browse before a search: the owner wants only the search and what is new there. |
 | C-16 | Cards | A few listings to compare without opening them. | Never add a shadow, a badge or a lift on hover: the owner rejected those in stage 06. Never use cards for a full list; the table compares better. Never leave out a deadline or an amount because it is missing. |
-| C-17 | Results view | What Browse becomes once the visitor has asked for something. | Never apply a filter without showing it. Never show the arrival sections beside results. |
+| C-17 | Results view | What Browse becomes once the visitor has searched. | Never leave listings out without saying how many. Never show the new opportunities beside results. |
 | C-18 | Register | The list of listings, as a table. | Never drop a row because a field is missing. Never cut the amount or the date. |
 | C-19 | Tags | Says what type of listing it is and where it applies. | Never use tags in the table: DESIGN.md revision 3 replaced them there with one quiet line. |
 | C-20 | Status line | Says whether a person has checked the listing. | Never show the solid circle without a check date. |
@@ -174,22 +175,24 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 
 | Revision 1 | Revision 2 | Earlier file it overrides |
 |---|---|---|
-| Browse opens on a toolbar and a table of 30 | It opens on the search, then three groups. The table comes after an action | `experience.json` ST-05-01 |
-| No cards on Browse | Five cards on arrival and three on a record. The full list stays a table | `DESIGN.md`, "The card grid is removed" |
+| Browse opens on a toolbar and a table of 30 | It opens on the search, then three new opportunities. The table comes after a search | `experience.json` ST-05-01 |
+| Type, scope and order menus, a Hide passed deadlines checkbox and Clear filters | None, as the owner asked. The search finds types and places. A button shows passed deadlines, and a link opens every listing | `product.json` AC-01b and AC-01c; `experience.json` ST-05-01, ST-05-05, ST-05-08 and its copy for filters |
+| A search finds letters anywhere in a word | It matches the start of a word, and type and title matches come first | None |
+| No cards on Browse | Three cards on arrival and three on a record. The full list stays a table | `DESIGN.md`, "The card grid is removed" |
 | Square corners | Rounded | `DESIGN.md` |
 | Cream paper, khaki lines, olive text | White, neutral greys, a clearer green | `DESIGN.md` colour roles |
-| No gradient behind text | A soft one at the top of every page, one behind the homepage search, and one on fellowship cards | `DESIGN.md`, "Restraint over spectacle" |
+| No gradient behind text | A soft one at the top of every page and one behind the homepage search | `DESIGN.md`, "Restraint over spectacle" |
 | Serif headings, monospace dates, labels in capitals | One sans-serif, in normal case | `DESIGN.md` |
 | 2 px heavy lines, tinted rows and bands | Space, soft lines and rounded panels | `DESIGN.md` calls the heavy lines the register's signature |
 | Lines between listings at 3.48:1 | A soft line, 1.25:1 in light and 1.29:1 in dark | `DESIGN.md` CR-05, which had darkened that line on purpose |
 | Type and scope above a listing's title, organisation on its own line | One quiet line under the title | `experience.json` ST-05-01 |
-| Type, scope and Search button apart | All inside the search bar. Search is the page's filled button | `DESIGN.md`, `experience.json` ST-05-01 |
+| Search is an outlined button beside its field | It sits inside the search bar and is the page's filled button | `DESIGN.md`, `experience.json` ST-05-01 |
 | Outline buttons and fields drawn in ink | Drawn in grey, 3.64:1 or better | `experience.json` ST-04-01 |
 | The install page shows every assistant's steps in turn | One assistant open at a time. The three tools moved below, beside "What you get after you connect" | `experience.json` ST-03-01, ST-07-01 |
 | Record tags after the title; description below the panel's line | Tags above the title, description with it | `experience.json` ST-06-01 |
 | The record panel scrolls away | It stays in view on wide screens, and comes earlier on a phone | None |
 
-**Kept on purpose:** every approved sentence, the full check line in every listing of the full list, the amber "Not yet checked" block on every record, the ring and diamond markers, and one filled button to a page.
+**Kept on purpose:** every approved sentence that still has something to describe, the full check line in every listing of the full list, the amber "Not yet checked" block on every record, the ring and diamond markers, and one filled button to a page.
 
 **New words.** `proposed-copy.json` holds them. Most are headings such as "New opportunities". One shortens an approved sentence: a card says only "Not yet checked", because the full advice stands above the cards and on every record.
 
@@ -221,8 +224,11 @@ Some of this overrides files the owner approved earlier. Those files are not edi
 ## Known gaps
 
 - **"New" cannot be ranked yet.** Every open listing carries the same date, 16 December 2026, because one collection run stamped them all. The cards show that date. The group becomes useful once later runs add listings on other days.
+- **Without filters, some lists cannot be reached.** A visitor cannot put the closest deadlines first, and cannot ask for listings of one type only: "grants" also finds a few listings that mention grants.
+- **The search box does not say that types work.** Its approved hint names a theme, a funder or a country. "Fellowships" and "grants" work too.
+- **Two approved requirements no longer hold.** `product.json` still asks for type, scope and sort controls (AC-01b) and for Clear filters (AC-01c). They need changing when this is approved.
 - **Some new cards have gaps.** No open seminar or "other" listing states an amount, and only one event does, so those cards often say "Not stated".
-- **On arrival, no grant is visible without scrolling.** At 1280 × 1100 px a visitor sees the search and three cards. `DESIGN.md` asks for nine rows at that size; after a search, 3 fit.
+- **On arrival, three listings are visible.** `DESIGN.md` asks for nine rows at 1280 × 1100 px. After a search, 3 fit.
 - **The soft line between listings reverses an earlier finding.** Stage 06 darkened that line because a faint one was hard to see. Space now does its job, but nobody with low vision has tried it. To go back, point `rule-soft` at the colours of `rule`; nothing else has to change.
 - **One description is cut mid-word by its source.** It is shown as recorded.
 - **Windows high contrast was not viewed in revision 2.** There are rules for it, but the test pictures do not show that mode.
@@ -267,10 +273,6 @@ Each ratio is cut, never rounded up. Text needs 4.5 and shapes need 3 (WCAG 2.2 
 | text | `warn` on `warn-soft` | 4.5 | 5.46 | 8.07 |
 | text | `on-brand` on `ink` | 4.5 | 14.92 | 17.06 |
 | text | `on-brand` on `ink-hover` | 4.5 | 17.15 | 12.22 |
-| text | `on-feature` on `feature-1` | 4.5 | 14.92 | 10.81 |
-| text | `on-feature` on `feature-2` | 4.5 | 8.54 | 7.02 |
-| text | `on-feature-2` on `feature-1` | 4.5 | 11.24 | 9.21 |
-| text | `on-feature-2` on `feature-2` | 4.5 | 6.43 | 5.98 |
 | shape | `rule` on `bg` | 3 | 3.64 | 4.41 |
 | shape | `rule` on `bg-2` | 3 | 3.38 | 4.06 |
 | shape | `rule` on `surface` | 3 | 3.64 | 3.81 |
@@ -294,8 +296,4 @@ Each ratio is cut, never rounded up. Text needs 4.5 and shapes need 3 (WCAG 2.2 
 | shape | `muted` on `bg-2` | 3 | 5.84 | 7.89 |
 | shape | `muted` on `surface` | 3 | 6.29 | 7.41 |
 | shape | `muted` on `warn-soft` | 3 | 5.80 | 7.30 |
-| shape | `on-feature` on `feature-1` | 3 | 14.92 | 10.81 |
-| shape | `on-feature` on `feature-2` | 3 | 8.54 | 7.02 |
-| shape | `on-feature-2` on `feature-1` | 3 | 11.24 | 9.21 |
-| shape | `on-feature-2` on `feature-2` | 3 | 6.43 | 5.98 |
 <!-- contrast:end -->

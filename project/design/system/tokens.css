@@ -3,7 +3,6 @@
   color-scheme: light dark;
 
   /* foundation colours that have a role */
-  --c-brand-600: #1B5642;
   --c-brand-650: #17664A;
   --c-brand-900: #0B1F19;
   --c-brand-anchor: #102C23;
@@ -32,9 +31,6 @@
   --c-wash-sky: #DBE9FA;
   --c-wash-mint-night: #143A2D;
   --c-wash-sky-night: #162C40;
-  --c-leaf-100: #CDE5DA;
-  --c-leaf-700: #1F5B45;
-  --c-leaf-900: #143C2E;
   --c-leaf-tag: #173529;
 
   /* colour roles, light theme */
@@ -43,10 +39,6 @@
   --surface: var(--c-grey-000);
   --wash-1: var(--c-wash-mint);
   --wash-2: var(--c-wash-sky);
-  --feature-1: var(--c-brand-anchor);
-  --feature-2: var(--c-brand-600);
-  --on-feature: var(--c-grey-000);
-  --on-feature-2: var(--c-leaf-100);
   --ink: var(--c-brand-anchor);
   --ink-hover: var(--c-brand-900);
   --on-brand: var(--c-grey-000);
@@ -60,7 +52,6 @@
   --rule-soft: var(--c-grey-200);
   --wash: linear-gradient(to bottom, transparent 35%, var(--bg)), radial-gradient(70% 100% at 12% 0%, var(--wash-1), transparent), radial-gradient(70% 100% at 88% 0%, var(--wash-2), transparent);
   --wash-panel: linear-gradient(100deg, var(--wash-1), var(--wash-2));
-  --feature: linear-gradient(120deg, var(--feature-1), var(--feature-2));
 
   /* type */
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -119,10 +110,6 @@
     --surface: var(--c-night-800);
     --wash-1: var(--c-wash-mint-night);
     --wash-2: var(--c-wash-sky-night);
-    --feature-1: var(--c-leaf-900);
-    --feature-2: var(--c-leaf-700);
-    --on-feature: var(--c-night-050);
-    --on-feature-2: var(--c-leaf-100);
     --ink: var(--c-night-050);
     --ink-hover: var(--c-night-200);
     --on-brand: var(--c-night-950);

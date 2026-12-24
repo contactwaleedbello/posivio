@@ -167,8 +167,8 @@
       ],
       "states": {
         "filled": "The one main action of a page: copy the link on the homepage and the install page, Search on Browse, open the listing on a record.",
-        "outline": "Every other action: the homepage search, Copy command, Show more listings, Clear filters in the empty block. The outline is rule, not ink, so the filled button stays the strongest thing on the page.",
-        "plain": "Clear filters in the results bar. Looks like a link but is a button.",
+        "outline": "Every other action: the homepage search, Copy command, Show more listings. The outline is rule, not ink, so the filled button stays the strongest thing on the page.",
+        "plain": "Show passed deadlines, beside the count. Looks like a link but is a button.",
         "hover": "Filled moves to ink-hover. Outline moves to bg-2.",
         "focus": "The standard ring.",
         "pressed": "No change of label until the result is known.",
@@ -188,7 +188,6 @@
         "K-70",
         "K-101",
         "K-102",
-        "K-135",
         "K-137",
         "K-163"
       ],
@@ -265,10 +264,10 @@
         "column"
       ],
       "states": {
-        "Browse": "One centred column: heading, search bar, theme links, and the line that says how the listings were collected.",
+        "Browse": "One centred column: heading, search bar, and the line that says how the listings were collected.",
         "homepage": "Two columns: the promise and the link to copy on the left, an example with real listings on the right. Each sentence of the headline starts its own line.",
         "install page": "Two columns: the link on the left, the assistants on the right. The left column stays in view while the steps scroll.",
-        "results": "On Browse, after a search or a filter, it moves left and shrinks, so the results start higher."
+        "results": "On Browse, after a search, it moves left and shrinks, so the results start higher."
       },
       "accessibility": "The gradient is decoration and carries no meaning. All text on it is measured against both of its ends.",
       "smallScreens": "One column. The action comes before the example.",
@@ -473,12 +472,10 @@
         "space-10",
         "space-6",
         "space-8",
-        "space-1",
-        "space-3"
+        "space-1"
       ],
       "states": {
-        "default": "Heading left, link right. The link says how many it opens.",
-        "with an order": "A quiet line beside the heading names the order, for example “Deadline soonest”."
+        "default": "Heading left, link right. The link says how many it opens."
       },
       "accessibility": "Starts with a heading. A heading reached by a link carries tabindex -1 and takes focus.",
       "smallScreens": "The link drops below a long heading. The space shrinks to 32 px.",
@@ -491,10 +488,6 @@
         "K-58",
         "K-137",
         "P-01",
-        "P-02",
-        "P-03",
-        "P-04",
-        "P-05",
         "P-06",
         "P-11",
         "P-12",
@@ -523,7 +516,7 @@
       ],
       "states": {
         "homepage": "What Posivio will not do.",
-        "register and record": "What “checked” means.",
+        "results and record": "What “checked” means.",
         "install page": "What you get, and what it is not."
       },
       "accessibility": "Plain paragraphs in reading order.",
@@ -590,20 +583,16 @@
       "id": "C-14",
       "name": "Search bar",
       "classes": [
-        "searchbar",
-        "select"
+        "searchbar"
       ],
-      "purpose": "The first thing on Browse. It searches and filters in one place.",
+      "purpose": "The first thing on Browse, and the only control on it. One box finds a theme, a funder, a country, or a type such as “fellowships”.",
       "parts": [
         "labelled search field",
-        "Type menu",
-        "Scope menu",
         "filled Search button"
       ],
       "tokens": [
         "surface",
         "rule",
-        "rule-soft",
         "type-lede",
         "type-meta",
         "radius-card",
@@ -611,14 +600,15 @@
         "space-14"
       ],
       "states": {
-        "default": "One outlined bar with three labelled parts and the button.",
-        "Search pressed, or a menu changed": "The page shows results at once.",
-        "nothing typed and nothing chosen": "K-08 appears below and focus stays in the field.",
-        "focus": "The ring goes around the part in use."
+        "default": "One outlined bar: the labelled field and the button.",
+        "Search pressed": "The page shows results.",
+        "nothing typed": "K-08 appears below and focus stays in the field.",
+        "focus": "The ring goes around the field.",
+        "how it matches": "Each word typed must begin a word in the listing, its type and place included, so “ngo” does not find “ongoing”. “Grants” also finds “grant”. Listings whose type or title matches come first."
       },
-      "accessibility": "A form with role search. Each part keeps its visible label. K-08 is tied to the field.",
-      "smallScreens": "Search on the first line, the two menus on the second, the button on the third.",
-      "never": "Never move the menus out of this bar: they are part of the question. Never put anything above it but the heading.",
+      "accessibility": "A form with role search. The field keeps its visible label. K-08 is tied to the field.",
+      "smallScreens": "The button drops below the field at full width.",
+      "never": "Never add menus or filters here: the owner removed them. Never put anything above it but the heading.",
       "stage07States": [
         "ST-05-01"
       ],
@@ -626,11 +616,9 @@
         "K-07",
         "K-69",
         "K-70",
-        "K-08",
-        "K-117",
-        "K-124"
+        "K-08"
       ],
-      "origin": "new in revision 2; replaces the top line of the toolbar"
+      "origin": "new in revision 2; replaces the toolbar"
     },
     {
       "id": "C-15",
@@ -639,7 +627,7 @@
         "chips",
         "chip"
       ],
-      "purpose": "A way to start for someone who has nothing to type.",
+      "purpose": "A way to start for someone who has nothing to type: on the homepage, and when a search finds nothing.",
       "parts": [
         "a quiet lead",
         "six links"
@@ -659,7 +647,7 @@
       },
       "accessibility": "Links, not buttons: each has its own address.",
       "smallScreens": "They wrap.",
-      "never": "Never show them above results; there the search already holds the theme.",
+      "never": "Never show them on Browse before a search: the owner wants only the search and what is new there.",
       "stage07States": [
         "ST-04-01",
         "ST-04-02"
@@ -680,40 +668,33 @@
       "name": "Cards",
       "classes": [
         "cards",
-        "cards-pair",
         "card",
         "card-top",
         "card-link",
-        "facts",
-        "card-feature"
+        "facts"
       ],
       "purpose": "A few listings to compare without opening them.",
       "parts": [
-        "type and date added, or organisation and scope",
+        "type, and the date added or the scope",
         "title",
+        "organisation",
         "deadline",
         "funding",
         "check status"
       ],
       "tokens": [
         "surface",
+        "bg-2",
         "rule",
         "rule-soft",
         "radius-card",
         "space-5",
         "space-6",
-        "space-8",
         "type-label",
-        "type-subheading",
-        "type-heading",
-        "feature-1",
-        "feature-2",
-        "on-feature",
-        "on-feature-2"
+        "type-subheading"
       ],
       "states": {
         "default": "White with a soft edge. Deadline and funding sit side by side at the foot, on one line across a row of cards.",
-        "fellowship": "A dark green gradient, one line of description and a larger title.",
         "hover": "The edge darkens and the title underlines. Nothing lifts or moves.",
         "focus": "The ring goes around the whole card.",
         "gap": "The missing fact says so, in the quiet colour."
@@ -739,36 +720,29 @@
         "start",
         "results",
         "results-bar",
-        "view",
-        "count",
-        "filter"
+        "count"
       ],
-      "purpose": "What Browse becomes once the visitor has asked for something.",
+      "purpose": "What Browse becomes once the visitor has searched.",
       "parts": [
         "count",
-        "Sort menu",
-        "Hide passed deadlines",
-        "Clear filters"
+        "how many passed deadlines are left out, and a button to show them"
       ],
       "tokens": [
         "type-label",
         "type-meta",
-        "rule",
-        "surface",
-        "accent",
-        "size-control",
-        "size-target",
-        "radius-control"
+        "muted",
+        "accent"
       ],
       "states": {
-        "arrival": "The three sections show and this does not.",
-        "after a search, a filter, a theme or an “All” link": "The sections give way to the count and the full list. The address keeps the search, so it can be shared and the Back button works.",
+        "arrival": "The search and three new opportunities show. This does not.",
+        "after a search, or the link to every listing": "The new opportunities give way to the count and the list. The address keeps the search, so it can be shared and the Back button works.",
+        "passed deadlines": "Left out, with their number and a button that brings them in, last in the list.",
         "changed": "The count updates at once and is announced once.",
-        "without scripts": "The search bar and these controls go, K-164 says why, and every listing is on the page."
+        "without scripts": "The search bar goes, P-16 says why, and every listing is on the page."
       },
-      "accessibility": "The count is a polite status region. Every menu has a visible label.",
-      "smallScreens": "Count first, then the menu, then the checkbox and Clear filters.",
-      "never": "Never apply a filter without showing it. Never show the arrival sections beside results.",
+      "accessibility": "The count is a polite status region.",
+      "smallScreens": "The count, then the passed deadlines on the next line.",
+      "never": "Never leave listings out without saying how many. Never show the new opportunities beside results.",
       "stage07States": [
         "ST-05-01",
         "ST-05-05",
@@ -777,16 +751,11 @@
       "copy": [
         "K-12",
         "K-14",
-        "K-136",
-        "K-130",
-        "K-131",
-        "K-132",
-        "K-133",
         "K-134",
-        "K-135",
-        "K-164"
+        "K-163",
+        "P-16"
       ],
-      "origin": "new in revision 2; holds the lower line of the old toolbar"
+      "origin": "new in revision 2; the type, scope and order menus, the checkbox and Clear filters are gone, as the owner asked"
     },
     {
       "id": "C-18",
@@ -827,7 +796,6 @@
       ],
       "states": {
         "default": "A rounded table with a soft line between listings. The title is the only bold thing in a listing.",
-        "on arrival": "Five grants, without descriptions or status lines.",
         "in results": "30 listings at a time, with description and status.",
         "more rows": "Show more listings adds 30 and moves focus to the first new title.",
         "hover": "The row turns light grey and the title underlines.",
@@ -970,9 +938,11 @@
       ],
       "purpose": "Replaces the table when nothing matches.",
       "parts": [
-        "message",
-        "way back",
-        "outline button"
+        "what was searched for",
+        "matches with passed deadlines, if any, and a button to show them",
+        "what can be typed",
+        "the six themes",
+        "a link to every listing"
       ],
       "tokens": [
         "type-subheading",
@@ -981,9 +951,8 @@
         "radius-card"
       ],
       "states": {
-        "no match for a term": "Names the term.",
-        "no match for filters": "K-15.",
-        "matches hidden": "Adds how many are hidden and a button to show them."
+        "no match": "Names the search, says what can be typed, and offers the themes and every listing.",
+        "matches hidden": "First says how many have a passed deadline, with a button to show them."
       },
       "accessibility": "Announced through the count's status region.",
       "smallScreens": "The padding shrinks.",
@@ -994,10 +963,11 @@
       ],
       "copy": [
         "K-11",
-        "K-15",
-        "K-161",
+        "K-08",
+        "K-71",
         "K-162",
-        "K-163"
+        "K-163",
+        "P-06"
       ],
       "origin": "new: stage 07 described it, no study drew it"
     },

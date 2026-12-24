@@ -94,7 +94,6 @@ strong, b { font-weight: 600; }
 /* C-11 section: a heading, its way to see more, then its content */
 .section { padding-block: var(--space-10); }
 .section-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-6); margin-bottom: var(--space-6); }
-.section-head div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-3); }
 .section > .stack { margin-bottom: var(--space-8); }
 .more { display: flex; justify-content: center; padding-block: var(--space-8); }
 
@@ -108,15 +107,11 @@ strong, b { font-weight: 600; }
 .field-row input { flex: 1; min-width: 0; min-height: var(--size-control); padding: var(--space-2) var(--space-4); font: var(--type-body); text-overflow: ellipsis; color: var(--ink); background: var(--surface); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-control); appearance: none; }
 .field-row input::placeholder, .searchbar input::placeholder { color: var(--muted); opacity: 1; }
 
-/* C-14 search bar: the first thing on Browse. The filters sit inside it, so one bar does both jobs */
-.searchbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; width: 100%; padding: var(--space-2); text-align: left; background: var(--surface); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-card); }
-.searchbar label { position: relative; display: grid; padding: var(--space-1) var(--space-4); font: var(--type-meta); color: var(--muted); }
-.searchbar label + label { border-left: var(--line-hair) solid var(--rule-soft); }
-.searchbar :is(input, select) { width: 100%; min-width: 0; min-height: var(--space-8); padding: 0; font: var(--type-lede); color: var(--ink); background: none; border: 0; border-radius: var(--radius-small); appearance: none; text-overflow: ellipsis; }
-.searchbar select { padding-right: var(--space-6); background: var(--surface); cursor: pointer; }
+/* C-14 search bar: the first thing on Browse. One question, one button */
+.searchbar { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; width: 100%; padding: var(--space-2); text-align: left; background: var(--surface); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-card); }
+.searchbar label { display: grid; padding: var(--space-1) var(--space-4); font: var(--type-meta); color: var(--muted); }
+.searchbar input { width: 100%; min-width: 0; min-height: var(--space-8); padding: 0; font: var(--type-lede); color: var(--ink); background: none; border: 0; border-radius: var(--radius-small); appearance: none; text-overflow: ellipsis; }
 .searchbar .button { min-width: 7.5rem; min-height: var(--space-14); }
-.select { position: relative; display: block; }
-.select::after { content: ""; position: absolute; right: var(--space-1); top: 50%; width: var(--space-2); height: var(--space-2); border: solid var(--muted); border-width: 0 var(--line-strong) var(--line-strong) 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
 
 /* C-15 theme links */
 .chips { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-2); }
@@ -126,7 +121,6 @@ strong, b { font-weight: 600; }
 
 /* C-16 cards: a listing you can compare without opening it. Deadline and funding always sit on the same line */
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-5); }
-.cards-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .card { position: relative; display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-6); background: var(--surface); border: var(--line-hair) solid var(--rule-soft); border-radius: var(--radius-card); }
 .card:hover { border-color: var(--rule); }
 .card-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-3); margin-bottom: var(--space-2); }
@@ -137,21 +131,11 @@ strong, b { font-weight: 600; }
 .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4); margin-top: auto; padding-top: var(--space-5); }
 .facts dd:not(.meta) { font: var(--type-label); font-variant-numeric: tabular-nums; }
 .facts .meta { display: block; font-variant-numeric: tabular-nums; }
-.card-feature { padding: var(--space-8); color: var(--on-feature); background: var(--feature-1); background-image: var(--feature); border-color: transparent; }
-.card-feature:hover { border-color: var(--on-feature-2); }
-.card-feature :is(.meta, .text, .missing, .status, .status strong) { color: var(--on-feature-2); }
-.card-feature .marker { border-color: var(--on-feature-2); }
-.card-feature :focus-visible { outline-color: var(--on-feature); }
 
-/* C-17 results bar: the count, then what changes the order or the list */
+/* C-17 results: the count, and how many closed listings are left out */
 .results-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3) var(--space-6); margin-bottom: var(--space-5); }
 .results .message { margin-bottom: var(--space-5); }
-.view { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3) var(--space-6); }
 .count { font: var(--type-label); font-variant-numeric: tabular-nums; }
-.filter { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-target); font: var(--type-meta); color: var(--ink-2); }
-.filter input { width: 1.125rem; height: 1.125rem; accent-color: var(--accent); }
-.filter select { min-height: var(--size-control); padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3); font: var(--type-body); color: var(--ink); background: var(--surface); border: var(--line-hair) solid var(--rule); border-radius: var(--radius-control); appearance: none; }
-.filter .select::after { right: var(--space-3); }
 
 /* C-18 list: the title is the only bold thing in a listing, and a missing fact is quieter than a known one */
 .register { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--surface); border: var(--line-hair) solid var(--rule-soft); border-radius: var(--radius-card); }
@@ -186,6 +170,7 @@ strong, b { font-weight: 600; }
 .marker-caution { border: calc(var(--size-marker) / 2) solid var(--warn); border-radius: 0; transform: rotate(45deg) scale(0.8); }
 
 /* C-21 empty block */
+.empty .chips { justify-content: flex-start; }
 .empty { display: grid; gap: var(--space-4); justify-items: start; padding: var(--space-10); background: var(--bg-2); border-radius: var(--radius-card); }
 
 /* C-22 breadcrumb */
@@ -258,12 +243,9 @@ strong, b { font-weight: 600; }
   .hero, .hero-search { padding-block: var(--space-10); }
   .hero-split, .record { grid-template-columns: minmax(0, 1fr); }
   .hero-install > :first-child { position: static; }
-  .columns, .cards, .cards-pair, .note { grid-template-columns: minmax(0, 1fr); }
+  .columns, .cards, .note { grid-template-columns: minmax(0, 1fr); }
   .tiles { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
   .section { padding-block: var(--space-8); }
-  .searchbar { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2) 0; }
-  .searchbar label:first-child, .searchbar .button { grid-column: 1 / -1; }
-  .searchbar label:nth-child(2) { border-left: 0; }
 
   /* On a small screen the facts and the action come straight after the title. */
   .record { grid-template-rows: none; gap: 0; padding-block: var(--space-5); }
@@ -285,15 +267,16 @@ strong, b { font-weight: 600; }
 @media (max-width: 720px) {
   .masthead nav { gap: var(--space-1) var(--space-4); }
   .copy-row { flex-direction: column; }
+  .searchbar { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .copy-row code { align-self: stretch; }
-  .note, .door, .empty, .card-feature { padding: var(--space-6) var(--space-5); }
+  .note, .door, .empty { padding: var(--space-6) var(--space-5); }
   .answer li { grid-template-columns: minmax(0, 1fr); }
   .answer .date { text-align: left; }
   .field-row { flex-direction: column; }
   .field-row input { flex: none; }
 }
 
-/* Without scripts nothing can filter, so Browse drops those controls and lists everything. */
+/* Without scripts nothing can search, so Browse drops the search and lists everything. */
 @media (scripting: none) {
   [data-browse] :is(.searchbar, .chips, .results-bar, .more, .section-head a) { display: none; }
 }

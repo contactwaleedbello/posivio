@@ -38,7 +38,6 @@ const css = [
   // The page-top gradient fades into the page ground, so nothing marks where it ends.
   "  --wash: linear-gradient(to bottom, transparent 35%, var(--bg)), radial-gradient(70% 100% at 12% 0%, var(--wash-1), transparent), radial-gradient(70% 100% at 88% 0%, var(--wash-2), transparent);",
   "  --wash-panel: linear-gradient(100deg, var(--wash-1), var(--wash-2));",
-  "  --feature: linear-gradient(120deg, var(--feature-1), var(--feature-2));",
   "",
   "  /* type */",
   ...entries(T.font).map(([n, v]) => `  --${n}: ${v.$value};`),
