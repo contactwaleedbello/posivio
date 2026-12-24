@@ -1,12 +1,11 @@
 {
-  "$description": "Component contracts, stage 08. Each contract says what a part is for and what it must keep. Styles are in components.css, tokens in tokens.json, words in ../../product/experience.json. Tokens are listed without the leading dashes. build.mjs checks that every token, class, copy id and stage 07 state named here exists.",
+  "$description": "Component contracts, stage 08. Each contract says what a part is for and what it must keep. Styles are in components.css, tokens in tokens.json, approved words (K) in ../../product/experience.json and words approved in stage 08 (P) in copy.json. Tokens are listed without the leading dashes. build.mjs checks that every token, class, copy id and stage 07 state named here exists.",
   "components": [
     {
       "id": "C-01",
       "name": "Page frame",
       "classes": [
         "wrap",
-        "wrap-column",
         "visually-hidden",
         "skip"
       ],
@@ -19,16 +18,18 @@
       ],
       "tokens": [
         "page",
-        "column",
         "gutter",
         "bg",
         "ink",
         "on-brand",
         "type-body",
-        "type-action"
+        "type-action",
+        "wash-height",
+        "wash-1",
+        "wash-2"
       ],
       "states": {
-        "default": "Content is at most 1180 px wide, or 880 px for the homepage hero and the install page.",
+        "default": "Content is at most 1180 px wide. A soft green-to-blue gradient fades into the white page within the first 680 px. Everything below it is white.",
         "focus": "The skip link appears at the top left only while it has focus.",
         "dark": "Follows the device on first paint. There is no switch."
       },
@@ -44,7 +45,7 @@
       "copy": [
         "K-21"
       ],
-      "origin": "approved study"
+      "origin": "approved study; the ground changed in revision 2"
     },
     {
       "id": "C-02",
@@ -58,7 +59,9 @@
         "text",
         "small",
         "label",
-        "label-quiet"
+        "label-quiet",
+        "meta",
+        "missing"
       ],
       "purpose": "The only text styles on the site. A new page picks from these.",
       "parts": [
@@ -83,14 +86,16 @@
         "measure",
         "ink",
         "ink-2",
-        "muted"
+        "muted",
+        "type-meta"
       ],
       "states": {
-        "default": "Serif for headings, titles and amounts; sans for reading; mono for dates and commands."
+        "default": "One sans-serif for everything. Headings and names are 600, reading text is 400. Mono for the connector link and commands only.",
+        "a missing fact": "The quiet colour, so it never outranks a known one."
       },
-      "accessibility": "Heading levels follow the page order, not the size. Labels are written in normal case and set in capitals by the style, so a screen reader does not spell them out.",
-      "smallScreens": "Display drops to 36 px, title to 30, heading to 26. Body rises to 16 and small to 15.",
-      "never": "Never set text below 12 px. Never hyphenate a headline.",
+      "accessibility": "Heading levels follow the page order, not the size. A label is a small heading; a quiet label names a field or a fact.",
+      "smallScreens": "Display drops to 36 px, title to 32, heading to 23, opening paragraph to 17. Small sentences rise to 15.",
+      "never": "Never set text below 14 px. Never set words in capitals. Never hyphenate a headline.",
       "stage07States": [
         "ST-02-01"
       ],
@@ -156,19 +161,21 @@
         "accent",
         "size-control",
         "size-target",
-        "type-action"
+        "type-action",
+        "rule",
+        "radius-control"
       ],
       "states": {
-        "filled": "The one main action: copy the link on the homepage and install page, open the listing on a record.",
-        "outline": "Every other action: Search, Copy command, Show more listings, Clear filters in the empty block.",
-        "plain": "Clear filters in the toolbar. Looks like a link but is a button.",
+        "filled": "The one main action of a page: copy the link on the homepage and the install page, Search on Browse, open the listing on a record.",
+        "outline": "Every other action: the homepage search, Copy command, Show more listings. The outline is rule, not ink, so the filled button stays the strongest thing on the page.",
+        "plain": "Show passed deadlines, beside the count. Looks like a link but is a button.",
         "hover": "Filled moves to ink-hover. Outline moves to bg-2.",
         "focus": "The standard ring.",
         "pressed": "No change of label until the result is known.",
         "disabled": "Does not exist. A button that cannot help is removed."
       },
       "accessibility": "A native button, or a link styled as a button when it goes somewhere. 44 px tall; the plain form is at least 24 px.",
-      "smallScreens": "Inside a copy or search row the button takes the full width.",
+      "smallScreens": "In the copy row, the search bar and the search field the button takes the full width.",
       "never": "Never show two filled buttons on one page. Never disable a button.",
       "stage07States": [
         "ST-01-02",
@@ -181,11 +188,10 @@
         "K-70",
         "K-101",
         "K-102",
-        "K-135",
         "K-137",
         "K-163"
       ],
-      "origin": "approved study; outline form added in stage 07"
+      "origin": "approved study; outline form added in stage 07; Search became filled on Browse in revision 2"
     },
     {
       "id": "C-05",
@@ -201,17 +207,18 @@
         "four links"
       ],
       "tokens": [
-        "rule-strong",
         "type-heading",
         "type-action",
         "size-target",
         "ink",
-        "muted"
+        "muted",
+        "rule",
+        "type-meta"
       ],
       "states": {
-        "default": "Wordmark and tagline left, links right, heavy rule below.",
+        "default": "Wordmark and tagline left, links right. It sits on the gradient, with no line below.",
         "hover": "A quiet underline.",
-        "current page": "A solid ink underline and aria-current.",
+        "current page": "A thin ink underline and aria-current.",
         "focus": "The standard ring."
       },
       "accessibility": "The links sit in one nav. Each is at least 24 px tall; the study drew them 21 to 23 px.",
@@ -237,32 +244,34 @@
       "id": "C-06",
       "name": "Hero",
       "classes": [
-        "hero"
+        "hero",
+        "hero-search",
+        "hero-split",
+        "hero-install",
+        "stack"
       ],
-      "purpose": "The first screen of the homepage: one promise and one action.",
+      "purpose": "The first screen of a page: one heading and the one thing the visitor came to do.",
       "parts": [
-        "eyebrow",
-        "headline",
-        "promise",
-        "copy row",
-        "hint",
-        "links",
-        "steps"
+        "h1",
+        "the one action",
+        "what supports it"
       ],
       "tokens": [
-        "bg-2",
-        "hero-wash",
-        "hero-tint",
         "space-14",
-        "rule"
+        "space-18",
+        "space-5",
+        "space-4",
+        "column"
       ],
       "states": {
-        "default": "The approved green wash fades into the band. Text is measured against its strongest point.",
-        "headline": "Each sentence starts its own line, so the break does not depend on the font the reader has."
+        "Browse": "One centred column: heading, search bar, and one line that says how many listings match the official page, and when.",
+        "homepage": "Two columns: the promise and the link to copy on the left, an example with real listings on the right. Each sentence of the headline starts its own line.",
+        "install page": "Two columns: the link on the left, the assistants on the right. The left column stays in view while the steps scroll.",
+        "results": "On Browse, after a search, it moves left and shrinks, so the results start higher."
       },
-      "accessibility": "The wash is decoration and carries no meaning.",
-      "smallScreens": "The space above and below shrinks. The steps stack.",
-      "never": "Never put a hairline on the tinted corner: rule on hero-tint is below 3:1.",
+      "accessibility": "The gradient is decoration and carries no meaning. All text on it is measured against both of its ends.",
+      "smallScreens": "One column. The action comes before the example.",
+      "never": "Never put a second action beside the first. Never put a picture here that is not real content.",
       "stage07States": [
         "ST-01-01"
       ],
@@ -271,9 +280,10 @@
         "K-37",
         "K-38",
         "K-40",
-        "K-42"
+        "K-42",
+        "P-17"
       ],
-      "origin": "approved study"
+      "origin": "rebuilt in revision 2"
     },
     {
       "id": "C-07",
@@ -293,12 +303,12 @@
         "surface",
         "ink",
         "type-mono",
-        "control-width",
-        "size-control"
+        "rule",
+        "radius-card"
       ],
       "states": {
         "default": "Link left, filled button right.",
-        "success": "The label reads K-02 for 2 seconds. The button keeps its width, so nothing moves.",
+        "success": "The label reads K-02 for 2 seconds. The button is wide enough for both labels, so nothing moves.",
         "failed": "The label reads K-41, the link is selected and the message shows below.",
         "offline": "No change. Copying is local."
       },
@@ -334,7 +344,7 @@
       ],
       "tokens": [
         "ink",
-        "surface",
+        "bg-2",
         "line-bar",
         "type-small"
       ],
@@ -362,7 +372,6 @@
       "name": "Columns and steps",
       "classes": [
         "columns",
-        "columns-strong",
         "numeral"
       ],
       "purpose": "Three short points side by side.",
@@ -372,20 +381,19 @@
         "sentence"
       ],
       "tokens": [
-        "rule",
-        "rule-strong",
         "accent",
         "type-heading",
         "type-label",
-        "space-6"
+        "space-8",
+        "space-10"
       ],
       "states": {
-        "steps": "An ordered list with serif numerals and a hairline above.",
-        "how it works": "No numerals and a heavy rule above."
+        "steps": "An ordered list with green numerals.",
+        "what you get": "No numerals."
       },
       "accessibility": "Steps are an ordered list with the numerals hidden from screen readers, because the list already counts.",
-      "smallScreens": "The columns become rows split by hairlines.",
-      "never": "Never let text touch a divider: the study did, in columns two and three.",
+      "smallScreens": "The columns become rows, 32 px apart.",
+      "never": "Never put a divider between the columns: 40 px of space does the job.",
       "stage07States": [
         "ST-02-01"
       ],
@@ -407,31 +415,29 @@
     },
     {
       "id": "C-10",
-      "name": "Assistants strip",
+      "name": "Assistant tiles",
       "classes": [
-        "strip",
-        "end",
-        "strip-inline"
+        "tiles"
       ],
       "purpose": "Names the assistants and leads to the steps for each.",
       "parts": [
-        "lead-in",
-        "list of links",
-        "link to all steps",
-        "limits line"
+        "one tile for each assistant"
       ],
       "tokens": [
-        "rule",
+        "bg-2",
         "ink",
         "accent",
-        "type-small"
+        "type-action",
+        "space-18",
+        "radius-control"
       ],
       "states": {
-        "default": "One line.",
-        "hover": "The underline darkens."
+        "default": "Five equal tiles, each with a small arrow.",
+        "hover": "An ink outline.",
+        "focus": "The standard ring."
       },
-      "accessibility": "A real list with role list, because Safari drops the role when bullets are removed.",
-      "smallScreens": "The names wrap and the last link moves below.",
+      "accessibility": "A real list with role list, because Safari drops the role when bullets are removed. The whole tile is the link. The arrow is hidden from screen readers.",
+      "smallScreens": "Two to a row.",
       "never": "Never add an assistant's logo. No rights are recorded.",
       "stage07States": [
         "ST-02-02"
@@ -453,44 +459,50 @@
       "name": "Section",
       "classes": [
         "section",
-        "stack",
-        "section-pad"
+        "section-head",
+        "more"
       ],
-      "purpose": "A full-width part of a page with one heading.",
+      "purpose": "One group of content with a heading and, where there is more, a link that opens all of it.",
       "parts": [
         "heading",
-        "text",
-        "content"
+        "link to see all",
+        "content",
+        "button for more rows"
       ],
       "tokens": [
-        "rule",
         "space-10",
+        "space-6",
         "space-8",
-        "space-3"
+        "space-1"
       ],
       "states": {
-        "default": "40 px above and below, hairline at the end."
+        "default": "Heading left, link right. The link says how many it opens."
       },
       "accessibility": "Starts with a heading. A heading reached by a link carries tabindex -1 and takes focus.",
-      "smallScreens": "The space shrinks to 32 px.",
-      "never": "Never use a card.",
+      "smallScreens": "The link drops below a long heading. The space shrinks to 32 px.",
+      "never": "Never show part of a list without a link to the rest of it.",
       "stage07States": [
         "ST-02-01"
       ],
       "copy": [
         "K-57",
         "K-58",
-        "K-66",
-        "K-67",
-        "K-68"
+        "K-137",
+        "P-01",
+        "P-06",
+        "P-11",
+        "P-12",
+        "P-13",
+        "P-14",
+        "P-15"
       ],
-      "origin": "approved study"
+      "origin": "rebuilt in revision 2"
     },
     {
       "id": "C-12",
-      "name": "Band",
+      "name": "Note panel",
       "classes": [
-        "band"
+        "note"
       ],
       "purpose": "States a limit or a caution as part of the page, not as small print.",
       "parts": [
@@ -498,19 +510,19 @@
         "second sentence"
       ],
       "tokens": [
-        "bg-2",
-        "rule",
         "type-small",
-        "ink",
-        "muted"
+        "bg-2",
+        "radius-card",
+        "space-8"
       ],
       "states": {
         "homepage": "What Posivio will not do.",
-        "register and record": "What checked means."
+        "results and record": "What “matches the official page” means.",
+        "install page": "What you get, and what it is not."
       },
       "accessibility": "Plain paragraphs in reading order.",
       "smallScreens": "The two parts stack. Text rises to 15 px.",
-      "never": "Never let the band be dismissed.",
+      "never": "Never let the note be dismissed.",
       "stage07States": [
         "ST-02-01",
         "ST-05-01",
@@ -519,7 +531,8 @@
       "copy": [
         "K-04",
         "K-65",
-        "K-165"
+        "K-165",
+        "P-21"
       ],
       "origin": "approved study"
     },
@@ -530,7 +543,7 @@
         "field",
         "field-row"
       ],
-      "purpose": "Searches the register, from the homepage or the browse page.",
+      "purpose": "Searches the register from the homepage.",
       "parts": [
         "visible label",
         "field",
@@ -539,11 +552,13 @@
       ],
       "tokens": [
         "surface",
-        "ink",
         "muted",
         "size-control",
         "type-body",
-        "control-width"
+        "column",
+        "rule",
+        "ink",
+        "radius-control"
       ],
       "states": {
         "default": "Label above. The placeholder is an example, not a label.",
@@ -562,84 +577,206 @@
       "copy": [
         "K-07",
         "K-69",
-        "K-70",
-        "K-71"
+        "K-70"
       ],
       "origin": "approved study"
     },
     {
       "id": "C-14",
-      "name": "Toolbar",
+      "name": "Search bar",
       "classes": [
-        "toolbar",
-        "filter",
-        "count"
+        "searchbar"
       ],
-      "purpose": "Narrows and sorts the register, and says how many listings are left.",
+      "purpose": "The first thing on Browse, and the only control on it. One box finds a theme, a funder, a country, or a type such as “fellowships”.",
       "parts": [
-        "search field",
-        "type",
-        "scope",
-        "sort",
-        "passed-deadlines checkbox",
-        "Clear filters",
-        "count"
+        "labelled search field",
+        "filled Search button"
       ],
       "tokens": [
-        "rule",
         "surface",
-        "size-control-small",
-        "size-control",
+        "rule",
+        "type-lede",
         "type-meta",
-        "type-mono-small",
+        "radius-card",
+        "radius-small",
+        "space-14"
+      ],
+      "states": {
+        "default": "One outlined bar: the labelled field and the button.",
+        "Search pressed": "The page shows results.",
+        "nothing typed": "K-08 appears below and focus stays in the field.",
+        "focus": "The ring goes around the field.",
+        "how it matches": "Each word typed must begin a word in the listing, its type and place included, so “ngo” does not find “ongoing”. “Grants” also finds “grant”. Listings whose type or title matches come first."
+      },
+      "accessibility": "A form with role search. The field keeps its visible label. K-08 is tied to the field.",
+      "smallScreens": "The button drops below the field at full width.",
+      "never": "Never add menus or filters here: the owner removed them. Never put anything above it but the heading.",
+      "stage07States": [
+        "ST-05-01"
+      ],
+      "copy": [
+        "K-07",
+        "K-69",
+        "K-70",
+        "K-08"
+      ],
+      "origin": "new in revision 2; replaces the toolbar"
+    },
+    {
+      "id": "C-15",
+      "name": "Theme links",
+      "classes": [
+        "chips",
+        "chip"
+      ],
+      "purpose": "A way to start for someone who has nothing to type: on the homepage, and when a search finds nothing.",
+      "parts": [
+        "a quiet lead",
+        "six links"
+      ],
+      "tokens": [
+        "surface",
+        "accent",
+        "rule",
+        "type-meta",
+        "radius-small",
+        "space-8"
+      ],
+      "states": {
+        "default": "White with a thin outline.",
+        "hover": "The outline turns green.",
+        "focus": "The standard ring."
+      },
+      "accessibility": "Links, not buttons: each has its own address.",
+      "smallScreens": "They wrap.",
+      "never": "Never show them on Browse before a search: the owner wants only the search and what is new there.",
+      "stage07States": [
+        "ST-04-01",
+        "ST-04-02"
+      ],
+      "copy": [
+        "K-71",
+        "K-72",
+        "K-73",
+        "K-74",
+        "K-75",
+        "K-76",
+        "K-77"
+      ],
+      "origin": "approved study; outlined in revision 2"
+    },
+    {
+      "id": "C-16",
+      "name": "Cards",
+      "classes": [
+        "cards",
+        "card",
+        "card-top",
+        "card-link",
+        "facts"
+      ],
+      "purpose": "A few listings to compare without opening them.",
+      "parts": [
+        "type, and the opening date or the scope",
+        "title",
+        "organisation",
+        "deadline",
+        "funding",
+        "check status"
+      ],
+      "tokens": [
+        "surface",
+        "bg-2",
+        "rule",
+        "rule-soft",
+        "radius-card",
+        "space-5",
+        "space-6",
+        "type-label",
+        "type-subheading"
+      ],
+      "states": {
+        "default": "White with a soft edge. Deadline and funding sit side by side at the foot, on one line across a row of cards.",
+        "hover": "The edge darkens and the title underlines. Nothing lifts or moves.",
+        "focus": "The ring goes around the whole card.",
+        "gap": "The missing fact says so, in the quiet colour."
+      },
+      "accessibility": "An article with a heading. The title is the only link and covers the card, so a screen reader hears one link and not the whole card.",
+      "smallScreens": "One to a row.",
+      "never": "Never add a shadow, a badge or a lift on hover: the owner rejected those in stage 06. Never use cards for a full list; the table compares better. Never leave out a deadline or an amount because it is missing.",
+      "stage07States": [],
+      "copy": [
+        "K-140",
+        "K-141",
+        "K-13",
+        "K-157",
+        "P-07",
+        "P-08",
+        "P-19"
+      ],
+      "origin": "new in revision 2, at the owner’s request; DESIGN.md had removed cards"
+    },
+    {
+      "id": "C-17",
+      "name": "Results view",
+      "classes": [
+        "start",
+        "results",
+        "results-bar",
+        "count"
+      ],
+      "purpose": "What Browse becomes once the visitor has searched.",
+      "parts": [
+        "count",
+        "how many passed deadlines are left out, and a button to show them"
+      ],
+      "tokens": [
+        "type-label",
+        "type-meta",
+        "muted",
         "accent"
       ],
       "states": {
-        "default": "Passed deadlines hidden.",
+        "arrival": "The search and three new opportunities show. This does not.",
+        "after a search, or the link to every listing": "The new opportunities give way to the count and the list. The address keeps the search, so it can be shared and the Back button works.",
+        "passed deadlines": "Left out, with their number and a button that brings them in, last in the list.",
         "changed": "The count updates at once and is announced once.",
-        "without scripts": "Replaced by one sentence; every listing is shown."
+        "without scripts": "The search bar goes, P-16 says why, and every listing is on the page."
       },
-      "accessibility": "Every menu has a visible label. The count is a polite status region.",
-      "smallScreens": "Search first, then the filters wrap. Menus grow to 44 px with 16 px text.",
-      "never": "Never apply a filter without showing it here.",
+      "accessibility": "The count is a polite status region.",
+      "smallScreens": "The count, then the passed deadlines on the next line.",
+      "never": "Never leave listings out without saying how many. Never show the new opportunities beside results.",
       "stage07States": [
         "ST-05-01",
         "ST-05-05",
         "ST-05-09"
       ],
       "copy": [
-        "K-117",
-        "K-124",
-        "K-130",
-        "K-133",
-        "K-134",
-        "K-135",
         "K-12",
         "K-14",
-        "K-136",
-        "K-164"
+        "K-134",
+        "K-163",
+        "P-16"
       ],
-      "origin": "approved study"
+      "origin": "new in revision 2; the type, scope and order menus, the checkbox and Clear filters are gone, as the owner asked"
     },
     {
-      "id": "C-15",
+      "id": "C-18",
       "name": "Register",
       "classes": [
         "register",
         "row-title",
         "row-text",
-        "meta",
+        "kind",
         "amount",
-        "date",
-        "more"
+        "date"
       ],
       "purpose": "The list of listings, as a table.",
       "parts": [
         "caption",
         "column heads",
-        "kind line",
         "title",
-        "organisation",
+        "kind line with the organisation",
         "description",
         "status line",
         "amount",
@@ -647,26 +784,30 @@
         "open link"
       ],
       "tokens": [
-        "rule",
-        "rule-strong",
-        "row-wash",
+        "rule-soft",
+        "surface",
         "bg-2",
-        "type-row-title",
-        "type-small",
+        "radius-card",
+        "type-subheading",
+        "type-body",
         "type-meta",
-        "type-amount",
-        "type-mono-small",
-        "measure-row"
+        "ink",
+        "ink-2",
+        "muted",
+        "space-5",
+        "space-6"
       ],
       "states": {
-        "default": "Two-pixel rule under the heads, hairlines between rows, every second row tinted.",
-        "hover": "The row ground becomes bg-2 and the title underlines.",
-        "gap": "The cell says what is missing and why. No cell is empty.",
+        "default": "A rounded table with a soft line between listings. The title is the only bold thing in a listing.",
+        "in results": "30 listings at a time, with description and status.",
+        "more rows": "Show more listings adds 30 and moves focus to the first new title.",
+        "hover": "The row turns light grey and the title underlines.",
+        "gap": "The cell says what is missing and why, in the quiet colour. No cell is empty.",
         "closed": "The date stays, with K-151 beneath. The row sorts last.",
-        "long text": "Titles and organisations wrap in full. A description is cut to two lines on wide screens, at a word."
+        "long text": "Titles and organisations wrap in full. A description is cut to about 120 characters, at a word."
       },
       "accessibility": "A real table with scope on every head. It also carries table, row, columnheader and cell roles, because some browsers drop them once rows become blocks.",
-      "smallScreens": "Each row becomes a block and each cell shows its column name. The column heads stay in the accessibility tree.",
+      "smallScreens": "Each listing becomes a block: title, kind line, description and status across the full width, then amount and deadline side by side under their column names, then the link. The column heads stay in the accessibility tree.",
       "never": "Never drop a row because a field is missing. Never cut the amount or the date.",
       "stage07States": [
         "ST-05-01",
@@ -686,15 +827,22 @@
         "K-152",
         "K-153",
         "K-156",
-        "K-157"
+        "K-157",
+        "K-119",
+        "K-120",
+        "K-121",
+        "K-122",
+        "K-123",
+        "K-126",
+        "K-127",
+        "K-128"
       ],
       "origin": "approved study"
     },
     {
-      "id": "C-16",
-      "name": "Kind line and tags",
+      "id": "C-19",
+      "name": "Tags",
       "classes": [
-        "kind",
         "tags",
         "tag",
         "tag-scope"
@@ -702,24 +850,25 @@
       "purpose": "Says what type of listing it is and where it applies.",
       "parts": [
         "type",
-        "scope"
+        "scope",
+        "organisation in the register"
       ],
       "tokens": [
-        "muted",
+        "surface",
+        "bg-2",
+        "ink-2",
         "accent",
-        "accent-soft",
-        "rule",
-        "type-label"
+        "type-meta",
+        "radius-small"
       ],
       "states": {
-        "register": "One plain line above the title: type, then scope.",
-        "record": "Two square tags under the organisation. Scope is green, type is plain."
+        "record": "Two tags above the title. Scope has a green outline, type is plain.",
+        "card": "The type, on light grey."
       },
       "accessibility": "Text only. Not a control, so it takes no focus.",
       "smallScreens": "Tags wrap.",
-      "never": "Never use tags in the register: DESIGN.md revision 3 replaced them there.",
+      "never": "Never use tags in the table: DESIGN.md revision 3 replaced them there with one quiet line.",
       "stage07States": [
-        "ST-05-01",
         "ST-06-01"
       ],
       "copy": [
@@ -735,7 +884,7 @@
       "origin": "approved study"
     },
     {
-      "id": "C-17",
+      "id": "C-20",
       "name": "Status line",
       "classes": [
         "status",
@@ -743,10 +892,10 @@
         "marker-checked",
         "marker-caution"
       ],
-      "purpose": "Says whether a person has checked the listing.",
+      "purpose": "Says whether the listing has been checked, how, and when.",
       "parts": [
         "marker",
-        "bold state",
+        "state",
         "what to do"
       ],
       "tokens": [
@@ -754,14 +903,17 @@
         "accent",
         "muted",
         "warn",
-        "ink",
-        "type-small"
+        "type-small",
+        "ink-2"
       ],
       "states": {
-        "checked": "Solid green circle. Shown only when the record holds a check date.",
+        "matches the official page": "Solid green circle and the date. A program found the deadline and amount equal to the official government page. The words never say that a person checked it.",
+        "checked by a person": "Solid green circle and the date. Shown only when the record holds a person's review. None does yet.",
         "not yet checked": "Open ring.",
         "caution": "Solid amber diamond: a rolling deadline, or a link that goes to a public listing.",
-        "unknown value": "Falls back to the open ring with K-16."
+        "unknown value": "Falls back to the open ring with K-16.",
+        "in the full list": "The whole sentence, in every listing.",
+        "in a card": "Only the opening words: “Matches the official page” with its date, or “Not yet checked”. The full advice stands on every record."
       },
       "accessibility": "The words always say the state. The markers differ in shape as well as colour and are hidden from screen readers.",
       "smallScreens": "No change.",
@@ -777,34 +929,39 @@
         "K-158",
         "K-159",
         "K-160",
-        "K-184"
+        "K-184",
+        "P-08",
+        "P-18",
+        "P-19"
       ],
       "origin": "approved study; the broken outline became a plain ring because it looked like a loading spinner, and caution became a diamond because amber and green dots look alike in greyscale"
     },
     {
-      "id": "C-18",
+      "id": "C-21",
       "name": "Empty block",
       "classes": [
         "empty"
       ],
       "purpose": "Replaces the table when nothing matches.",
       "parts": [
-        "message",
-        "way back",
-        "outline button"
+        "what was searched for",
+        "matches with passed deadlines, if any, and a button to show them",
+        "what can be typed",
+        "the six themes",
+        "a link to every listing"
       ],
       "tokens": [
-        "rule",
         "type-subheading",
-        "space-10"
+        "space-10",
+        "bg-2",
+        "radius-card"
       ],
       "states": {
-        "no match for a term": "Names the term.",
-        "no match for filters": "K-15.",
-        "matches hidden": "Adds how many are hidden and a button to show them."
+        "no match": "Names the search, says what can be typed, and offers the themes and every listing.",
+        "matches hidden": "First says how many have a passed deadline, with a button to show them."
       },
       "accessibility": "Announced through the count's status region.",
-      "smallScreens": "No change.",
+      "smallScreens": "The padding shrinks.",
       "never": "Never show an empty table.",
       "stage07States": [
         "ST-04-05",
@@ -812,15 +969,16 @@
       ],
       "copy": [
         "K-11",
-        "K-15",
-        "K-161",
+        "K-08",
+        "K-71",
         "K-162",
-        "K-163"
+        "K-163",
+        "P-06"
       ],
       "origin": "new: stage 07 described it, no study drew it"
     },
     {
-      "id": "C-19",
+      "id": "C-22",
       "name": "Breadcrumb",
       "classes": [
         "crumbs"
@@ -832,7 +990,6 @@
         "title"
       ],
       "tokens": [
-        "rule",
         "muted",
         "accent",
         "type-meta",
@@ -854,41 +1011,44 @@
       "origin": "approved study"
     },
     {
-      "id": "C-20",
+      "id": "C-23",
       "name": "Record",
       "classes": [
         "record",
         "record-head",
         "record-part",
-        "tip",
         "panel"
       ],
       "purpose": "One listing in full.",
       "parts": [
-        "title, organisation, tags and description",
-        "eligibility",
-        "tips",
-        "themes",
-        "record panel with the filled link"
+        "tags",
+        "title and organisation",
+        "description",
+        "eligibility, tips and themes",
+        "panel of facts with the one action",
+        "three more of the same type"
       ],
       "tokens": [
-        "rule",
-        "rule-strong",
+        "side",
+        "rule-soft",
+        "surface",
+        "radius-card",
         "type-title",
         "type-lede",
-        "type-row-title",
-        "type-mono",
-        "accent",
-        "space-14"
+        "type-label",
+        "type-meta",
+        "type-heading",
+        "muted",
+        "space-18"
       ],
       "states": {
-        "default": "Story left, facts right.",
+        "default": "Story left, facts right. The panel holds the deadline, the amount, the status, the one filled button and the check block, and stays in view while the story scrolls.",
         "gap": "Each missing fact says so in place.",
         "closed": "The date stays, the status reads K-173 and the calendar link goes.",
         "no such listing": "The not-found page uses title, text and link."
       },
-      "accessibility": "The panel is a definition list. The story comes first in reading order.",
-      "smallScreens": "One column, story first.",
+      "accessibility": "The panel is a complementary region with a hidden heading and a definition list. It follows the title and description in reading order.",
+      "smallScreens": "One column: title and description, then the panel, then the rest.",
       "never": "Never show a second filled button here.",
       "stage07States": [
         "ST-06-01",
@@ -917,7 +1077,7 @@
       "origin": "approved study"
     },
     {
-      "id": "C-21",
+      "id": "C-24",
       "name": "Check block",
       "classes": [
         "check",
@@ -936,11 +1096,13 @@
         "rule",
         "ink",
         "ink-2",
-        "type-small"
+        "type-small",
+        "radius-control"
       ],
       "states": {
-        "not yet checked": "Amber ground and outline, open ring. Every listing today.",
-        "checked": "Band ground, solid green marker, with the date."
+        "not yet checked": "Amber ground and outline, open ring.",
+        "matches the official page": "Grey ground, solid green marker and the date. Says what was compared and what was not.",
+        "checked by a person": "The same, with K-19. No record has one yet."
       },
       "accessibility": "Text first; the shape and the ground repeat it.",
       "smallScreens": "Text rises to 15 px.",
@@ -951,37 +1113,46 @@
       "copy": [
         "K-19",
         "K-187",
-        "K-188"
+        "K-188",
+        "P-20"
       ],
       "origin": "approved study"
     },
     {
-      "id": "C-22",
+      "id": "C-25",
       "name": "Assistant steps",
       "classes": [
+        "assistants",
         "assistant"
       ],
-      "purpose": "The install steps for one assistant.",
+      "purpose": "The visitor picks an assistant and sees only its steps.",
       "parts": [
-        "name",
+        "one row for each assistant",
         "limits",
-        "numbered steps",
-        "code block"
+        "steps"
       ],
       "tokens": [
-        "rule",
+        "surface",
+        "rule-soft",
+        "bg-2",
         "accent",
         "type-subheading",
+        "radius-card",
         "space-6"
       ],
       "states": {
-        "default": "Limits come before the steps."
+        "default": "Claude is open. The rest are closed.",
+        "another is opened": "Its steps show and the open one closes.",
+        "arriving from a link": "A link that names an assistant opens that one and moves focus to it.",
+        "in each": "Limits come before the steps.",
+        "without scripts": "Still works: the browser does the opening."
       },
-      "accessibility": "The name is a heading. The steps are an ordered list.",
-      "smallScreens": "No change: one column at every width.",
-      "never": "Never number the assistants themselves; a visitor needs only one.",
+      "accessibility": "Native details and summary, so the keyboard and screen readers already know it. The steps are an ordered list.",
+      "smallScreens": "No change.",
+      "never": "Never number the assistants themselves; a visitor needs only one. Never hide a limit outside the steps it applies to.",
       "stage07States": [
-        "ST-03-01"
+        "ST-03-01",
+        "ST-02-02"
       ],
       "copy": [
         "K-84",
@@ -989,12 +1160,13 @@
         "K-85",
         "K-86",
         "K-87",
-        "K-88"
+        "K-88",
+        "P-10"
       ],
-      "origin": "replaces the study's step grid, which scrolled sideways at 390 px"
+      "origin": "rebuilt in revision 2 from a long page of every assistant’s steps"
     },
     {
-      "id": "C-23",
+      "id": "C-26",
       "name": "Code block",
       "classes": [
         "code-block"
@@ -1006,11 +1178,10 @@
       ],
       "tokens": [
         "bg-2",
-        "rule",
-        "accent",
-        "line-bar",
         "type-mono-small",
-        "control-width"
+        "rule-soft",
+        "space-3",
+        "radius-control"
       ],
       "states": {
         "default": "A long line scrolls inside its own box.",
@@ -1032,7 +1203,86 @@
       "origin": "approved study"
     },
     {
-      "id": "C-24",
+      "id": "C-27",
+      "name": "Example",
+      "classes": [
+        "example",
+        "ask",
+        "answer"
+      ],
+      "purpose": "Shows what asking looks like, with real listings.",
+      "parts": [
+        "a question",
+        "three listings with their dates",
+        "a line that calls it an example"
+      ],
+      "tokens": [
+        "surface",
+        "rule-soft",
+        "accent-soft",
+        "type-body",
+        "type-subheading",
+        "radius-card",
+        "space-3",
+        "space-6"
+      ],
+      "states": {
+        "default": "The question sits right, like a sent message. The answer is the first three listings that the connector finds for it.",
+        "gap": "A listing without a date says so.",
+        "on the install page": "The question alone."
+      },
+      "accessibility": "A paragraph and a list. The words say it is an example.",
+      "smallScreens": "The date moves under the name.",
+      "never": "Never write an answer that the connector would not give. Never show an assistant’s logo or copy its screen.",
+      "stage07States": [],
+      "copy": [
+        "K-105",
+        "K-106",
+        "K-152",
+        "K-153",
+        "P-09"
+      ],
+      "origin": "new in revision 2"
+    },
+    {
+      "id": "C-28",
+      "name": "Door",
+      "classes": [
+        "door"
+      ],
+      "purpose": "The way in for someone without an assistant.",
+      "parts": [
+        "lead",
+        "heading",
+        "text",
+        "search field",
+        "theme links"
+      ],
+      "tokens": [
+        "wash-1",
+        "wash-2",
+        "radius-card",
+        "space-14",
+        "space-10"
+      ],
+      "states": {
+        "default": "The page-top gradient again, so the last thing on the homepage is as clear as the first."
+      },
+      "accessibility": "A section with a heading.",
+      "smallScreens": "The padding shrinks.",
+      "never": "Never use a filled button here: the page already has one.",
+      "stage07States": [
+        "ST-04-01"
+      ],
+      "copy": [
+        "K-66",
+        "K-67",
+        "K-68"
+      ],
+      "origin": "approved study; given a ground in revision 2"
+    },
+    {
+      "id": "C-29",
       "name": "Footer",
       "classes": [
         "footer"
@@ -1042,12 +1292,11 @@
         "one sentence"
       ],
       "tokens": [
-        "rule-strong",
         "type-small",
         "muted"
       ],
       "states": {
-        "default": "Heavy rule above."
+        "default": "One sentence. No line above it."
       },
       "accessibility": "The page's only contentinfo landmark.",
       "smallScreens": "Text rises to 15 px.",

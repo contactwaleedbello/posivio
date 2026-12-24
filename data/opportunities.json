@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-16",
+  "updated_at": "2026-12-24",
   "note": "Community + collected dataset. Verify deadlines and eligibility on the official portal before applying.",
   "opportunities": [
     {
@@ -2084,7 +2084,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364380",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "national-estuarine-research-reserve-system-nerrs-land-acquisition-and-construction-program-for-fiscal-year-2027",
@@ -2114,7 +2123,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364383",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "fy-2026-competitive-funding-opportunity-accelerating-innovative-mobility-program",
@@ -2138,7 +2156,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364376",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "ojp-fy-2026-special-attorneys-program-round-13",
@@ -2162,7 +2189,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364375",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "preventive-health-and-health-services-block-grant-2027",
@@ -3100,7 +3136,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364378",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "integrated-viral-hepatitis-surveillance-testing-treatment-and-prevention-programs-for-health-departments-ivh-sttp",
@@ -3122,13 +3167,22 @@
       ],
       "deadline": "2027-02-16",
       "application_link": "https://www.grants.gov/search-results-detail/362731",
-      "funding_amount": null,
+      "funding_amount": "~$450,000,000 in total (estimated)",
       "tips": [],
       "tags": [],
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/362731",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "nea-grants-for-arts-projects-1-fy-2028",
@@ -3150,7 +3204,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364363",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "nea-research-labs-fy-2028",
@@ -3172,7 +3235,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364365",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "nea-research-grants-in-the-arts-fy-2028",
@@ -3194,7 +3266,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/364364",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "field-initiated-projects-program-research",
@@ -3223,7 +3304,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/363972",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "field-initiated-projects-program-development",
@@ -3252,7 +3342,16 @@
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/363971",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "hiv-care-grant-program-part-b-states-territories-formula-and-aids-drug-assistance-program-formula-and-aids-drug-assistance-program-supplemental-awards-pacific-islands-jurisdictions",
@@ -3270,13 +3369,22 @@
       ],
       "deadline": "2027-02-08",
       "application_link": "https://www.grants.gov/search-results-detail/363275",
-      "funding_amount": "~$300,000 (estimated)",
+      "funding_amount": "~$300,000 in total (estimated)",
       "tips": [],
       "tags": [],
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/363275",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "hiv-care-grant-program-part-b-states-territories-formula-and-aids-drug-assistance-program-formula-and-aids-drug-assistance-program-supplemental-awards",
@@ -3295,13 +3403,22 @@
       ],
       "deadline": "2027-02-08",
       "application_link": "https://www.grants.gov/search-results-detail/363160",
-      "funding_amount": "~$1,172,700,000 (estimated)",
+      "funding_amount": "~$1,172,700,000 in total (estimated)",
       "tips": [],
       "tags": [],
       "source": "https://api.grants.gov",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://www.grants.gov/search-results-detail/363160",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "connect-fund",
@@ -3325,7 +3442,7 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "closed"
     },
     {
       "id": "trees-woodlands-and-forestry-woodland-creation-planning-grant",
@@ -3341,7 +3458,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector"
       ],
-      "deadline": "2030-04-01",
+      "deadline": "2030-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/trees-woodlands-and-forestry---woodland-creation-planning-grant-1",
       "funding_amount": "£1,500 to £30,500",
       "tips": [],
@@ -3349,7 +3466,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/trees-woodlands-and-forestry---woodland-creation-planning-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2015-12-01"
+      }
     },
     {
       "id": "england-woodland-creation-offer-ewco",
@@ -3365,7 +3491,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2030-04-01",
+      "deadline": "2030-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/england-woodland-creation-offer-ewco-1",
       "funding_amount": "£4,000 to £2 million",
       "tips": [],
@@ -3373,7 +3499,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/england-woodland-creation-offer-ewco-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2021-06-01"
+      }
     },
     {
       "id": "international-travel-award-scheme-for-the-biological-sciences-grant",
@@ -3397,7 +3532,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/international-travel-award-scheme-for-the-biological-sciences-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2021-10-21"
+      }
     },
     {
       "id": "boiler-upgrade-scheme",
@@ -3413,7 +3557,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Private Sector"
       ],
-      "deadline": "2027-12-31",
+      "deadline": "2029-12-30",
       "application_link": "https://find-government-grants.service.gov.uk/grants/boiler-upgrade-scheme-1",
       "funding_amount": "£5,000 to £7,500",
       "tips": [],
@@ -3421,7 +3565,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/boiler-upgrade-scheme-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2022-05-23"
+      }
     },
     {
       "id": "commissioned-rehabilitative-services-general-grant-scheme",
@@ -3445,7 +3598,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/commissioned-rehabilitative-services-general-grant-scheme-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2022-07-22"
+      }
     },
     {
       "id": "canada-fund-for-local-initiatives-community-projects-in-the-solomon-islands",
@@ -4612,7 +4774,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?skip=0&limit=10",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/workplace-charging-scheme-2",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2022-04-01"
+      }
     },
     {
       "id": "business-support-for-scotland",
@@ -4636,7 +4807,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/business-support-for-scotland",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2022-09-23"
+      }
     },
     {
       "id": "national-highways-lorry-parking-facilities-improvements-scheme",
@@ -4660,7 +4840,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/national-highways-lorry-parking-facilities-improvements-scheme-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-03-06"
+      }
     },
     {
       "id": "uk-global-screen-fund-international-business-development",
@@ -4684,7 +4873,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-business-development-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-04-01"
+      }
     },
     {
       "id": "uk-global-screen-fund-international-co-production",
@@ -4708,7 +4906,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-co-production-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-04-01"
+      }
     },
     {
       "id": "uk-global-screen-fund-international-distribution-p-a-support",
@@ -4732,7 +4939,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-international-distribution-pa-support-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-04-01"
+      }
     },
     {
       "id": "uk-global-screen-fund-international-distribution-festival-launch-support",
@@ -4756,7 +4972,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-international-distribution-festival-launch-support-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-04-01"
+      }
     },
     {
       "id": "cladding-safety-scheme",
@@ -4780,7 +5005,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/cladding-safety-scheme-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2023-07-24"
+      }
     },
     {
       "id": "the-life-sciences-innovative-manufacturing-fund-lsimf",
@@ -4804,7 +5038,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=2",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/life-sciences-innovative-manufacturing-fund-lsimf-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2024-10-30"
+      }
     },
     {
       "id": "opportunities-for-the-advanced-research-and-invention-agency-aria",
@@ -4828,7 +5071,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/opportunities-for-the-advanced-research-and-invention-agency-aria-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-01-14"
+      }
     },
     {
       "id": "heat-network-efficiency-scheme-hnes",
@@ -4852,7 +5104,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/heat-network-efficiency-scheme-hnes-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-04-01"
+      }
     },
     {
       "id": "regional-improvement-for-standards-and-excellence-rise-school-improvement-grant",
@@ -4876,7 +5137,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/regional-improvement-for-standards-and-excellence-rise-school-improvement-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-06-06"
+      }
     },
     {
       "id": "electric-car-grant",
@@ -4900,7 +5170,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/electric-car-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-07-15"
+      }
     },
     {
       "id": "improve-animal-health-and-welfare",
@@ -4918,13 +5197,22 @@
       ],
       "deadline": "2027-06-19",
       "application_link": "https://find-government-grants.service.gov.uk/grants/improve-animal-health-and-welfare-1",
-      "funding_amount": "£10 to £1,000",
+      "funding_amount": null,
       "tips": [],
       "tags": [],
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/improve-animal-health-and-welfare-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-07-30"
+      }
     },
     {
       "id": "community-hub-bursaries",
@@ -4948,7 +5236,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/community-hub-bursaries-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-09-15"
+      }
     },
     {
       "id": "life-sciences-transformational-r-d-investment-fund-trif-pilot",
@@ -4972,7 +5269,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/life-sciences-transformational-rd-investment-fund-trif-pilot-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-09-25"
+      }
     },
     {
       "id": "spruce-site-assessment",
@@ -4996,7 +5302,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/spruce-site-assessment-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-10-01"
+      }
     },
     {
       "id": "music-export-growth-scheme",
@@ -5020,7 +5335,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/music-export-growth-scheme-megs-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-12-01"
+      }
     },
     {
       "id": "great-british-energy-gbe-supply-chain-fund-offshore-wind-and-networks",
@@ -5044,7 +5368,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=3",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/great-british-energy-supply-chain-fund-offshore-wind-and-networks-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2025-12-11"
+      }
     },
     {
       "id": "places-grants",
@@ -5060,7 +5393,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2027-04-01",
+      "deadline": "2027-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/places-grants-1",
       "funding_amount": "From £1,000 to £1 million",
       "tips": [],
@@ -5068,7 +5401,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/places-grants-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-04-01"
+      }
     },
     {
       "id": "people-and-research",
@@ -5084,7 +5426,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2027-04-01",
+      "deadline": "2027-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/people-and-research-1",
       "funding_amount": "From £250 to £300,000",
       "tips": [],
@@ -5092,7 +5434,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/people-and-research-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-04-01"
+      }
     },
     {
       "id": "uk-global-screen-fund-ukgsf-international-distribution-video-game-release-funding",
@@ -5108,7 +5459,7 @@
       "eligibility": [
         "Public Sector, Non-profit, Private Sector"
       ],
-      "deadline": "2029-04-01",
+      "deadline": "2029-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-international-distribution-video-game-release-funding-1",
       "funding_amount": "From £5,000 to £50,000",
       "tips": [],
@@ -5116,7 +5467,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-global-screen-fund-international-distribution-video-game-release-funding-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-04-01"
+      }
     },
     {
       "id": "forest-creation-grant",
@@ -5132,7 +5492,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2027-02-01",
+      "deadline": "2027-01-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/forest-creation-grant-1",
       "funding_amount": "From £1,500 to £1 million",
       "tips": [],
@@ -5140,7 +5500,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/forest-creation-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-04-01"
+      }
     },
     {
       "id": "plug-in-wheelchair-accessible-vehicle-grant",
@@ -5156,7 +5525,7 @@
       "eligibility": [
         "Personal / Individual, Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2027-04-06",
+      "deadline": "2027-04-05",
       "application_link": "https://find-government-grants.service.gov.uk/grants/plug-in-wheelchair-accessible-vehicle-grant-1",
       "funding_amount": "From £1 to £2,500",
       "tips": [],
@@ -5164,7 +5533,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/plug-in-wheelchair-accessible-vehicle-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-04-06"
+      }
     },
     {
       "id": "bbsrc-standard-research-grant-applicant-led-mode-grant",
@@ -5188,7 +5566,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/bbsrc-standard-research-grant-applicant-led-mode-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-01"
+      }
     },
     {
       "id": "bbsrc-new-investigator-award-applicant-led-mode-grant",
@@ -5212,7 +5599,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/bbsrc-new-investigator-award-applicant-led-mode-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-01"
+      }
     },
     {
       "id": "heritage-at-risk-capital-fund",
@@ -5228,7 +5624,7 @@
       "eligibility": [
         "Public Sector, Non-profit, Private Sector, Local authority"
       ],
-      "deadline": "2030-04-01",
+      "deadline": "2030-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/heritage-at-risk-capital-fund-1",
       "funding_amount": "From £100,000 to £1 million",
       "tips": [],
@@ -5236,7 +5632,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/heritage-at-risk-capital-fund-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-20"
+      }
     },
     {
       "id": "places-of-worship-renewal-fund",
@@ -5252,7 +5657,7 @@
       "eligibility": [
         "Non-profit, Private Sector"
       ],
-      "deadline": "2030-04-01",
+      "deadline": "2030-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/places-of-worship-renewal-fund-1",
       "funding_amount": "From £10,000 to £1 million",
       "tips": [],
@@ -5260,7 +5665,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/places-of-worship-renewal-fund-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-20"
+      }
     },
     {
       "id": "heritage-revival-fund",
@@ -5276,7 +5690,7 @@
       "eligibility": [
         "Non-profit"
       ],
-      "deadline": "2030-04-01",
+      "deadline": "2030-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/heritage-revival-fund-1",
       "funding_amount": "From £5,000 to £500,000",
       "tips": [],
@@ -5284,7 +5698,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=4",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/heritage-revival-fund-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-20"
+      }
     },
     {
       "id": "mathematical-sciences-early-independence-fellowship",
@@ -5308,7 +5731,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/mathematical-sciences-early-independence-fellowship-fellowship-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-05-21"
+      }
     },
     {
       "id": "poultry-biosecurity-review",
@@ -5332,7 +5764,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/poultry-biosecurity-review-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-06-02"
+      }
     },
     {
       "id": "visa-fees-reimbursement-scheme-for-scale-ups",
@@ -5356,7 +5797,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/visa-fees-reimbursement-scheme-for-scale-ups-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-06-09"
+      }
     },
     {
       "id": "youth-jobs-grant",
@@ -5380,7 +5830,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/youth-jobs-grant-2",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-06-30"
+      }
     },
     {
       "id": "cynllun-grant-technoleg-di-wifr-uwch",
@@ -5404,7 +5863,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/cynllun-grant-technoleg-di-wifr-uwch-uchelgais-gogledd-cymru---datganiad-o-ddiddordeb-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-06-30"
+      }
     },
     {
       "id": "ambition-north-wales-advanced-wireless-grant-scheme-eoi",
@@ -5428,7 +5896,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ambition-north-wales-advanced-wireless-grant-scheme---eoi-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-06-30"
+      }
     },
     {
       "id": "transferable-audio-visual-equipment-on-rail-replacement-coaches",
@@ -5444,7 +5921,7 @@
       "eligibility": [
         "Private Sector"
       ],
-      "deadline": "2026-12-18",
+      "deadline": "2027-03-31",
       "application_link": "https://find-government-grants.service.gov.uk/grants/transferable-audio-visual-equipment-on-rail-replacement-coaches-1",
       "funding_amount": "From £1 to £99,999",
       "tips": [],
@@ -5452,7 +5929,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/transferable-audio-visual-equipment-on-rail-replacement-coaches-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-07-06"
+      }
     },
     {
       "id": "cynllun-grant-gwella-asedau-sector-cyhoeddus-4g-uchelgais-gogledd-cymru-mod",
@@ -5500,7 +5986,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=5",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ambition-north-wales-4g-public-sector-asset-improvement-grant-scheme---eoi-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-07-08"
+      }
     },
     {
       "id": "ahrc-catalyst-awards-applicant-led-mode-grant",
@@ -5524,7 +6019,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ahrc-catalyst-awards-applicant-led-mode-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-09-23"
+      }
     },
     {
       "id": "ahrc-standard-research-grant-applicant-led-mode-grant",
@@ -5548,7 +6052,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ahrc-standard-research-grant-applicant-led-mode-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-09-23"
+      }
     },
     {
       "id": "uk-space-agency-space-florida-space-innovation-partnership",
@@ -5572,7 +6085,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-space-agency--space-florida-space-innovation-partnership-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-09-29"
+      }
     },
     {
       "id": "eureka-collaborative-r-d-globalstars-japan-2027",
@@ -5596,7 +6118,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/eureka-collaborative-rd-globalstars-japan-2027-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-07"
+      }
     },
     {
       "id": "advancing-solutions-for-critical-mineral-production-and-recycling-grant",
@@ -5620,7 +6151,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/advancing-solutions-for-critical-mineral-production-and-recycling-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-14"
+      }
     },
     {
       "id": "esero-uk",
@@ -5636,7 +6176,7 @@
       "eligibility": [
         "Public Sector, Non-profit, Private Sector"
       ],
-      "deadline": "2027-01-24",
+      "deadline": "2027-01-23",
       "application_link": "https://find-government-grants.service.gov.uk/grants/esero-uk-1",
       "funding_amount": "From £1 to £4.5 million",
       "tips": [],
@@ -5644,7 +6184,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/esero-uk-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-14"
+      }
     },
     {
       "id": "knowledge-transfer-partnership-ktp-2026-2027-round-4",
@@ -5668,7 +6217,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/knowledge-transfer-partnership-ktp-2026---2027-round-4-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-19"
+      }
     },
     {
       "id": "mid-range-equipment-for-biosciences-research-alert-2026-grant",
@@ -5692,7 +6250,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/mid-range-equipment-for-biosciences-research-alert-2026-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-22"
+      }
     },
     {
       "id": "testing-and-validating-underground-hydrogen-storage-components",
@@ -5716,7 +6283,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=7",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/testing-and-validating-underground-hydrogen-storage-components-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-23"
+      }
     },
     {
       "id": "underground-hydrogen-storage-demonstrator-devex-support",
@@ -5740,7 +6316,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/underground-hydrogen-storage-demonstrator-devex-support-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-10-23"
+      }
     },
     {
       "id": "support-for-victims-and-survivors-of-child-sexual-abuse-fund-2027-2029",
@@ -5764,7 +6349,7 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "closed"
     },
     {
       "id": "international-placement-scheme-2027-other",
@@ -5788,7 +6373,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/international-placement-scheme-2027-other-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-02"
+      }
     },
     {
       "id": "investor-partnerships-national-materials-innovation-programme-1",
@@ -5812,7 +6406,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/investor-partnerships---national-materials-innovation-programme-1-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-02"
+      }
     },
     {
       "id": "doctoral-focal-award-chemical-threat-reduction-grant",
@@ -5836,7 +6439,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/doctoral-focal-award-chemical-threat-reduction-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-03"
+      }
     },
     {
       "id": "national-research-and-training-hub-electromagnetic-environment-grant",
@@ -5860,7 +6472,7 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "closed"
     },
     {
       "id": "uk-netherlands-co-innovation-for-quantum-technology-2026",
@@ -5884,7 +6496,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/uk-netherlands-co-innovation-for-quantum-technology-2026-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-03"
+      }
     },
     {
       "id": "drive35-scale-up-fund-drawdown-6",
@@ -5908,7 +6529,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/drive35-scale-up-fund-drawdown-6-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-04"
+      }
     },
     {
       "id": "esrc-applicant-led-grow-awards-grant",
@@ -5932,7 +6562,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/esrc-applicant-led-grow-awards-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-05"
+      }
     },
     {
       "id": "growth-roundtable-grant",
@@ -5956,7 +6595,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=8",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/growth-roundtable-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-05"
+      }
     },
     {
       "id": "esrc-applicant-led-explore-awards-grant",
@@ -5980,7 +6628,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/esrc-applicant-led-explore-awards-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-05"
+      }
     },
     {
       "id": "ukaea-foster-fusion-industrial-internship-scheme-cohort-2",
@@ -5996,7 +6653,7 @@
       "eligibility": [
         "Public Sector, Non-profit, Private Sector (UK universities or industry)"
       ],
-      "deadline": "2027-01-08",
+      "deadline": "2027-01-29",
       "application_link": "https://find-government-grants.service.gov.uk/grants/ukaeafoster-fusion-industrial-internship-scheme-cohort-2-1",
       "funding_amount": "£4,500 to £13,500",
       "tips": [],
@@ -6004,7 +6661,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ukaeafoster-fusion-industrial-internship-scheme-cohort-2-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-09"
+      }
     },
     {
       "id": "scaling-interoperable-v2x-bidirectional-charging",
@@ -6028,7 +6694,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/scaling-interoperable-v2x-bidirectional-charging-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-10"
+      }
     },
     {
       "id": "space-cluster-network-programme-north-west-space-cluster",
@@ -6052,7 +6727,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/space-cluster-network-programme--north-west-space-cluster-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-11"
+      }
     },
     {
       "id": "ukri-translation-mrc-impact-acceleration-awards-grant",
@@ -6076,7 +6760,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ukri-translation-mrc-impact-acceleration-awards-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-12"
+      }
     },
     {
       "id": "better-futures-fund-round-2-local-regional-funding",
@@ -6092,7 +6785,7 @@
       "eligibility": [
         "Non-profit, Private Sector"
       ],
-      "deadline": "2027-01-16",
+      "deadline": "2027-01-15",
       "application_link": "https://find-government-grants.service.gov.uk/grants/better-futures-fund-round-2-local-regional-funding-1",
       "funding_amount": "£155 million to £158.79 million",
       "tips": [],
@@ -6100,7 +6793,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/better-futures-fund-round-2-local-regional-funding-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-12"
+      }
     },
     {
       "id": "sdr-energetics",
@@ -6124,7 +6826,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/sdr-energetics-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-13"
+      }
     },
     {
       "id": "icure-exploit-fy-27-28-fy29-30",
@@ -6148,7 +6859,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/2620-icure-exploit-fy-2728---fy2930-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-16"
+      }
     },
     {
       "id": "wearables-and-observables-understanding-home-learning-environment",
@@ -6172,7 +6892,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=9",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/wearables-and-observables-understanding-home-learning-environment-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-11-17"
+      }
     },
     {
       "id": "engineering-biology-programme-mission-hubs",
@@ -6196,7 +6925,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/engineering-biology-programme-mission-hubs-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-08"
+      }
     },
     {
       "id": "astronomy-observation-and-theory-small-awards-2027",
@@ -6220,7 +6958,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/astronomy-observation-and-theory-small-awards-2027-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-09"
+      }
     },
     {
       "id": "astronomy-solar-and-planetary-small-awards-2027",
@@ -6244,7 +6991,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/astronomy-solar-and-planetary-small-awards-2027-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-09"
+      }
     },
     {
       "id": "ukri-r-d-missions-accelerator-programme-local-opportunity-lab-for-neet-young-people",
@@ -6268,7 +7024,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ukri-rd-missions-accelerator-programme-local-opportunity-lab-for-neet-young-people-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-10"
+      }
     },
     {
       "id": "engineering-biology-programme-foundational-technology-hubs",
@@ -6292,7 +7057,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/engineering-biology-programme-foundational-technology-hubs-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "ukri-research-on-research-security-hub",
@@ -6316,7 +7090,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/ukri-research-on-research-security-hub-grant-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-11"
+      }
     },
     {
       "id": "maritime-careers-awareness-grant-2026",
@@ -6340,7 +7123,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/maritime-careers-awareness-2026-2027-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-14"
+      }
     },
     {
       "id": "community-led-housing-pre-development-grant",
@@ -6364,7 +7156,16 @@
       "source": "https://find-government-grants.service.gov.uk/grants?page=12",
       "added_by": "collector",
       "added_at": "2026-12-16",
-      "status": "active"
+      "status": "active",
+      "official_check": {
+        "date": "2026-12-24",
+        "source": "https://find-government-grants.service.gov.uk/grants/community-led-housing---pre-development-fund-1",
+        "fields": [
+          "deadline",
+          "funding_amount"
+        ],
+        "opened": "2026-12-14"
+      }
     }
   ]
 }

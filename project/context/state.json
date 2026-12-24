@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "projectId": "posivio",
   "stage": 9,
-  "revision": 15,
-  "sequence": 41,
+  "revision": 17,
+  "sequence": 45,
   "status": "in_progress",
   "approvals": [
     {
@@ -284,41 +284,45 @@
     },
     {
       "stage": 8,
-      "revision": 14,
+      "revision": 16,
       "actor": "owner",
-      "timestamp": "2026-12-24T08:06:44Z",
+      "timestamp": "2026-12-24T15:56:37Z",
       "manifest": [
         {
           "path": "design/system/DESIGN-SYSTEM.md",
-          "sha256": "fe140a6b770cf510256dcc994776964a8b4c94df01297b2f59f398b4400a4e8a"
+          "sha256": "dca530e0c272f1715accc14303227ee9f87bfb5a1d00939b415d12a3c9736999"
         },
         {
           "path": "design/system/tokens.json",
-          "sha256": "66ad81e9f6ba72bd619f3da2accba720500478a0a39fb9a91a860db2cc060e27"
+          "sha256": "81e85e204a6a4b27ee32fab9742ac9e36d874731a60911e73c1e6db1e243734d"
         },
         {
           "path": "design/system/tokens.css",
-          "sha256": "9665454c584edd60bacf0dac1239a564cd96947f421ea281eaaf8b80f207b5b3"
+          "sha256": "84ee891ac1d2dcd3a8ecc29b841cbb61b7325923ab47e5fe2105c63661df97df"
         },
         {
           "path": "design/system/components.json",
-          "sha256": "31648470bebac96eb8a0899ea9e108a3added119c42e390cba582a402846155a"
+          "sha256": "87c21d69b792c2848f2392af06f217ebd196c5f6d47c3b4d51d08dc58fe88856"
         },
         {
           "path": "design/system/components.css",
-          "sha256": "f7e30f4cd0900c483876e13ecb26c71e5af0f9723243078fcfb2c72624f01d50"
+          "sha256": "700c441b5f58f91a9269270cb5d9a09c1a8bb873857211d22da895516528de36"
+        },
+        {
+          "path": "design/system/copy.json",
+          "sha256": "def5397cae74f4a94ec1a64f6e5d6e1a6323666afc31bd2586e07da7b252d182"
         },
         {
           "path": "design/system/contrast-pairs.json",
-          "sha256": "a672757e59cf8579c87a6ddfe6883014d7fd1502dd59220d58f08d55a0c52944"
+          "sha256": "e34a3cd14b0a5d54b456d271cd202a312ce89aa36f93838aabe7863ef6b48fe3"
         },
         {
           "path": "design/system/build.mjs",
-          "sha256": "4078534e17370eaf8916244eff03dcd379514a082d23f5641ca7cb7d3f3e906d"
+          "sha256": "27dd19bbf86cadad7a3029e0d58d52c444e0b3b5208f293bc534b1fca32173c7"
         },
         {
           "path": "design/system/verify.cjs",
-          "sha256": "c9713a6f5eee64d5aec5d986797e87024e31aa3e455cbe9a358604792ed022bf"
+          "sha256": "a9d35813341346b90ad9b1105f839df042f03d319e45acd385eb67987efe0715"
         },
         {
           "path": "design/DESIGN.md",
@@ -334,7 +338,7 @@
         },
         {
           "path": "publishing/linkedin/stage-08.md",
-          "sha256": "fcc25117b43f12b82c96ff555e0f8106be3b6d0a99ed5344fea1a40d80c70c2a"
+          "sha256": "ece526d7850cdd3ad929a8e9844abc7799171ea7596268166f2c2623ae326aeb"
         }
       ],
       "gateIds": [
@@ -2007,6 +2011,195 @@
       "expectedRevision": 14,
       "actor": "owner",
       "timestamp": "2026-12-24T08:06:44Z"
+    },
+    {
+      "type": "revise",
+      "expectedSequence": 41,
+      "expectedStage": 9,
+      "expectedRevision": 15,
+      "targetStage": 8,
+      "reason": "Owner asked for modern pages with a clearer order, cards and a normal-looking colour treatment with gradients; then for Browse without filters, showing only the search and the new opportunities until someone searches; then for the line about unchecked listings to be fixed or removed. product.json and experience.json are unchanged: AC-01b and AC-01c have an approved exception, and 17 new strings are in design/system/copy.json.",
+      "actor": "owner",
+      "timestamp": "2026-12-24T15:56:37Z"
+    },
+    {
+      "type": "close",
+      "expectedSequence": 42,
+      "expectedStage": 8,
+      "expectedRevision": 16,
+      "actor": "owner",
+      "timestamp": "2026-12-24T15:56:37Z",
+      "packet": {
+        "manifest": [
+          {
+            "path": "design/system/DESIGN-SYSTEM.md",
+            "sha256": "dca530e0c272f1715accc14303227ee9f87bfb5a1d00939b415d12a3c9736999"
+          },
+          {
+            "path": "design/system/tokens.json",
+            "sha256": "81e85e204a6a4b27ee32fab9742ac9e36d874731a60911e73c1e6db1e243734d"
+          },
+          {
+            "path": "design/system/tokens.css",
+            "sha256": "84ee891ac1d2dcd3a8ecc29b841cbb61b7325923ab47e5fe2105c63661df97df"
+          },
+          {
+            "path": "design/system/components.json",
+            "sha256": "87c21d69b792c2848f2392af06f217ebd196c5f6d47c3b4d51d08dc58fe88856"
+          },
+          {
+            "path": "design/system/components.css",
+            "sha256": "700c441b5f58f91a9269270cb5d9a09c1a8bb873857211d22da895516528de36"
+          },
+          {
+            "path": "design/system/copy.json",
+            "sha256": "def5397cae74f4a94ec1a64f6e5d6e1a6323666afc31bd2586e07da7b252d182"
+          },
+          {
+            "path": "design/system/contrast-pairs.json",
+            "sha256": "e34a3cd14b0a5d54b456d271cd202a312ce89aa36f93838aabe7863ef6b48fe3"
+          },
+          {
+            "path": "design/system/build.mjs",
+            "sha256": "27dd19bbf86cadad7a3029e0d58d52c444e0b3b5208f293bc534b1fca32173c7"
+          },
+          {
+            "path": "design/system/verify.cjs",
+            "sha256": "a9d35813341346b90ad9b1105f839df042f03d319e45acd385eb67987efe0715"
+          },
+          {
+            "path": "design/DESIGN.md",
+            "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+          },
+          {
+            "path": "product/experience.json",
+            "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+          },
+          {
+            "path": "product/product.json",
+            "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+          },
+          {
+            "path": "publishing/linkedin/stage-08.md",
+            "sha256": "ece526d7850cdd3ad929a8e9844abc7799171ea7596268166f2c2623ae326aeb"
+          }
+        ],
+        "gates": [
+          {
+            "id": "token-integrity",
+            "status": "pass",
+            "evidence": {
+              "path": "design/system/tokens.json",
+              "sha256": "81e85e204a6a4b27ee32fab9742ac9e36d874731a60911e73c1e6db1e243734d"
+            }
+          },
+          {
+            "id": "contrast",
+            "status": "pass",
+            "evidence": {
+              "path": "design/system/DESIGN-SYSTEM.md",
+              "sha256": "dca530e0c272f1715accc14303227ee9f87bfb5a1d00939b415d12a3c9736999"
+            }
+          },
+          {
+            "id": "component-contracts",
+            "status": "pass",
+            "evidence": {
+              "path": "design/system/components.json",
+              "sha256": "87c21d69b792c2848f2392af06f217ebd196c5f6d47c3b4d51d08dc58fe88856"
+            }
+          },
+          {
+            "id": "specimen-browser-test",
+            "status": "pass",
+            "evidence": {
+              "path": "design/system/verify.cjs",
+              "sha256": "a9d35813341346b90ad9b1105f839df042f03d319e45acd385eb67987efe0715"
+            }
+          }
+        ],
+        "linkedin": {
+          "path": "publishing/linkedin/stage-08.md",
+          "sha256": "ece526d7850cdd3ad929a8e9844abc7799171ea7596268166f2c2623ae326aeb"
+        }
+      }
+    },
+    {
+      "type": "approve",
+      "expectedSequence": 43,
+      "expectedStage": 8,
+      "expectedRevision": 16,
+      "actor": "owner",
+      "explicit": true,
+      "timestamp": "2026-12-24T15:56:37Z",
+      "manifest": [
+        {
+          "path": "design/system/DESIGN-SYSTEM.md",
+          "sha256": "dca530e0c272f1715accc14303227ee9f87bfb5a1d00939b415d12a3c9736999"
+        },
+        {
+          "path": "design/system/tokens.json",
+          "sha256": "81e85e204a6a4b27ee32fab9742ac9e36d874731a60911e73c1e6db1e243734d"
+        },
+        {
+          "path": "design/system/tokens.css",
+          "sha256": "84ee891ac1d2dcd3a8ecc29b841cbb61b7325923ab47e5fe2105c63661df97df"
+        },
+        {
+          "path": "design/system/components.json",
+          "sha256": "87c21d69b792c2848f2392af06f217ebd196c5f6d47c3b4d51d08dc58fe88856"
+        },
+        {
+          "path": "design/system/components.css",
+          "sha256": "700c441b5f58f91a9269270cb5d9a09c1a8bb873857211d22da895516528de36"
+        },
+        {
+          "path": "design/system/copy.json",
+          "sha256": "def5397cae74f4a94ec1a64f6e5d6e1a6323666afc31bd2586e07da7b252d182"
+        },
+        {
+          "path": "design/system/contrast-pairs.json",
+          "sha256": "e34a3cd14b0a5d54b456d271cd202a312ce89aa36f93838aabe7863ef6b48fe3"
+        },
+        {
+          "path": "design/system/build.mjs",
+          "sha256": "27dd19bbf86cadad7a3029e0d58d52c444e0b3b5208f293bc534b1fca32173c7"
+        },
+        {
+          "path": "design/system/verify.cjs",
+          "sha256": "a9d35813341346b90ad9b1105f839df042f03d319e45acd385eb67987efe0715"
+        },
+        {
+          "path": "design/DESIGN.md",
+          "sha256": "1725823a63f8ed790ec5d28e5bc09c9989065b4fdcc2518d2ccd8452f94341b3"
+        },
+        {
+          "path": "product/experience.json",
+          "sha256": "3721d9d90fc1614ccf73d80c5e443c5fa04be5b3ef4f36dba6dcf87eca18b2b5"
+        },
+        {
+          "path": "product/product.json",
+          "sha256": "80599df323365e71106506c5f8cb82c17b6f5d0e80a1169c4556070aca2838cd"
+        },
+        {
+          "path": "publishing/linkedin/stage-08.md",
+          "sha256": "ece526d7850cdd3ad929a8e9844abc7799171ea7596268166f2c2623ae326aeb"
+        }
+      ],
+      "gateIds": [
+        "token-integrity",
+        "contrast",
+        "component-contracts",
+        "specimen-browser-test"
+      ]
+    },
+    {
+      "type": "advance",
+      "expectedSequence": 44,
+      "expectedStage": 8,
+      "expectedRevision": 16,
+      "actor": "owner",
+      "timestamp": "2026-12-24T15:56:37Z"
     }
   ]
 }

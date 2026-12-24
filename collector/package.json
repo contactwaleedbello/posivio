@@ -7,6 +7,8 @@
   "scripts": {
     "build": "tsc",
     "collect": "node build/index.js",
+    "check": "node build/check.js",
+    "test": "node --test check.test.mjs",
     "dev": "tsx src/index.ts"
   },
   "dependencies": {

@@ -1,4 +1,4 @@
-import { hasReviewerEvidence } from "./review.js";
+import { hasReviewerEvidence, officialCheckDate } from "./review.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
@@ -8,7 +8,9 @@ import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
 
 function verificationLabel(o: Opportunity): string {
-  return hasReviewerEvidence(o.review) ? "Details checked" : "Unverified";
+  if (hasReviewerEvidence(o.review)) return "Details checked";
+  const date = officialCheckDate(o.official_check);
+  return date ? `Deadline and amount matched the official government page on ${date}; eligibility not checked` : "Unverified";
 }
 
 function formatSummary(o: Opportunity): string {
