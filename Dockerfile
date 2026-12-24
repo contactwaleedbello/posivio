@@ -18,8 +18,8 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY website/package.json website/package-lock.json ./
 RUN npm ci
 COPY data /app/data
-COPY project/product/experience.json /app/project/product/
-COPY project/design/system/copy.json project/design/system/tokens.css project/design/system/components.css /app/project/design/system/
+COPY project/product /app/project/product
+COPY project/design/system /app/project/design/system
 COPY server/src /app/server/src
 COPY website ./
 RUN npm run build
