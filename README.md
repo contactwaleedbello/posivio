@@ -83,6 +83,9 @@ npm run check     # test the export in a browser; needs Playwright and axe-core,
 The hosted server serves these pages next to the connector, so `fly deploy` updates both: see
 [Deploy](docs/install.md#deploy). `website/out/` also works on any static host.
 
+The server counts visits, copies, searches and answers as daily totals, and shows them to the
+owner at `/numbers`: see [Numbers](docs/install.md#numbers).
+
 ## Data & contributing
 
 The dataset lives in [`data/opportunities.json`](data/opportunities.json). It grows two

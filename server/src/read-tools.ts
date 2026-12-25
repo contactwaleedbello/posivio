@@ -68,7 +68,8 @@ function formatDetail(o: Opportunity): string {
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[]): void {
+/** `answered` runs each time a tool gives an answer. It is told which tool, and never what was asked. */
+export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[], answered: (what: "search" | "details" | "tips") => void = () => {}): void {
   // ---------------------------------------------------------------------------
   // search_opportunities
   // ---------------------------------------------------------------------------
@@ -128,6 +129,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
+      answered("search");
       const options = {
         query: args.query,
         type: args.type,
@@ -180,6 +182,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
+      answered("details");
       const opp = args.opportunity_id !== undefined
         ? byId(all, args.opportunity_id)
         : args.title
@@ -214,6 +217,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
+      answered("tips");
       const opp = args.opportunity_id === undefined ? undefined : byId(all, args.opportunity_id);
       if (args.opportunity_id !== undefined && !opp) return reply(say("K-193", { requested: args.opportunity_id }));
 

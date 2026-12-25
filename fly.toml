@@ -14,6 +14,15 @@ primary_region = "iad"
   HOST = "::"
   PORT = "3000"
   PUBLIC_URL = "https://posivio.fly.dev"
+  # Daily totals and sign-ins are saved here, so a deploy keeps both.
+  STATE_DIR = "/data"
+
+# A 1 GB disk, about $0.15/month. Create it once, before the first deploy that needs it:
+#   fly volumes create posivio_data --region iad --size 1 -a posivio
+[mounts]
+  source = "posivio_data"
+  destination = "/data"
+  initial_size = "1gb"
 
 [http_service]
   internal_port = 3000

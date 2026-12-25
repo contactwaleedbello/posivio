@@ -79,6 +79,8 @@ Environment variables:
 | `PORT` | `3000` | Listen port. |
 | `PUBLIC_URL` | `http://localhost:$PORT` | Externally reachable base URL used in OAuth metadata. Must be HTTPS off localhost. |
 | `OPPORTUNITIES_DATA_PATH` | `data/opportunities.json` | Dataset file. |
+| `STATE_DIR` | none | Folder for the daily totals and the sign-ins. Without one, a restart empties both. |
+| `NUMBERS_PASSWORD` | none | Password for `/numbers`, 12 characters or more. Without one the page stays closed. |
 | `WEBSITE_PATH` | `website/out` | Built website, served at `/`. Without one the server runs as an API only. |
 
 ### Deploy
@@ -97,15 +99,27 @@ live file may hold something the repository does not, compare them first:
 fly ssh sftp get /app/data/opportunities.json ~/posivio-live-data.json -a posivio
 ```
 
+The first deploy with a disk needs two commands before it, once. The first creates the
+disk. The second sets the password for the numbers page: put your own in, with 12
+characters or more, and keep the single quotes.
+
+```bash
+fly volumes create posivio_data --region iad --size 1 -a posivio
+```
+
+```bash
+fly secrets set --stage NUMBERS_PASSWORD='choose-a-long-password' -a posivio
+```
+
+That first deploy signs every connected assistant out one last time. After it, sign-ins
+are saved on the disk and a deploy keeps them. The site is offline for a few seconds
+during each deploy, because one disk serves one machine.
+
 Then, from the repo root on an up-to-date `main`:
 
 ```bash
 fly deploy --ha=false
 ```
-
-A deploy also signs every connected assistant out, because sign-ins are kept in
-memory. They have to connect again, which needs no account. How each assistant asks
-for that is not tested.
 
 After deploying, verify against the live URL: `/` shows the website, `GET /health`
 answers, unauthenticated `POST /mcp` returns 401 with `WWW-Authenticate`, and the
@@ -122,6 +136,15 @@ fly releases --image -a posivio
 ```bash
 fly deploy --ha=false -a posivio --image <image of the earlier release>
 ```
+
+### Numbers
+
+`/numbers` shows how many people visit, copy the link, open an assistant and search, and
+how many assistants are connected and in use. The browser asks for a name and a password:
+any name will do. The server saves daily totals and, for each connected assistant, its sign-in and
+the first and last day it was used. It never saves who someone is, their address on the
+network, or what they typed or asked. `/privacy/` says this to visitors and
+lets them turn counting off.
 
 **Test the HTTP transport locally:** `cd server && npm run test:http` runs the
 OAuth 2.1 + DCR + MCP round-trip against a temporary dataset.

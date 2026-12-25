@@ -7,6 +7,7 @@ export const copy = {
   skip: "Skip to content",
   footer: "Check the funder's page before you apply.",
   source: "Source code",
+  privacy: "Privacy",
 
   // Home
   homeTitle: "Posivio: ask your AI for funding",
@@ -64,6 +65,20 @@ export const copy = {
   noEligibility: "Not given.",
   tips: "Tips",
   places: { global: "Global", africa: "Africa" },
+
+  // Privacy
+  privacyTitle: "Privacy · Posivio",
+  privacyText: [
+    "We count visits, copies and searches to learn what to improve.",
+    "We don't record who you are or what you type.",
+    "Your browser remembers the day of your last visit, so we can count people who come back. That note stays with you.",
+    "When your assistant asks Posivio something, we count it and note the day. We don't keep the question.",
+  ],
+  counted: "Your visits are counted.",
+  notCounted: "Your visits are not counted.",
+  notCountedAsked: "Your browser asks sites not to track you, so your visits are not counted.",
+  stopCounting: "Stop counting me",
+  startCounting: "Count me again",
 
   missingTitle: "Page not found · Posivio",
   missing: "This page doesn't exist.",

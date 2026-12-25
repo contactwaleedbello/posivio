@@ -189,7 +189,7 @@ try {
   assert.equal(await home.text(), "<h1>Home</h1>");
   assert.match(home.headers.get("content-type"), /^text\/html; charset=utf-8$/);
   assert.equal(home.headers.get("content-encoding"), "gzip");
-  assert.match(home.headers.get("content-security-policy"), /default-src 'none'/);
+  assert.match(home.headers.get("content-security-policy"), /default-src 'none'.*connect-src 'self'/); // the pages may report to /count, and to nowhere else
   const again = await fetch(`${base}/`, { headers: { Accept: "text/html", "Cache-Control": "max-age=0", "If-None-Match": home.headers.get("etag") } });
   assert.equal(again.status, 304, "an unchanged page is not sent twice");
   const plain = await fetch(`${base}/`, { headers: { Accept: "text/html", "Accept-Encoding": "identity" } });

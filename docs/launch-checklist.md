@@ -6,7 +6,7 @@ What is left before people are sent to Posivio, in order. Tick each line as you 
 
 **Done on 25 December 2026.** The full browser test passed on the live site, and all 223 listings matched this repository.
 
-Each later change needs a new deploy. One deploy updates the website, the connector and the listings, and signs every connected assistant out. The steps are in [`install.md`](install.md), under "Deploy". If anyone has changed the live listings file, compare it with this repository first.
+Each later change needs a new deploy. One deploy updates the website, the connector and the listings. The next one also needs a disk and a password, once, for the numbers page. The steps are in [`install.md`](install.md), under "Deploy". If anyone has changed the live listings file, compare it with this repository first.
 
 ## 2. Try the install steps
 

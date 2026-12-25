@@ -35,7 +35,7 @@ export default async function OpportunityPage({ params }) {
             {place && <Fact name={copy.where} value={place} />}
           </dl>
           <p className="actions">
-            <a className="button filled" href={o.application_link} target="_blank" rel="noopener noreferrer">{elsewhere ? copy.openListing : copy.openOfficial}</a>
+            <a className="button filled" data-official href={o.application_link} target="_blank" rel="noopener noreferrer">{elsewhere ? copy.openListing : copy.openOfficial}</a>
             {isDay(o.deadline) && !isClosed(o) && <a data-until={o.deadline} href={calendarUrl(o)} target="_blank" rel="noopener noreferrer">{copy.calendar}</a>}
           </p>
           <p className="quiet">{checked ? fill(checked, { date: formatDate(check.date) }) : copy.unchecked}{elsewhere && ` ${copy.publicListing}`}{o.status === "upcoming" && ` ${copy.upcoming}`}</p>

@@ -10,7 +10,7 @@ export const Header = ({ searching }) => (
 export const Footer = () => (
   <footer className="wrap footer">
     <p>{copy.footer}</p>
-    <a href={REPO} target="_blank" rel="noopener noreferrer">{copy.source}</a>
+    <p><a href="/privacy/">{copy.privacy}</a><a href={REPO} target="_blank" rel="noopener noreferrer">{copy.source}</a></p>
   </footer>
 );
 
