@@ -58,6 +58,9 @@ required). Endpoints:
 - `POST /register` — dynamic client registration
 - `GET /authorize` → redirect with code; `POST /token`; `POST /revoke`
 
+A person who opens `/mcp` in a browser is sent to the website's install page. Any
+other `GET /mcp` returns 405, which connectors expect.
+
 **Run locally:**
 
 ```bash

@@ -132,6 +132,7 @@ async function visit(b, width) {
   await p.fill("#door", "women"); await p.keyboard.press("Enter"); await p.waitForURL(/browse/); await is("the homepage search opens results", () => see(".results tbody tr") > 0 && said().includes("women"));
   for (const id of ["claude", "chatgpt", "gemini", "claude-code", "cursor"]) { await p.goto(at("/")); await p.click(`.tiles a[href="/install/#${id}"]`); await p.waitForURL(/install/); await is(`the ${id} tile opens its steps only`, (id) => document.getElementById(id).open && document.querySelectorAll("details[open]").length === 1, id); }
   await p.click("#claude-code summary"); await p.click("#claude-code .button"); await is("the command is copied whole", async (link) => (await navigator.clipboard.readText()) === `claude mcp add --transport http posivio ${link}`, LINK);
+  if (process.env.SITE) { await p.goto(at("/mcp")); await is("the connector link opens the install steps in a browser", () => location.pathname === "/install/" && !!document.querySelector(".copy-row .button")); } // only the real server does this
   const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404 (AC-04e)"); await is("and leads back to the register", () => /does not exist/.test(document.querySelector("h1").textContent) && see('main a[href="/browse/"]') === 1);
   await c.close();
 }

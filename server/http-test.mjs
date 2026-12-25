@@ -206,7 +206,17 @@ try {
   }
   assert.equal((await (await visit("/", "application/json")).json()).mcp, `${base}/mcp`);
   assert.equal((await visit("/health")).headers.get("content-type"), "application/json; charset=utf-8");
-  assert.equal((await visit("/mcp")).status, 405, "the website must not answer for /mcp");
+  for (const address of ["/mcp", "/mcp/", "/mcp?next=https://example.org"]) {
+    const opened = await visit(address);
+    assert.deepEqual([opened.status, opened.headers.get("location"), opened.headers.get("cache-control")], [302, "/install/", "no-store"], `a browser that opens ${address} gets the install steps`);
+    assert.match(opened.headers.get("vary"), /Origin.*Accept|Accept.*Origin/);
+  }
+  for (const accept of ["text/event-stream", "application/json, text/event-stream", "*/*", "application/json"]) {
+    const asked = await visit("/mcp", accept);
+    assert.deepEqual([asked.status, asked.headers.get("allow")], [405, "POST, OPTIONS"], `a program that asks for ${accept} is told to use POST`);
+  }
+  assert.equal((await fetch(`${base}/mcp`, { method: "POST", headers: { Accept: "text/html", "Content-Type": "application/json" }, body: "{}", redirect: "manual" })).status, 401, "a POST is never sent to a page");
+  pass("the connector link opens the install steps in a browser, and nothing changes for a program");
   pass("website pages are served, unknown addresses are 404s, and programs still get JSON");
 
   // 2. Unauthenticated /mcp is rejected with resource metadata hint
