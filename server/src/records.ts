@@ -33,7 +33,7 @@ export interface OfficialFacts {
 }
 
 const ENTITIES: Record<string, string> = { nbsp: " ", amp: "&", quot: '"', apos: "'", lt: "<", gt: ">", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", bull: "•", middot: "•", hellip: "…", eacute: "é", reg: "®", trade: "™" };
-const decoded = (text: string) => text.replace(/&(?:#(\d{2,6})|#x([\da-f]{2,5})|(\w+));/gi, (all, n, hex, name) => (n || hex ? String.fromCodePoint(parseInt(n ?? hex, n ? 10 : 16)) : ENTITIES[name] ?? all));
+export const decoded = (text: string) => text.replace(/&(?:#(\d{2,6})|#x([\da-f]{2,5})|(\w+));/gi, (all, n, hex, name) => (n || hex ? String.fromCodePoint(parseInt(n ?? hex, n ? 10 : 16)) : ENTITIES[name] ?? all));
 /** Text without tags. The US site sends some of its text encoded twice. */
 export const plainText = (html: unknown): string => decoded(decoded(String(html ?? "")).replace(/<[^>]*>/g, " ")).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 

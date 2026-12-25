@@ -91,7 +91,12 @@ The hosted server serves these pages next to the connector, so `fly deploy` upda
 
 On the Search page, five questions find the listings that fit someone. The matching runs in their
 browser ([`website/scripts/match.js`](website/scripts/match.js)), and their answers never leave it.
-The connector uses the same rules. After a change to `match.js` or `website/lib/fit.mjs`, copy it to
+A CV or a website can suggest the first three answers. A CV (PDF, Word, OpenDocument or text) is read
+in the browser by [`website/scripts/cv.js`](website/scripts/cv.js), and goes nowhere. The server reads a
+website once, returns only the suggestions, and keeps nothing: see [`server/src/site.ts`](server/src/site.ts).
+PDFs are read with Mozilla's [PDF.js](https://github.com/mozilla/pdf.js) (Apache License 2.0).
+
+The connector uses the same rules. After a change to `match.js`, `guess.js` or `website/lib/fit.mjs`, copy it to
 `server/src/`: the server's tests say which file.
 
 Both also offer the government grants that the server reads each day. The Search page asks for them

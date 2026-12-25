@@ -11,6 +11,7 @@ import { registerReadTools } from "./read-tools.js";
 import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
 import { assistantOf, Numbers } from "./numbers.js";
 import { countFromPages, numbersPage } from "./numbers-page.js";
+import { siteReader } from "./site.js";
 import { cards, details } from "./public-numbers.js";
 import { serveWebsite } from "./website.js";
 import { GovernmentGrants } from "./government.js";
@@ -71,6 +72,8 @@ app.get("/health", (_req, res) => {
 app.post("/count", countFromPages(numbers, publicUrlObj.origin));
 // The Search page asks for the government grants when someone searches or answers the questions. Everyone gets the same file.
 app.get("/more.json", forWebsite(() => government.besides(ownListings())));
+// Suggests answers to the questions from a website that a visitor names. It keeps neither.
+app.post("/read-site", siteReader(publicUrlObj.origin));
 app.get("/numbers/private", numbersPage(numbers, provider, process.env.NUMBERS_PASSWORD));
 
 // --- OAuth 2.1 (authorization server + protected resource metadata) ----------

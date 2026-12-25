@@ -3,11 +3,11 @@ import path from "node:path";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { RequestHandler } from "express";
 
-// Every page is one file that loads nothing else, so the browser is told to refuse anything more.
-// "connect-src" lets it report to /count on this server.
+// Every page is one file, so the browser is told to refuse anything from another site.
+// "connect-src" lets it report to /count on this server. A CV is read by scripts under /read/.
 const HEADERS = {
   "Content-Security-Policy":
-    "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; worker-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "X-Content-Type-Options": "nosniff",
   "Cache-Control": "no-cache", // always ask, so a new version shows at once; an unchanged page costs a 304
   Vary: "Accept, Accept-Encoding",

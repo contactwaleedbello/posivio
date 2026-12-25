@@ -123,7 +123,7 @@ if (ask) {
   const reword = () => { const theirs = ["nonprofit", "business", "public"].includes(chosen("who")[0]); for (const b of of("only")) b.textContent = theirs ? b.dataset.theirs : b.dataset.mine; };
   // Puts kept answers back on the buttons. What the questions no longer offer is dropped.
   const put = (you) => {
-    for (const [question, values] of Object.entries({ who: [you.who], topics: you.topics, want: [you.want], only: you.only })) for (const b of of(question)) press(b, Array.isArray(values) && b.value.split("|").every((v) => values.includes(v)));
+    for (const [question, values] of Object.entries({ who: [you.who], topics: you.topics, want: [you.want], only: you.only })) for (const b of of(question)) press(b, Array.isArray(values) && b.value.split("|").some((v) => values.includes(v)));
     place.value = you.place ?? ""; if (place.selectedIndex < 0) place.value = "";
     reword();
   };
@@ -160,11 +160,12 @@ if (ask) {
     for (const q of questions) if (q.dataset.one) $("[data-next]", q).hidden = !$$(".chip", q).some(pressed);
     $("h2", questions[i]).focus({ preventScroll: true }); ask.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
   };
-  const open = () => questions.findIndex((q) => !q.hidden);
+  const open = () => questions.findIndex((q) => !q.hidden), at = (name) => questions.findIndex((q) => q.dataset.q === name), LAST = at("only");
+  let sure = []; // the answers that someone's CV or website gave, once they have said "That's me"
   const next = () => {
-    if (open() < questions.length - 1) return step(open() + 1);
+    for (let i = open() + 1; i <= LAST; i++) if (!sure.includes(questions[i].dataset.q)) return step(i);
     try { localStorage.setItem(YOU, JSON.stringify(answers())); } catch { /* they last until the page closes */ }
-    know(); once("matched"); $("h2", list).focus();
+    sure = []; know(); once("matched"); $("h2", list).focus();
   };
   // The character eats each answer.
   const taste = (text) => { const wide = Math.max(64, Math.min(180, text.length * 7.6 + 26)), box = $(".food rect", ask); $(".food text", ask).textContent = text; box.setAttribute("width", wide); box.setAttribute("x", 80 - wide / 2); feed(); };
@@ -173,12 +174,40 @@ if (ask) {
     if (one) for (const other of $$(".chip", q)) press(other, false);
     press(b, on); if (on) taste(b.textContent); reword(); if (one) next();
   });
+  // A CV or a website suggests who, where and what for. A CV is read here, and a website on our server, because a browser may not read other sites.
+  const using = questions[at("cv")], pick = $("input[type=file]", using), site = $("#site"), says = $("[role=status]", using); let reading = 0;
+  const suggest = async (read, food, word) => {
+    const mine = ++reading, was = turn, still = () => mine === reading && was === turn; // someone may have moved on
+    says.textContent = words.reading; taste(food);
+    let found; try { found = await read(); } catch (e) { if (still()) says.textContent = words[e.message] ?? words.cvFailed; return; }
+    if (!still()) return;
+    if ([found.who, found.place, found.topics.length].filter(Boolean).length < 2) { says.textContent = words.tooLittle; return; }
+    put(found); const mineAre = about(); if (!mineAre) return;
+    $("#found").textContent = mineAre[0].toUpperCase() + mineAre.slice(1); once(word); step(at("found"));
+  };
+  $("[data-use]", ask).addEventListener("click", () => { says.textContent = ""; step(at("cv")); });
+  $("[data-pick]", using).addEventListener("click", () => pick.click());
+  pick.addEventListener("change", () => {
+    const [file] = pick.files; pick.value = ""; if (!file) return;
+    suggest(async () => { const { wordsIn, guess } = await import("/read/cv.js"); return guess(await wordsIn(file)); }, "CV", "read-cv");
+  });
+  site.form.addEventListener("submit", (e) => {
+    e.preventDefault(); const typed = site.value.trim(); if (!typed) return site.focus();
+    suggest(async () => {
+      const res = await fetch("/read-site", { method: "POST", body: typed }).catch(() => ({ status: 0 }));
+      if (res.status !== 200) throw new Error(res.status === 400 ? "siteOdd" : res.status === 429 ? "siteBusy" : "siteFailed");
+      return res.json();
+    }, typed.replace(/^https?:\/\/(www\.)?/, "").slice(0, 20), "read-site");
+  });
+  $("[data-home]", ask).addEventListener("click", () => step(0));
+  $("[data-right]", ask).addEventListener("click", () => { const { who, place, topics } = answers(); sure = [who && "who", place && "place", topics.length && "topics"].filter(Boolean); step(0); next(); });
+  $("[data-wrong]", ask).addEventListener("click", () => { sure = []; step(1); });
   place.addEventListener("change", () => { if (place.value) taste(place.value); });
   for (const b of $$("[data-next]", ask)) b.addEventListener("click", next);
   for (const b of $$("[data-back]", ask)) b.addEventListener("click", () => step(open() - 1));
   const kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
-  const forget = () => { try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
-  close.addEventListener("click", () => { const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
+  const forget = () => { sure = []; try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
+  close.addEventListener("click", () => { sure = []; const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
   // The answers go into the request that the person copies. Where they paste it is up to them.
   const about = () => {
     const labels = (question) => of(question).filter(pressed).map((b) => b.textContent).join(", "), [who, topics, want, only] = ["who", "topics", "want", "only"].map(labels);
@@ -193,7 +222,7 @@ if (ask) {
     catch { written.textContent = text; written.hidden = false; told.textContent = words.copyFailed; getSelection().selectAllChildren(written); }
   });
   moreFits.addEventListener("click", () => { const at = shown; showMore(6); $("a", cards.children[at]).focus(); });
-  $("#change").addEventListener("click", () => step(1));
+  $("#change").addEventListener("click", () => { sure = []; step(1); });
   $("#forget").addEventListener("click", forget);
   const you = kept(); if (you) { put(you); know(); } else state("");
 }
