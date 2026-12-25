@@ -1,7 +1,7 @@
 // HTTP end-to-end test: OAuth 2.1 + DCR flow, bearer-protected read-only MCP endpoint.
 // Run: node http-test.mjs
-import { spawn } from "node:child_process";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:net";
 import assert from "node:assert/strict";
@@ -84,6 +84,13 @@ const gaps = {
 for (const [id, value] of Object.entries(gaps)) entries.push({ ...template, id, title: `${id.replace("-", " ")} partly`, ...value });
 writeFileSync(DATA_TMP, JSON.stringify(dataset, null, 2));
 
+// A tiny website, to test how the server serves one.
+const SITE_TMP = path.join(tmpDir, "site");
+mkdirSync(path.join(SITE_TMP, "browse"), { recursive: true });
+writeFileSync(path.join(SITE_TMP, "index.html"), "<h1>Home</h1>");
+writeFileSync(path.join(SITE_TMP, "browse", "index.html"), "<h1>Browse</h1>");
+writeFileSync(path.join(SITE_TMP, "404.html"), "<h1>Missing</h1>");
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const srv = createServer();
@@ -104,6 +111,7 @@ const child = spawn(process.execPath, [path.resolve(__dirname, "build/http.js")]
     PORT: String(port),
     PUBLIC_URL: base,
     OPPORTUNITIES_DATA_PATH: DATA_TMP,
+    WEBSITE_PATH: SITE_TMP,
   },
   stdio: ["ignore", "pipe", "pipe"],
 });
@@ -164,6 +172,42 @@ try {
   assert.ok(health.listings > 0, "listings count should be positive");
   assert.equal(health.listings, entries.length - 1, "local save must not be counted");
   pass(`/health reports ${health.listings} public listings (local save excluded)`);
+
+  // A second server on the same port must fail, not look started
+  const second = spawnSync(process.execPath, [path.resolve(__dirname, "build/http.js")], {
+    env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), OPPORTUNITIES_DATA_PATH: DATA_TMP },
+    encoding: "utf8",
+    timeout: 10_000,
+  });
+  assert.equal(second.status, 1);
+  assert.match(second.stderr, /EADDRINUSE/);
+  pass("a port that cannot be opened stops the server with an error");
+
+  // Website: pages for people, unchanged answers for programs
+  const visit = (address, accept = "text/html,*/*;q=0.8") => fetch(`${base}${address}`, { headers: { Accept: accept }, redirect: "manual" });
+  const home = await visit("/");
+  assert.equal(await home.text(), "<h1>Home</h1>");
+  assert.match(home.headers.get("content-type"), /^text\/html; charset=utf-8$/);
+  assert.equal(home.headers.get("content-encoding"), "gzip");
+  assert.match(home.headers.get("content-security-policy"), /default-src 'none'/);
+  const again = await fetch(`${base}/`, { headers: { Accept: "text/html", "Cache-Control": "max-age=0", "If-None-Match": home.headers.get("etag") } });
+  assert.equal(again.status, 304, "an unchanged page is not sent twice");
+  const plain = await fetch(`${base}/`, { headers: { Accept: "text/html", "Accept-Encoding": "identity" } });
+  assert.equal(plain.headers.get("content-encoding"), null);
+  assert.equal(await plain.text(), "<h1>Home</h1>");
+  const browse = await visit("/browse?q=women");
+  assert.equal(browse.status, 301);
+  assert.equal(browse.headers.get("location"), "/browse/?q=women");
+  assert.equal(await (await visit("/browse/?q=women")).text(), "<h1>Browse</h1>");
+  for (const address of ["/no-such-page/", "/404.html", "//example.org/browse", "/..%2f..%2fopportunities.json", "/%2e%2e/opportunities.json", "/%"]) {
+    const res = await visit(address);
+    assert.equal(res.status, 404, `${address} must be a 404`);
+    assert.equal(await res.text(), "<h1>Missing</h1>");
+  }
+  assert.equal((await (await visit("/", "application/json")).json()).mcp, `${base}/mcp`);
+  assert.equal((await visit("/health")).headers.get("content-type"), "application/json; charset=utf-8");
+  assert.equal((await visit("/mcp")).status, 405, "the website must not answer for /mcp");
+  pass("website pages are served, unknown addresses are 404s, and programs still get JSON");
 
   // 2. Unauthenticated /mcp is rejected with resource metadata hint
   const unauth = await mcp("initialize", {

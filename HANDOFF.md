@@ -53,7 +53,7 @@ application-success tips. Fully free, MIT-licensed, minimal budget.
 
 ## Where to resume
 1. **Deployed:** https://posivio.fly.dev/mcp (Fly.io app `posivio`; redeploy with `fly deploy --ha=false` from the repo root after `export PATH="$HOME/.fly/bin:$PATH"`). If the machine is ever replaced, a stuck health check usually means a lease held by an old deploy: wait for the lease to expire, `fly machine destroy <id> --force`, then deploy fresh.
-2. **Next milestone:** deploy `website/out/` to a static host (GitHub Pages / Cloudflare Pages / Fly) and point it at the live MCP URL; then finish platform checks — Claude custom connector test in chat (added, awaiting token reset), ChatGPT custom MCP access, Gemini Connected Apps eligibility. Keep the local stdio client available.
+2. **Next milestone:** compare the live dataset with `data/opportunities.json`, then deploy the website with the server (steps in `docs/install.md`, "Deploy"). The HTTP server serves the website at `/` beside the connector (`server/src/website.ts`) and the `Dockerfile` builds it, so one `fly deploy` updates both; then finish platform checks — Claude custom connector test in chat (added, awaiting token reset), ChatGPT custom MCP access, Gemini Connected Apps eligibility. Keep the local stdio client available.
 3. **Still deferred by the maintainer:** install the released `.mcpb` in Claude Desktop and try search → eligibility → tips → calendar export in chat. The stdio agent path is already verified (WorkBuddy test above); only the packaged `.mcpb` install in Claude Desktop remains unverified.
 
 ## Important notes

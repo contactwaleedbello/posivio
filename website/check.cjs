@@ -1,5 +1,6 @@
 // Opens the built site in a real browser, tests every kind of page, then uses it as a visitor would.
 //   npm run build && AXE=/path/to/axe-core/axe.min.js node check.cjs [folder for pictures]
+//   SITE=https://posivio.fly.dev … node check.cjs tests a running site instead. Build the same version first.
 // Needs playwright and axe-core. The numbers in brackets are the requirements in project/product/product.json.
 const { chromium } = require("playwright");
 const { readFileSync, readdirSync, existsSync } = require("node:fs");
@@ -18,7 +19,7 @@ const shut = (o, day = today) => (o.deadline && o.deadline < day) || o.status ==
 const latest = listings.map((o) => o.official_check?.date).filter(Boolean).sort().at(-1);
 const matched = (day) => listings.filter((o) => o.official_check?.date === latest && !shut(o, day));
 
-const problems = [], sent = []; let views = 0, stops = 0, steps = 0;
+const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
 // Serves out/ the way a static host does: compressed, with 404.html for an address that does not exist.
@@ -26,10 +27,10 @@ const server = http.createServer((q, s) => {
   let file = normalize(join(out, decodeURIComponent(q.url.split(/[?#]/)[0]))), code = 200;
   if (file.endsWith("/")) file += "index.html";
   if (!file.startsWith(out) || !existsSync(file) || !/\.\w+$/.test(file)) { file = join(out, "404.html"); code = 404; }
-  const body = zlib.gzipSync(readFileSync(file)); sent.push([q.url, body.length]);
+  const body = zlib.gzipSync(readFileSync(file));
   s.writeHead(code, { "content-type": "text/html; charset=utf-8", "content-encoding": "gzip" }); s.end(body);
 });
-const at = (address) => `http://127.0.0.1:${server.address().port}${address}`;
+const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
 const pages = { home: "/", install: "/install/", browse: "/browse/", results: "/browse/?q=education", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/" };
@@ -175,7 +176,7 @@ async function withoutScripts(b) {
 // What Browse costs to open (AC-09a, AC-09b).
 async function weigh(b) {
   const c = await b.newContext(), p = await c.newPage(), asked = []; p.on("request", (r) => !/favicon/.test(r.url()) && asked.push(r.url()));
-  sent.length = 0; await p.goto(at("/browse/"), { waitUntil: "networkidle" }); const bytes = sent.find(([u]) => u === "/browse/")[1];
+  const page = await p.goto(at("/browse/"), { waitUntil: "networkidle" }), bytes = (await page.request().sizes()).responseBodySize;
   expect(asked.length === 1 && bytes < BUDGET, `Browse must be one request under ${BUDGET / 1000} KB: ${asked.length} requests, ${bytes} bytes`); await c.close();
   return `Browse: ${asked.length} request, ${(bytes / 1000).toFixed(0)} KB of ${BUDGET / 1000}`;
 }

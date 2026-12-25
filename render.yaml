@@ -1,4 +1,4 @@
-# Render Blueprint for the read-only Posivio MCP server (OAuth 2.1 + DCR).
+# Render Blueprint for the Posivio website and its read-only MCP server (OAuth 2.1 + DCR).
 # After creating the service, set PUBLIC_URL to the service's https URL.
 services:
   - type: web

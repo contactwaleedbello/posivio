@@ -76,12 +76,49 @@ Environment variables:
 | `PORT` | `3000` | Listen port. |
 | `PUBLIC_URL` | `http://localhost:$PORT` | Externally reachable base URL used in OAuth metadata. Must be HTTPS off localhost. |
 | `OPPORTUNITIES_DATA_PATH` | `data/opportunities.json` | Dataset file. |
+| `WEBSITE_PATH` | `website/out` | Built website, served at `/`. Without one the server runs as an API only. |
 
-**Deploy:** a `Dockerfile`, `fly.toml` (Fly.io) and `render.yaml` (Render) are
-in the repo root. Set `PUBLIC_URL` to the deployed HTTPS URL before the first
-request — clients discover OAuth metadata from it. After deploying, verify
-against the live URL: `GET /health`, unauthenticated `POST /mcp` returns 401
-with `WWW-Authenticate`, and the full OAuth + tools flow works.
+### Deploy
+
+A `Dockerfile`, `fly.toml` (Fly.io) and `render.yaml` (Render) are in the repo
+root. The image holds the server, the dataset and the website built from them, so
+one deploy updates all three. Set `PUBLIC_URL` to the deployed HTTPS URL before the
+first request — clients discover OAuth metadata from it. The website always shows
+`https://posivio.fly.dev/mcp`; for another address, change `ENDPOINT` in
+`website/lib/words.js`.
+
+A deploy replaces the dataset on the server with the one in your checkout. If the
+live file may hold something the repository does not, compare them first:
+
+```bash
+fly ssh sftp get /app/data/opportunities.json ~/posivio-live-data.json -a posivio
+```
+
+Then, from the repo root on an up-to-date `main`:
+
+```bash
+fly deploy --ha=false
+```
+
+A deploy also signs every connected assistant out, because sign-ins are kept in
+memory. They have to connect again, which needs no account. How each assistant asks
+for that is not tested.
+
+After deploying, verify against the live URL: `/` shows the website, `GET /health`
+answers, unauthenticated `POST /mcp` returns 401 with `WWW-Authenticate`, and the
+full OAuth + tools flow works. To test the whole live website in a browser, build the
+same commit in `website/` and run `SITE=https://posivio.fly.dev npm run check`.
+
+To go back, find the image of the release before and deploy it. That restores its
+dataset too:
+
+```bash
+fly releases --image -a posivio
+```
+
+```bash
+fly deploy --ha=false -a posivio --image <image of the earlier release>
+```
 
 **Test the HTTP transport locally:** `cd server && npm run test:http` runs the
 OAuth 2.1 + DCR + MCP round-trip against a temporary dataset.
