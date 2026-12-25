@@ -1,6 +1,7 @@
 // The listings and what each one says. Read once, when the site is built.
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { copy } from "./copy.mjs";
 
 const DATA = path.resolve(process.cwd(), "..", "data", "opportunities.json");
 const stop = (why) => { throw new Error(`Cannot build: data/opportunities.json ${why}`); };
@@ -72,8 +73,10 @@ const recommended = (a, b) => place.indexOf(a.scope) - place.indexOf(b.scope) ||
 export const open = all.filter((o) => !isClosed(o)).sort(recommended);
 export const inOrder = [...open, ...all.filter(isClosed).sort(recommended)];
 
-// For the homepage: worldwide, with an amount and a deadline ahead. It shows 3, and the rest fill in as deadlines pass.
-export const picks = open.filter((o) => o.scope === "global" && isDay(o.deadline) && isText(o.funding_amount)).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 12);
+// For the homepage: the listings named in copy.mjs that have not closed. A question with none is left out.
+const still = (ids) => ids.map((id) => open.find((o) => o.id === id)).filter(Boolean);
+export const chats = copy.questions.map((q) => ({ ...q, finds: still(q.finds) })).filter((q) => q.finds.length);
+export const deck = still(copy.deck);
 
 // The newest listings that matched their official page, one from each funder. The search page shows 3, and the rest fill in as deadlines pass.
 export const newest = open

@@ -14,8 +14,28 @@ export const copy = {
   headline: "Ask your AI for funding.",
   lede: ["One free link gives it ", " grants, fellowships and more."],
   worksWith: "Works with",
-  comingUp: "Coming up",
-  searchAll: "Search all ",
+
+  // How it works
+  how: "How it works",
+  stepCopy: "Copy the link.",
+  stepFeed: "Feed it to your AI.",
+  pick: "Pick yours",
+  stepAsk: "Then just ask.",
+  tryOne: "Try one",
+  you: "You:",
+  example: "Example chat. Real listings.",
+  // What someone may ask, and listings that fit it. The page shows the first 3 that are still open.
+  questions: [
+    { chip: "Study abroad", ask: "I want to study abroad.", finds: ["gates-cambridge-scholarship", "rotary-peace-fellowship", "rhodes-scholarship", "schwarzman-scholars"] },
+    { chip: "A wild idea", ask: "I have a wild idea.", finds: ["awesome-foundation-grant", "pollination-project", "halcyon-incubator", "global-innovation-fund"] },
+    { chip: "Women in business", ask: "I'm a woman with a business in Africa.", finds: ["awief-awards", "cartier-womens-initiative", "tony-elumelu-foundation"] },
+    { chip: "Plant trees", ask: "I want to plant trees in England.", finds: ["england-woodland-creation-offer-ewco", "trees-woodlands-and-forestry-woodland-creation-planning-grant", "pollination-project"] },
+  ],
+  browseTitle: "Rather look yourself?",
+  browseText: "Search every listing here. No AI needed.",
+  browse: "Browse funding",
+  // The cards beside it. The page shows the first 3 that are still open.
+  deck: ["mo-ibrahim-leadership-fellowship", "global-innovation-fund", "music-export-growth-scheme", "global-greengrants-fund"],
 
   // Copy
   linkName: "Posivio link",

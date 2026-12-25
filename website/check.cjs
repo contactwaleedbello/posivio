@@ -98,7 +98,7 @@ async function view(b, { scheme, width, name, big }) {
   }, scheme === "dark")) problems.push(`${id}: ${x}`);
   if (!big && !windowed && scheme === "light" && (width === 1280 || width === 390)) { // every control can be reached and shows the ring
     await p.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
-    const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility()).length);
+    const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
     for (let i = 0; i < n; i++) {
       await p.keyboard.press("Tab"); stops++;
       const f = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), s = getComputedStyle(e, e.closest(".card") ? "::after" : null); return { n: e.textContent.trim().slice(0, 30) || e.type, ok: s.outlineStyle === "solid" && parseFloat(s.outlineWidth) === 3 && r.width > 1 && r.bottom > 0 && r.top < innerHeight }; });
@@ -165,7 +165,20 @@ async function visit(width) {
   }
   await p.goto(at("/#gemini")); await is("an address can open a window", () => document.querySelector("#gemini").open); await p.mouse.click(5, 5); await is("a click beside the window closes it and clears the address", () => !document.querySelector("dialog[open]") && location.hash === "");
   await p.click('[data-window="gemini"]'); await p.click("#gemini h2"); await is("a click inside keeps it open", () => document.querySelector("#gemini").open); await p.keyboard.press("Escape");
-  await p.click('.head a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to the search", start);
+  // How it works
+  await p.goto(at("/")); await is("the character waits for the link", () => document.querySelector(".pet").matches(".wait:not(.eat)") && document.querySelector(".pet").getBoundingClientRect().top > innerHeight);
+  const rests = async (why) => { await is(`the character eats the link ${why}`, () => document.querySelector(".pet").matches(".eat:not(.wait)")); await p.waitForFunction(() => document.querySelector(".pet").getAnimations({ subtree: true }).every((a) => a.playState === "finished")); await is("then it smiles, and has its coins", () => { const on = (s) => getComputedStyle(document.querySelector(`.pet ${s}`)); return on(".food").opacity === "0" && on(".smile").opacity === "1" && on(".eyes").opacity === "1" && on(".glad").opacity === "0" && /^matrix\(0/.test(on(".mouth").transform) && [...document.querySelectorAll(".pet .coin")].every((c) => ["none", "matrix(1, 0, 0, 1, 0, 0)"].includes(getComputedStyle(c).transform)); }); };
+  await p.locator(".pet").scrollIntoViewIfNeeded(); await rests("when someone gets there");
+  await p.evaluate(() => { document.querySelector(".pet").classList.remove("eat"); return navigator.clipboard.writeText("something else"); }); await p.click(".step [data-copy]"); await is("the link in the first step can be copied", async (link) => (await navigator.clipboard.readText()) === link, LINK); await rests("when someone copies it");
+  await p.mouse.move(2, 2); await is("its eyes follow the pointer", () => parseFloat(document.querySelector(".pet svg").style.getPropertyValue("--x")) < 0);
+  const high = await p.evaluate(() => document.querySelector(".how").offsetHeight);
+  for (const [i, { chip, ask, finds }] of [...copy.questions.entries()].reverse()) {
+    const fits = finds.map((id) => listings.find((o) => o.id === id)).filter((o) => o && !shut(o)).slice(0, 3).map((o) => `/opportunity/${o.id}/`);
+    await p.focus(`.chip >> nth=${i}`); await p.keyboard.press("Enter"); await p.waitForFunction(() => document.querySelector(".talk.on").getAnimations({ subtree: true }).every((a) => a.playState === "finished"));
+    await is(`"${chip}" shows its question and answer, and nothing jumps`, ([i, ask, fits, high]) => { const seen = [...document.querySelectorAll(".talk")].filter((t) => t.checkVisibility({ visibilityProperty: true })), links = [...seen[0].querySelectorAll("a")].filter((a) => a.checkVisibility()).map((a) => a.getAttribute("href")); return seen.length === 1 && seen[0].querySelector(".said").lastChild.textContent === ask && links.join() === fits.join() && links.length > 0 && getComputedStyle(seen[0].querySelector(".dots")).opacity === "0" && [...document.querySelectorAll('.chip[aria-pressed="true"]')].join() === [document.querySelectorAll(".chip")[i]].join() && document.querySelectorAll(".chip")[i].ariaPressed === "true" && document.querySelector(".how").offsetHeight === high; }, [i, ask, fits, high]);
+  }
+  await p.click('.feed a'); await is("Pick yours goes back to the logos", () => { const r = document.querySelector("[data-window]").getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; });
+  await p.click('.dig a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to the search", start);
   if (process.env.SITE) for (const [from, open] of [["/mcp", null], ["/install/#chatgpt", "chatgpt"]]) { await p.goto(at(from)); await is(`${from} opens the homepage`, (open) => location.pathname === "/" && (document.querySelector("dialog[open]")?.id ?? null) === open, open); } // only the real server does this
   // Numbers
   await p.goto(at("/")); if (!process.env.SITE) await is("the homepage has four cards", () => see(".stat") === 4 && see('.head a[href="/numbers/"]') === 1);
@@ -225,6 +238,8 @@ async function counting(b) {
 
 // The first screen of the homepage, at the size a phone's browser leaves for a page.
 async function firstScreen(b) {
+  { const c = await b.newContext({ reducedMotion: "reduce" }), p = await c.newPage(); await p.goto(at("/")); await p.locator(".pet").scrollIntoViewIfNeeded(); await p.click(".pet"); await p.click(".chip >> nth=1");
+    const r = await p.evaluate(() => ({ moving: document.getAnimations().length, pet: document.querySelector(".pet").className, coin: getComputedStyle(document.querySelector(".coin")).transform, said: document.querySelector(".talk.on .said").lastChild.textContent })); expect(r.moving === 0 && r.pet === "pet" && r.coin === "none" && r.said === copy.questions[1].ask, `for someone who asks for less motion nothing moves, and all of it works: ${JSON.stringify(r)}`); await c.close(); }
   if (!process.env.SITE) { const p = await b.newPage(); await p.goto(at("/?none")); expect((await p.locator(".stat").count()) === 0 && !(await p.isVisible("[data-live]")), "before anything is counted the homepage has no cards"); await p.goto(at("/?first")); expect((await p.locator(".stat").count()) === 2, "a number that is still 0 has no card"); await p.close(); }
   for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
     const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
@@ -243,8 +258,8 @@ async function later(b) {
   for (const [n, note, calendar] of [[-1, copy.oneDay, true], [0, copy.closesToday, true], [1, copy.closed, false]]) { await go(dayAfter(n), address); const r = await p.evaluate(() => [document.querySelector("dl [data-day]").textContent, document.querySelector("a[data-until]").checkVisibility()]); expect(r[0] === note && r[1] === calendar, `${n} days after a deadline: ${r}`); }
   for (const days of [10, 25]) {
     const day = after(days), n = live(day); await go(day, "/");
-    const r = await p.evaluate(() => ({ rows: [...document.querySelectorAll("[data-show] li")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until), counts: [...document.querySelectorAll("[data-count]")].map((e) => +e.textContent) }));
-    expect(r.rows.length === 3 && r.rows.every((d) => d >= day) && r.counts.every((x) => x === n), `in ${days} days the homepage is still right: ${JSON.stringify(r)}, not ${n}`);
+    const r = await p.evaluate(() => ({ lists: [...document.querySelectorAll("[data-show]")].map((l) => [...l.children].filter((e) => e.checkVisibility()).map((e) => e.dataset.until ?? "9999")), counts: [...document.querySelectorAll("[data-count]")].map((e) => +e.textContent) }));
+    expect(r.lists.length === copy.questions.length + 1 && r.lists.every((l) => l.length > 0 && l.length <= 3 && l.every((d) => d >= day)) && r.counts.every((x) => x === n), `in ${days} days the homepage is still right: ${JSON.stringify(r)}, not ${n}`);
     await go(day, "/browse/"); const cards = await p.evaluate(() => [...document.querySelectorAll(".card")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until ?? "9999")); expect(cards.length === 3 && cards.every((d) => d >= day), `in ${days} days the cards are still open: ${cards}`);
     const grants = listings.filter((o) => !shut(o, day) && o.type === "seminar").length; await go(day, "/browse/?q=seminar"); expect((await p.evaluate(() => [...document.querySelectorAll("#results li")].filter((r) => r.dataset.type === "seminar" && !r.dataset.closed && !r.hidden).length)) === Math.min(grants, 10), `in ${days} days a search leaves out what has closed`);
   }
@@ -254,7 +269,8 @@ async function later(b) {
 async function withoutScripts(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await c.newPage(), shows = (s) => p.locator(s).first().isVisible();
   await p.goto(at("/browse/")); expect((await p.locator("#results li").count()) === listings.length && (await p.locator("#results li").last().isVisible()) && !(await shows(".search")) && !(await shows("#count")) && !(await shows("[data-day]")), "without scripts every listing is there, with no search and no day counts");
-  await p.goto(at("/")); expect((await shows(".hero code")) && !(await shows("[data-copy]")) && !(await shows("dialog")) && (await p.getAttribute('[data-window="chatgpt"]', "href")) === "https://chatgpt.com/plugins", "without scripts the link can be selected and a logo leads to its assistant");
+  await p.goto(at("/")); expect((await shows(".said")) && (await shows(".finds a")) && !(await shows(".chip")) && (await shows(".pet .smile")), "without scripts one example is there, with nothing to press");
+  expect((await shows(".hero code")) && !(await shows("[data-copy]")) && !(await shows("dialog")) && (await p.getAttribute('[data-window="chatgpt"]', "href")) === "https://chatgpt.com/plugins", "without scripts the link can be selected and a logo leads to its assistant");
   await c.close();
 }
 
@@ -279,5 +295,5 @@ async function weigh(b) {
   const groups = new Map(); // one line per fault, however many views show it
   for (const x of new Set(problems)) { const what = x.slice(x.indexOf(": ") + 2).replace(/\d+(\.\d+)?/g, "N"); groups.set(what, [...(groups.get(what) ?? []), x]); }
   for (const [, xs] of groups) console.log(`PROBLEM ${xs[0]}${xs.length > 1 ? ` (and ${xs.length - 1} more)` : ""}`);
-  console.log(`${groups.size} problems`); process.exitCode = groups.size ? 1 : 0;
+  console.log(`${groups.size} problems`); process.exit(groups.size ? 1 : 0); // a step that stopped halfway must not keep this running
 })();

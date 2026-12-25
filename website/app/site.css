@@ -74,6 +74,110 @@ dialog > .button + .quiet { margin-top: 16px; }
 .close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; margin: 0; padding: 0; font-size: 1.75rem; line-height: 1; color: var(--muted); background: none; border: 0; border-radius: 10px; cursor: pointer; }
 .close:hover { color: var(--ink); background: var(--bg-2); }
 
+/* How it works */
+.big { font-size: clamp(1.75rem, 4.4vw, 2.5rem); line-height: 1.15; letter-spacing: -0.035em; }
+.how { display: grid; grid-template-columns: 6fr 7fr; grid-template-rows: auto 1fr; gap: 16px; margin: 24px 0 0; padding: 0; list-style: none; }
+.step { min-width: 0; padding: 28px; background: var(--bg-2); border-radius: 20px; }
+.step:last-child { grid-area: 1 / 2 / span 2; display: flex; flex-direction: column; }
+.step h3, .dig h3 { margin: 0; font: 600 1.5rem/1.2 var(--sans); letter-spacing: -0.03em; }
+.step .copy { margin-top: 20px; }
+.step .copy code { flex: 99 0 min(100%, 15.75rem); padding-inline: 12px; font-size: 0.875rem; background: var(--bg); }
+.step .copy .button { flex-grow: 1; min-width: 0; padding-inline: 14px; }
+.feed { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; overflow: hidden; }
+.feed a { display: inline-block; margin-top: 8px; }
+
+/* The character. It rests with a smile and coins. While it waits it looks up at the link, and then it eats it. */
+.pet { width: min(100%, 290px); margin: 0 auto -8px; cursor: pointer; }
+.pet svg, .reply > svg { display: block; width: 100%; overflow: visible; }
+.pet g, .pet .mouth, .pet .smile, .pet .glad { transform-box: fill-box; transform-origin: center; }
+.face > rect { fill: var(--c-brand-650); }
+.eyes > circle { fill: #fff; }
+.pupils, .mouth { fill: var(--c-brand-900); }
+.pupils { transform: translate(var(--x, 0), var(--y, 0)); }
+.smile, .glad { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; }
+.pet .face { transform-origin: center bottom; }
+.glad, .food { opacity: 0; }
+.mouth { transform: scale(0); }
+.food rect { fill: var(--ink); }
+.food text { fill: var(--bg); }
+.pet text { font: 700 14px var(--sans); text-anchor: middle; }
+.coin circle { fill: var(--c-amber-300); }
+.coin text { fill: var(--c-brand-900); }
+.wait .food, .eat .food { opacity: 1; }
+.wait .mouth { transform: none; }
+.wait .smile { opacity: 0; }
+.wait .coin { transform: scale(0); }
+.wait .pupils { transform: translateY(-4px); }
+@keyframes drop { 0%, 14% { transform: none; opacity: 1; } 34% { transform: translateY(92px) scale(0.12); opacity: 1; } 35%, 100% { transform: translateY(92px) scale(0); opacity: 0; } }
+@keyframes gape { 0% { transform: scale(0); } 10%, 34% { transform: none; } 40%, 100% { transform: scale(0); } }
+@keyframes shut { 0%, 36% { opacity: 0; } 40%, 100% { opacity: 1; } }
+@keyframes look { 6%, 32% { transform: translateY(-4px); } 40% { transform: none; } }
+@keyframes chew { 0%, 38% { transform: none; } 43%, 53% { transform: scale(1.06, 0.91); } 48%, 58% { transform: scale(0.97, 1.04); } 63% { transform: none; } 72% { transform: translateY(-12px) scale(0.98, 1.03); } 80% { transform: scale(1.04, 0.96); } 86%, 100% { transform: none; } }
+@keyframes glad { 0%, 62%, 94%, 100% { opacity: 0; } 64%, 92% { opacity: 1; } }
+@keyframes blink { 0%, 62%, 94%, 100% { opacity: 1; } 64%, 92% { opacity: 0; } }
+@keyframes pay { 0%, 66% { transform: translateY(16px) scale(0); } 78% { transform: translateY(-6px) scale(1.2); } 88%, 100% { transform: none; } }
+.eat .food { animation: drop 2.8s ease-in both; }
+.eat .mouth { animation: gape 2.8s both; }
+.eat .smile { animation: shut 2.8s both; }
+.eat .pupils { animation: look 2.8s; }
+.eat .face { animation: chew 2.8s both; }
+.eat .glad { animation: glad 2.8s both; }
+.eat .eyes { animation: blink 2.8s both; }
+.eat .coin { animation: pay 2.8s both; }
+.eat .coin + .coin { animation-delay: 0.1s; }
+.eat .coin + .coin + .coin { animation-delay: 0.2s; }
+
+/* The example chat. Every question takes the same room, so nothing jumps when another is picked. */
+.talks { display: grid; flex: 1; margin-top: 20px; }
+.talk { grid-area: 1 / 1; min-width: 0; visibility: hidden; }
+.talk.on { visibility: visible; }
+.said { width: fit-content; max-width: 88%; margin-left: auto; padding: 12px 18px; color: #fff; background: var(--c-brand-650); border-radius: 20px 20px 6px 20px; }
+.reply { position: relative; display: grid; grid-template-columns: 40px minmax(0, 1fr); align-items: end; gap: 10px; margin-top: 16px; }
+.finds { padding: 4px 18px; list-style: none; background: var(--bg); border-radius: 20px 20px 20px 6px; }
+.finds li { padding-block: 12px; }
+.finds li + li { border-top: 1px solid var(--rule-soft); }
+.finds a { display: block; font-weight: 600; color: var(--ink); text-decoration: none; }
+.finds a:hover { text-decoration: underline; }
+.dots { position: absolute; left: 50px; bottom: 0; display: flex; gap: 5px; padding: 17px 18px; background: var(--bg); border-radius: 20px 20px 20px 6px; opacity: 0; pointer-events: none; }
+.dots i { width: 8px; height: 8px; background: var(--muted); border-radius: 50%; }
+@keyframes pop { from { opacity: 0; transform: translateY(10px) scale(0.96); } }
+@keyframes think { 0%, 88% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes hop { 30% { transform: translateY(-5px); } 60%, 100% { transform: none; } }
+.fresh .said { animation: pop 0.25s ease-out backwards; transform-origin: right bottom; }
+.fresh .dots { animation: think 0.65s 0.25s backwards; }
+.fresh .dots i { animation: hop 0.45s 0.25s 2; }
+.fresh .dots i + i { animation-delay: 0.33s; }
+.fresh .dots i + i + i { animation-delay: 0.41s; }
+.fresh .finds { animation: pop 0.3s 0.85s ease-out backwards; transform-origin: left bottom; }
+.fresh .finds li { animation: pop 0.3s 0.95s ease-out backwards; }
+.fresh .finds li:nth-child(2) { animation-delay: 1.07s; }
+.fresh .finds li:nth-child(n + 3) { animation-delay: 1.19s; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.chip { min-height: 40px; padding: 6px 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--rule); border-radius: 20px; cursor: pointer; transition: transform 0.15s; }
+.chip:hover { border-color: var(--ink); }
+.chip:active { transform: scale(0.95); }
+.chip[aria-pressed="true"] { color: var(--on-brand); background: var(--ink); border-color: var(--ink); }
+.chips + p { margin-top: 16px; font-size: 0.875rem; }
+
+/* The card for people who would rather look themselves */
+.dig { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 16px; padding: 40px 28px; overflow: hidden; color: #fff; background: var(--c-brand-anchor); border-radius: 20px; }
+.dig h3 { font-size: 2rem; }
+.dig h3 + p { margin-top: 8px; }
+.dig .button { margin-top: 24px; color: var(--c-brand-anchor); background: #fff; border-color: #fff; }
+.dig .button:hover { background: var(--c-brand-050); }
+.dig :focus-visible { outline-color: var(--c-brand-mint); }
+.fan { --apart: 88px; position: relative; }
+.fan p { position: absolute; left: 50%; top: 0; width: 210px; min-height: 170px; margin-left: -105px; padding: 16px; color: var(--c-grey-600); background: #fff; border-radius: 14px; box-shadow: 0 6px 20px rgb(0 0 0 / 0.25); transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); font-size: 0.875rem; }
+.fan b { display: -webkit-box; margin-bottom: 4px; overflow: hidden; font-size: 1rem; line-height: 1.3; color: var(--c-brand-anchor); -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+.fan p:nth-child(1 of :not([hidden])) { transform: translate(calc(-1 * var(--apart)), 22px) rotate(-9deg); }
+.fan p:nth-child(2 of :not([hidden])) { transform: translate(0, 4px) rotate(1deg); }
+.fan p:nth-child(3 of :not([hidden])) { transform: translate(var(--apart), 24px) rotate(9deg); }
+@media (hover: hover) {
+.dig:hover .fan p:nth-child(1 of :not([hidden])) { transform: translate(calc(-1.18 * var(--apart)), 6px) rotate(-13deg); }
+.dig:hover .fan p:nth-child(2 of :not([hidden])) { transform: translate(0, -14px) rotate(0); }
+.dig:hover .fan p:nth-child(3 of :not([hidden])) { transform: translate(calc(1.18 * var(--apart)), 8px) rotate(13deg); }
+}
+
 /* Listings: what it is, what it gives, when it closes */
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
 .rows { margin-top: 16px; padding: 0; list-style: none; }
@@ -148,6 +252,15 @@ article section > * + * { margin-top: 12px; }
 article ul { padding-left: 20px; }
 article li + li { margin-top: 8px; }
 
+@media (max-width: 760px) {
+  .how, .dig { grid-template-columns: minmax(0, 1fr); }
+  .step:last-child { grid-area: auto; }
+  .step, .dig { padding: 24px 20px; }
+  .dig { padding-top: 32px; }
+  .dig h3 { font-size: 1.75rem; }
+  .fan { --apart: min(66px, 14vw); height: 150px; margin-top: 8px; }
+  .fan p { width: 170px; margin-left: -85px; }
+}
 @media (max-width: 640px) {
   .lede { font-size: 1.125rem; }
   .logos { gap: 0; }
@@ -168,8 +281,9 @@ article li + li { margin-top: 8px; }
   .row > p:last-child { text-align: right; }
 }
 @media (max-width: 440px) { dialog { padding-inline: 20px; } dialog .copy code { padding-inline: 10px; letter-spacing: -0.03em; } dialog .copy .button { padding-inline: 12px; } }
+@media (prefers-reduced-motion: reduce) { .step *, .fan p { animation: none !important; transition: none !important; } }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: arrive 0.18s ease-out; } @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } }
 /* Without scripts nothing can search or copy, so the page shows the link and every listing. */
 @media (scripting: none) { [data-view="start"] .results { display: block; } }
-@media (scripting: none) { .search, #count, #counting, .copy .button, [data-day] { display: none !important; } }
-@media (forced-colors: active) { dialog, .copy code, .stat { border: 1px solid CanvasText; } .plot b { background: CanvasText; } }
+@media (scripting: none) { .search, #count, #counting, .chips, .copy .button, [data-day] { display: none !important; } }
+@media (forced-colors: active) { dialog, .copy code, .stat, .step, .dig, .said, .finds { border: 1px solid CanvasText; } .plot b { background: CanvasText; } }

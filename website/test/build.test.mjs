@@ -74,3 +74,12 @@ test("the site and the connector agree on what a person has checked", async () =
   for (const review of [{}, good, { ...good, reviewer: " " }, { ...good, reviewer: 7 }, { ...good, date: "2026-02-31" }, { ...good, date: "20 Dec" }, { ...good, source: "x" }, { ...good, source: "ftp://a.b" }, { ...good, source: "https://u:p@a.b" }, { ...good, source: undefined }, { ...good, fields: ["deadline"] }, { ...good, fields: "deadline" }])
     assert.equal(checkOf({ review }).by === "person", hasReviewerEvidence(review), JSON.stringify(review));
 });
+
+test("each example on the homepage names listings that exist, and has one to show", () => {
+  const listings = json("data/opportunities.json").opportunities, today = new Date().toISOString().slice(0, 10);
+  for (const [what, ids] of [...copy.questions.map((q) => [q.ask, q.finds]), ["the cards beside Browse", copy.deck]]) {
+    const found = ids.map((id) => listings.find((o) => o.id === id) ?? assert.fail(`${what}: no listing has the id ${id}`));
+    assert.ok(found.some((o) => o.status !== "closed" && !(o.deadline < today)), `${what}: every listing has closed`);
+    assert.equal(new Set(ids).size, ids.length, `${what}: a listing is there twice`);
+  }
+});

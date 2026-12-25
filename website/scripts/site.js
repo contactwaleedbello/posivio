@@ -63,6 +63,21 @@ const copyFrom = async (box) => {
 };
 for (const button of $$("[data-copy]")) button.addEventListener("click", async () => { if (await copyFrom(button.closest(".copy"))) once(button.closest("#claude-code") ? "open:claude-code" : "copy"); });
 
+// How it works. The character waits for the link, and eats it when it comes into view, when someone copies the link, or when it is poked.
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), pet = $(".pet");
+const again = (e, name) => { e.classList.remove(name); if (calm.matches) return; void e.offsetWidth; e.classList.add(name); };
+const feed = () => { if (!pet) return; pet.classList.remove("wait"); again(pet, "eat"); };
+if (pet) {
+  if (!calm.matches) { pet.classList.add("wait"); const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed(); } }, { threshold: 0.8 }); seen.observe(pet); }
+  pet.addEventListener("click", feed);
+  for (const button of $$("main > section [data-copy]")) button.addEventListener("click", feed);
+  const faces = $$(".pet svg, .reply > svg"); let frame;
+  addEventListener("pointermove", (e) => { if (calm.matches || frame) return; frame = requestAnimationFrame(() => { frame = 0; for (const f of faces) { const r = f.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * 0.55, far = Math.hypot(x, y) || 1, reach = Math.min(4, far / 20); f.style.setProperty("--x", `${x / far * reach}px`); f.style.setProperty("--y", `${y / far * reach}px`); } }); });
+  // A question shows its own answer.
+  const chips = $$(".chip"), talks = $$(".talk");
+  chips.forEach((chip, i) => chip.addEventListener("click", () => { chips.forEach((c, n) => c.setAttribute("aria-pressed", n === i)); talks.forEach((t, n) => t.classList.toggle("on", n === i)); again(talks[i], "fresh"); }));
+}
+
 // A logo opens its window. The address remembers which, so /#chatgpt can be shared.
 const show = (id) => { const w = document.getElementById(id); if (w?.tagName !== "DIALOG" || w.open) return; w.showModal(); $(".filled", w).focus(); };
 for (const a of $$("[data-window]")) {
