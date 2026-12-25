@@ -9946,6 +9946,91 @@
         ],
         "opened": "2026-12-14"
       }
+    },
+    {
+      "id": "erasmus-mundus-joint-masters-scholarships",
+      "title": "Erasmus Mundus Joint Masters Scholarships",
+      "type": "fellowship",
+      "organization": "European Union",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "education"
+      ],
+      "category": "postgraduate scholarship",
+      "description": "Study for a master's degree at universities in several countries. The best students get a full scholarship. Each programme has its own dates, and most take applications between October and January.",
+      "eligibility": [
+        "Students from any country",
+        "A bachelor's degree, or in the last year of one"
+      ],
+      "deadline": null,
+      "application_link": "https://www.eacea.ec.europa.eu/scholarships/erasmus-mundus-catalogue_en",
+      "funding_amount": "Course costs + help with travel, visa and living costs",
+      "tips": [
+        "Pick a programme in the catalogue, then apply on that programme's own website."
+      ],
+      "tags": [
+        "masters",
+        "europe",
+        "scholarship"
+      ],
+      "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
+      "added_by": null,
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Worldwide"
+        ]
+      }
+    },
+    {
+      "id": "intra-africa-academic-mobility-scholarships",
+      "title": "Intra-Africa Academic Mobility Scholarships",
+      "type": "fellowship",
+      "organization": "European Union",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "education"
+      ],
+      "category": "scholarship",
+      "description": "Scholarships for African students to study for a master's degree or a doctorate, or do a traineeship, in another African country. Each project has its own courses, dates and rules.",
+      "eligibility": [
+        "A national of an African country who lives in Africa",
+        "Registered at, admitted to, or a graduate of an African university"
+      ],
+      "deadline": null,
+      "application_link": "https://www.eacea.ec.europa.eu/scholarships/intra-africa-scholarships-0_en",
+      "funding_amount": null,
+      "tips": [
+        "Pick a project from the list on the page, then apply on that project's own website."
+      ],
+      "tags": [
+        "masters",
+        "doctorate",
+        "africa",
+        "scholarship"
+      ],
+      "source": "https://www.eacea.ec.europa.eu/scholarships/intra-africa-scholarships-0_en",
+      "added_by": null,
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Africa"
+        ]
+      }
     }
   ]
 }

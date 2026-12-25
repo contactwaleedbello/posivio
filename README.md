@@ -115,12 +115,16 @@ ways, and the hosted server adds a third:
   Grants.gov (US federal grants, keyless API), FundsforNGOs (global + Africa), and —
   optionally — any page via LLM extraction. See [`collector/README.md`](collector/README.md).
 - **Government lists** — once a day the hosted server reads every open grant on
-  [Grants.gov](https://www.grants.gov) (United States) and
-  [Find a grant](https://find-government-grants.service.gov.uk) (United Kingdom). It keeps those whose
-  own record says who can apply, from where and by when, and leaves out those for people who already
-  hold a grant. See [`server/src/government.ts`](server/src/government.ts). No person has checked them,
+  [Grants.gov](https://www.grants.gov) (United States),
+  [Find a grant](https://find-government-grants.service.gov.uk) (United Kingdom) and the
+  [EU Funding & Tenders Portal](https://ec.europa.eu/info/funding-tenders/opportunities/portal/) (European
+  Union). It keeps those whose own record says who can apply, from where and by when, and leaves out those
+  for people who already hold a grant. See [`server/src/government.ts`](server/src/government.ts). EU records
+  don't say who can apply, so [`server/src/europe.ts`](server/src/europe.ts) holds what each rulebook says. No person has checked them,
   and each one says so. Find a grant is public sector information licensed under the
   [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  EU calls are © European Union, reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  titles and texts are shortened, and who can apply is summed up from the rulebooks.
 
 > ⚠️ **Note:** the bundled seed data is illustrative. Deadlines and eligibility
 > criteria change; always verify on the official application portal before relying

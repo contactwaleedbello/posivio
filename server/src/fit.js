@@ -9,8 +9,10 @@ const UK = "United Kingdom", NATIONS = ["England", "Scotland", "Wales", "Norther
 export const GROUPS = {
   Africa: list(AFRICA),
   "Latin America and the Caribbean": list(LATIN),
+  "Sub-Saharan Africa": list(AFRICA).filter((place) => !["Algeria", "Egypt", "Libya", "Morocco", "Tunisia"].includes(place)),
   "Southern Africa": list("Angola, Botswana, Comoros, Democratic Republic of the Congo, Eswatini, Lesotho, Madagascar, Malawi, Mauritius, Mozambique, Namibia, Seychelles, South Africa, Tanzania, Zambia, Zimbabwe"),
   Commonwealth: [...NATIONS, ...list("Antigua and Barbuda, Australia, Bahamas, Bangladesh, Barbados, Belize, Botswana, Brunei, Cameroon, Canada, Cyprus, Dominica, Eswatini, Fiji, Gabon, Gambia, Ghana, Grenada, Guyana, India, Jamaica, Kenya, Kiribati, Lesotho, Malawi, Malaysia, Maldives, Malta, Mauritius, Mozambique, Namibia, Nauru, New Zealand, Nigeria, Pakistan, Papua New Guinea, Rwanda, Saint Kitts and Nevis, Saint Lucia, Saint Vincent and the Grenadines, Samoa, Seychelles, Sierra Leone, Singapore, Solomon Islands, South Africa, Sri Lanka, Tanzania, Togo, Tonga, Trinidad and Tobago, Tuvalu, Uganda, Vanuatu, Zambia")],
+  "European Union": list("Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Finland, France, Germany, Greece, Hungary, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Netherlands, Poland, Portugal, Romania, Slovakia, Slovenia, Spain, Sweden"),
   [UK]: NATIONS,
 };
 
@@ -32,6 +34,6 @@ export const TOPICS = ["education", "business", "community", "climate", "health"
  * @param {{ fit?: any, scope?: string, country?: string | null, theme?: string[] }} listing
  */
 export const fitOf = ({ fit, scope, country, theme }) => ({
-  who: fit?.who ?? [], not: fit?.not_where ?? [], only: fit?.only ?? [], topics: (theme ?? []).filter((t) => TOPICS.includes(t)), research: !!fit?.research,
+  who: fit?.who ?? [], not: fit?.not_where ?? [], only: fit?.only ?? [], topics: (theme ?? []).filter((t) => TOPICS.includes(t)), research: !!fit?.research, team: fit?.team ?? "", lead: fit?.lead ?? [],
   where: fit?.where ?? (scope === "global" ? ["Worldwide"] : scope === "africa" ? ["Africa"] : country && KNOWN.has(country) ? [country] : []),
 });

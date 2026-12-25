@@ -80,7 +80,7 @@ Environment variables:
 | `PUBLIC_URL` | `http://localhost:$PORT` | Externally reachable base URL used in OAuth metadata. Must be HTTPS off localhost. |
 | `OPPORTUNITIES_DATA_PATH` | `data/opportunities.json` | Dataset file. |
 | `STATE_DIR` | none | Folder for the daily totals and the sign-ins. Without one, a restart empties both. |
-| `GOVERNMENT_LISTS` | off | `on` also reads the open grants on two government sites, once a day. They are kept in `STATE_DIR`. |
+| `GOVERNMENT_LISTS` | off | `on` also reads the open grants on three official sites (United States, United Kingdom and European Union), once a day. The first read takes about 2 minutes. They are kept in `STATE_DIR`. |
 | `NUMBERS_PASSWORD` | none | Password for `/numbers/private`, 12 characters or more. Without one the page stays closed. |
 | `WEBSITE_PATH` | `website/out` | Built website, served at `/`. Without one the server runs as an API only. |
 

@@ -12,7 +12,7 @@ const website = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const today = "2027-01-10", groupsOf = (place) => PLACES.find((p) => p.place === place)?.groups ?? [];
 const you = (more = {}) => ({ who: "person", place: "Kenya", topics: [], want: "any", only: [], ...more, groups: groupsOf("place" in more ? more.place : "Kenya") });
-const listing = (id, more = {}) => ({ id, who: ["person"], where: ["Worldwide"], not: [], only: [], topics: ["health"], type: "grant", funder: id, checked: true, ...more });
+const listing = (id, more = {}) => ({ id, who: ["person"], where: ["Worldwide"], not: [], only: [], topics: ["health"], type: "grant", funder: id, checked: true, team: "", lead: [], ...more });
 const ids = (listings, answers) => matches(listings, answers, today).map((m) => m.l.id);
 // Three that always fit, so a listing that misses one wish does not slip in.
 const filler = (more) => ["a", "b", "c"].map((id) => listing(id, more));
@@ -38,6 +38,20 @@ test("the closest fit comes first", () => {
   first({ who: ["student"] }, { who: ["person"] }, you({ who: "student" })); first({ only: ["women"] }, {}, you({ only: ["women"] })); first({}, { who: ["person", "researcher"] }, you());
   first({}, { checked: false }, you()); first({}, { soon: true }, you()); first({ where: ["Kenya"] }, { where: ["Kenya"], region: "Nairobi" }, you()); first({ topics: ["food", "health"] }, { topics: ["health", "food"] }, you({ topics: ["food"] }));
   first({ end: "2027-02-01" }, { end: "2027-06-01" }, you()); first({ end: "2027-06-01" }, {}, you()); first({ end: "2027-02-01" }, { end: "2027-01-11" }, you());
+});
+
+test("a grant that takes a team says so, and says when someone can only join it", () => {
+  const why = (more, answers = {}) => { const [m] = matches([listing("x", { who: ["nonprofit", "researcher"], ...more })], you({ who: "nonprofit", ...answers }), today); return reason(m, copy); };
+  for (const [team, says] of Object.entries(copy.fitsTeam)) assert.equal(why({ team }), `For nonprofits, anywhere. ${says}`);
+  assert.equal(why({ team: "abroad", lead: ["European Union"] }), `For nonprofits, anywhere. ${copy.fitsJoin}`); assert.equal(why({ team: "abroad", lead: ["European Union", "Sub-Saharan Africa"] }), `For nonprofits, anywhere. ${copy.fitsTeam.abroad}`);
+  assert.ok(why({ team: "abroad", lead: ["European Union"] }, { place: "Germany" }).endsWith(copy.fitsTeam.abroad)); assert.ok(why({ team: "abroad", lead: ["European Union"] }, { place: "" }).endsWith(copy.fitsTeam.abroad), "nobody has said where they are");
+  assert.ok(why({ team: "abroad", lead: ["researcher"] }).endsWith(copy.fitsJoin)); assert.ok(why({ team: "abroad", lead: ["researcher"] }, { who: "researcher" }).endsWith(copy.fitsTeam.abroad)); assert.ok(why({ team: "abroad", lead: ["researcher", "European Union"] }, { who: "researcher" }).endsWith(copy.fitsJoin), "both the kind and the place count");
+  const order = (a, b) => assert.equal(ids([listing("rest", b), listing("best", a)], you())[0], "best"); order({}, { team: "any" }); order({ team: "abroad" }, { team: "abroad", lead: ["Germany"] });
+});
+
+test("a place has the groups it belongs to", () => {
+  assert.equal(GROUPS["European Union"].length, 27); for (const [place, group, is] of [["Germany", "European Union", true], ["Norway", "European Union", false], ["England", "European Union", false], ["Kenya", "Sub-Saharan Africa", true], ["Egypt", "Sub-Saharan Africa", false], ["Sudan", "Sub-Saharan Africa", true]]) assert.equal(groupsOf(place).includes(group), is, `${place}, ${group}`);
+  assert.equal(GROUPS.Africa.length - GROUPS["Sub-Saharan Africa"].length, 5); assert.equal(reason(matches([listing("x", { where: ["European Union"] })], you({ place: "Germany" }), today)[0], copy), "For individuals in the European Union.");
 });
 
 test("one funder does not fill the page", () => {

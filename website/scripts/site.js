@@ -129,7 +129,7 @@ if (ask) {
   };
   const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
     const d = row.dataset, some = (v) => v?.split("|") ?? [];
-    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research };
+    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead) };
   });
 
   const card = (m) => {

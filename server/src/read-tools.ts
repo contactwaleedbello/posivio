@@ -101,7 +101,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         "It leaves out every listing that rules the applicant out, by who can apply or where, and puts the closest fit first. " +
         "Each result says why it fits, or what the listing does not state. " +
         "Use it when someone asks what they are eligible for, or wants funding for themselves or their organisation. " +
-        "It covers the listings that Posivio holds: its own, and where the server reads them each day, open United States and United Kingdom government grants.",
+        "It covers the listings that Posivio holds: its own, and where the server reads them each day, open grants from the United States and United Kingdom governments and the European Union.",
       inputSchema: {
         who: z.enum(FIT.who as [string, ...string[]]).describe("Who is applying: a person, a student, a researcher, a nonprofit, a business, or a public body such as a council."),
         country: z.string().min(1).describe("Where the applicant is, such as Kenya. In the United Kingdom, give the nation, such as Scotland."),
@@ -121,7 +121,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
       const listings = open.map((o) => ({ ...forMatching(o), o })), told = { women: args.women, "under-35": args.under_35 };
       const only = FIT.only.filter((rule) => told[rule as keyof typeof told]), unsaid = FIT.only.filter((rule) => told[rule as keyof typeof told] === undefined);
       const you = { who: args.who, place: home.place, groups: home.groups, topics: args.topics ?? [], want: args.want ?? "any", only };
-      const found = matching(listings, you, today) as { l: (typeof listings)[number]; misses: number; as: string | null; at: string | null }[];
+      const found = matching(listings, you, today) as { l: (typeof listings)[number]; misses: number; as: string | null; at: string | null; leads: boolean }[];
       const who = REASONS.forWho[args.who as keyof typeof REASONS.forWho], country = inWords(home.place);
       // Listings that would fit too, if the applicant were a woman or under 35. Nobody has said.
       const more = unsaid.length ? listings.filter((l) => !rate(l, you, today) && rate(l, { ...you, only: [...only, ...unsaid] }, today)?.misses === 0).length : 0;

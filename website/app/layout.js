@@ -7,7 +7,7 @@ const read = (...file) => readFileSync(path.resolve(process.cwd(), ...file), "ut
 // The styles sit inside the page, so nothing has to load before it can be read. The colours are the design system's own.
 const css = [read("..", "project", "design", "system", "tokens.css"), read("app", "site.css")].join("").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
 const USED = ["copied", "copyFailed", "closed", "closesToday", "oneDay", "days", "countOpen", "countOne", "countNone", "countClosest", "countNothing", "counted", "notCounted", "notCountedAsked", "stopCounting", "startCounting",
-  "fits", "fitsAnywhere", "fitsOutside", "fitsWho", "fitsPlace", "fitsUnknown", "fitsResearch", "fitsSoon", "noAmount", "beyondCopied", "reading", "cvFailed", "siteOdd", "siteFailed", "siteBusy", "tooLittle", "aboutMe", "aboutPlace", "aboutTopics", "aboutWant", "request", "forWho", "forWomen", "forYoung"];
+  "fits", "fitsAnywhere", "fitsOutside", "fitsWho", "fitsPlace", "fitsUnknown", "fitsResearch", "fitsTeam", "fitsJoin", "fitsSoon", "noAmount", "beyondCopied", "reading", "cvFailed", "siteOdd", "siteFailed", "siteBusy", "tooLittle", "aboutMe", "aboutPlace", "aboutTopics", "aboutWant", "request", "forWho", "forWomen", "forYoung"];
 const words = JSON.stringify(Object.fromEntries(USED.map((name) => [name, copy[name]]))).replaceAll("<", "\\u003c");
 const script = `(words => {${read("scripts", "match.js").replace(/^export /gm, "")}${read("scripts", "site.js")}})(${words});`;
 // While developing, Next.js reads the page first, so ours waits for it.

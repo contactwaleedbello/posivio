@@ -1,11 +1,13 @@
+import { euFacts, openCalls, PORTAL } from "./europe.js";
 import { JsonFile } from "./store.js";
 import { KNOWN } from "./fit.js";
 import { fillGaps, plainText, ukFacts, usFacts, type OfficialFacts } from "./records.js";
 import type { Opportunity } from "./types.js";
+import { REASONS } from "./words.js";
 
-// Open grants from two government sites that Posivio's own list does not have. The server reads both sites
-// once a day, so nobody's search or answers are ever sent to them. A grant is kept only when its own record
-// says who can apply, from where, and by when.
+// Open grants from three official sites that Posivio's own list does not have. The server reads the sites
+// once a day, so nobody's search or answers are ever sent to them. A grant is kept only when its own record,
+// or for the EU its rulebook, says who can apply, from where, and by when.
 
 const HOUR = 3_600_000;
 const READ_EVERY = 20 * HOUR;
@@ -23,9 +25,10 @@ interface SiteList {
   grants: Record<string, Kept>;
 }
 type Ask = (url: string, body?: unknown) => Promise<string>;
+type Open = (url: string) => Promise<AsyncIterable<Uint8Array>>; // for a file too large to hold
 interface Site {
   name: string;
-  list(ask: Ask): Promise<Map<string, string>>;
+  list(ask: Ask, open: Open): Promise<Map<string, string>>;
   read(ask: Ask, id: string): Promise<Opportunity | undefined>;
 }
 
@@ -85,6 +88,35 @@ const UK: Site = {
   },
 };
 
+const EU: Site = {
+  name: "EU Funding Portal",
+  async list(_, open) {
+    const { found, unread } = await openCalls(await open(`${PORTAL}/data/referenceData/grantsTenders.json`));
+    if (unread.length) console.error(`EU Funding Portal: ${unread.length} open calls have no rule in europe.ts: ${unread.join(", ")}`);
+    return found;
+  },
+  async read(ask, id) {
+    const facts = euFacts(JSON.parse(await ask(`${PORTAL}/data/topicDetails/${id.toLowerCase()}.json`)));
+    if (!facts) return undefined;
+    const { rule, text, programme } = facts, { who, where } = facts.reader;
+    const grant = listingFrom(facts, "", {
+      id: `eu-${id.toLowerCase()}`, organization: `EU ${programme}`, description: text.slice(0, 600),
+      application_link: `${PORTAL}/portal/screen/opportunities/topic-details/${id}`, source: "https://ec.europa.eu",
+    });
+    if (!grant) return undefined;
+    grant.tags = ["Europe", "EU", ...(where.some((place) => /Africa/.test(place)) && !rule.research ? ["Africa"] : [])];
+    grant.eligibility = [...grant.eligibility, `For ${who.map((kind) => REASONS.forWho[kind]).join(", ")}`, `Open in: ${where.join(", ")}${rule.not ? `. Not in: ${rule.not.join(", ")}` : ""}`];
+    grant.fit = { ...grant.fit, ...(rule.not && { not_where: rule.not }), ...(rule.team && { team: rule.team }), ...(rule.lead && { lead: rule.lead }) };
+    return grant;
+  },
+};
+
+const openFile: Open = async (url) => {
+  const res = await fetch(url, { signal: AbortSignal.timeout(10 * 60_000) });
+  if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+  return res.body;
+};
+
 const askSite: Ask = async (url, body) => {
   const signal = AbortSignal.timeout(30_000);
   const res = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal } : { signal });
@@ -97,12 +129,12 @@ export class GovernmentGrants {
   private readonly lists: Record<string, SiteList>;
   private reading: Promise<void> | undefined;
 
-  constructor(folder?: string, private readonly ask: Ask = askSite, private readonly pause = PAUSE) {
+  constructor(folder?: string, private readonly ask: Ask = askSite, private readonly pause = PAUSE, private readonly open: Open = openFile) {
     this.file = new JsonFile<Record<string, SiteList>>(folder, "government.json", () => this.lists);
     this.lists = this.file.start ?? {};
   }
 
-  /** Reads both lists now, and again each day while the server runs. */
+  /** Reads the lists now, and again each day while the server runs. */
   start(): void {
     void this.read();
     setInterval(() => void this.read(), HOUR).unref();
@@ -114,7 +146,7 @@ export class GovernmentGrants {
   }
 
   private async readDue(): Promise<void> {
-    for (const site of [US, UK]) {
+    for (const site of [US, UK, EU]) {
       const had = this.lists[site.name];
       if (had && Date.now() - had.at < READ_EVERY) continue;
       try {
@@ -129,7 +161,7 @@ export class GovernmentGrants {
   }
 
   private async readSite(site: Site, had: SiteList | undefined): Promise<SiteList> {
-    const found = await site.list(this.ask);
+    const found = await site.list(this.ask, this.open);
     if (!found.size) throw new Error("its list is empty");
     const grants: SiteList["grants"] = {}, due: [string, string][] = [];
     for (const [id, key] of found) {
@@ -155,7 +187,7 @@ export class GovernmentGrants {
     return { at: Date.now(), grants };
   }
 
-  /** The day of the older of the two lists. */
+  /** The day of the oldest list. */
   get date(): string | undefined {
     const read = this.fresh().map((list) => list.at);
     return read.length ? day(Math.min(...read)) : undefined;

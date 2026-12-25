@@ -59,7 +59,7 @@ entry looks like this:
 - **`theme`** starts with one to three of these words: `education`, `business`, `community`, `climate`, `health`, `arts`, `media`, `science`, `food`, `rights`, `leadership`. You can add others after them.
 - **`fit`** says who the listing is for, so that the website can match it to a visitor's answers. Leave out any part that the source does not state. The website then says "Check who can apply".
   - `who` — any of `person`, `student`, `researcher`, `nonprofit`, `business`, `public` (a government or public body).
-  - `where` — `Worldwide`, a group (`Africa`, `Southern Africa`, `Commonwealth`, `Latin America and the Caribbean`), or country names as in [`website/lib/fit.mjs`](website/lib/fit.mjs). England, Scotland, Wales and Northern Ireland have their own names.
+  - `where` — `Worldwide`, a group (`Africa`, `Sub-Saharan Africa`, `Southern Africa`, `European Union`, `Commonwealth`, `Latin America and the Caribbean`), or country names as in [`website/lib/fit.mjs`](website/lib/fit.mjs). England, Scotland, Wales and Northern Ireland have their own names.
   - `not_where` — countries that are left out.
   - `research` — `true` if the funder pays mostly for research. Leave it out otherwise.
   - `only` — `women` or `under-35`, if nobody else can apply. Put the exact age in `eligibility`.
@@ -78,6 +78,19 @@ entry looks like this:
 You can also [open an issue](https://github.com/contactwaleedbello/posivio/issues/new)
 with the title "Add opportunity: <name>" and paste the details — a maintainer will
 add it.
+
+## Reading a new EU call
+
+The server reads the open calls on the EU Funding & Tenders Portal each day. Their records don't say who can
+apply, so each call needs a rule in [`server/src/europe.ts`](server/src/europe.ts), taken from its rulebook.
+A call without a rule is not shown, and the server's log names it.
+
+1. Open the call document that the call's page links to. For Erasmus+, open the Programme Guide.
+2. Read who can apply, from which countries, how many partners it takes, who can lead and the largest grant.
+3. Add a rule for that year's call. Leave the call out if you can't tell who can apply.
+4. Run `npm run build && node government-test.mjs` in `server/`.
+
+Rulebooks change every year, so a rule never covers next year's calls.
 
 ## Improving the server code
 
