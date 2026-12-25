@@ -1,21 +1,8 @@
-import { Main, Masthead } from "../components/parts";
-import { say } from "../lib/words";
+import { Header, Main } from "../components/parts";
+import { copy } from "../lib/copy.mjs";
 
-export const metadata = { title: say("K-35") };
+export const metadata = { title: copy.missingTitle };
 
 export default function NotFound() {
-  return (
-    <>
-      <Masthead tag="K-24" />
-      <Main>
-        <div className="wrap">
-          <div className="hero">
-            <h1 className="title">{say("K-20")}</h1>
-            <p className="lede">{say("K-189")}</p>
-            <p><a className="link link-action" href="/browse/">{say("K-190")}</a></p>
-          </div>
-        </div>
-      </Main>
-    </>
-  );
+  return <><Header /><Main><section className="hero"><h1>{copy.missing}</h1><p className="lede"><a href="/browse/">{copy.searchHeading}</a></p></section></Main></>;
 }

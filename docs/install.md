@@ -58,6 +58,9 @@ required). Endpoints:
 - `POST /register` — dynamic client registration
 - `GET /authorize` → redirect with code; `POST /token`; `POST /revoke`
 
+A person who opens `/mcp` in a browser is sent to the website's homepage. Any
+other `GET /mcp` returns 405, which connectors expect.
+
 **Run locally:**
 
 ```bash
@@ -85,7 +88,7 @@ root. The image holds the server, the dataset and the website built from them, s
 one deploy updates all three. Set `PUBLIC_URL` to the deployed HTTPS URL before the
 first request — clients discover OAuth metadata from it. The website always shows
 `https://posivio.fly.dev/mcp`; for another address, change `ENDPOINT` in
-`website/lib/words.js`.
+`website/lib/copy.mjs`.
 
 A deploy replaces the dataset on the server with the one in your checkout. If the
 live file may hold something the repository does not, compare them first:
