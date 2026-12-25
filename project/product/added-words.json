@@ -1,0 +1,8 @@
+{
+  "$description": "Words added in stage 09, because experience.json and ../design/system/copy.json do not have them. The owner approved all three on 2026-12-24.",
+  "copy": [
+    { "id": "N-01", "text": "Scope not clear", "where": "A listing whose scope is \"unknown\" and which names no region" },
+    { "id": "N-02", "text": "Estimated total for the whole programme, not for one applicant", "where": "Under an amount that ends with \"(estimated)\", in place of K-146" },
+    { "id": "N-03", "text": "Every listing that matches “{term}” has passed its deadline.", "where": "Browse, when every match is closed, in place of K-11" }
+  ]
+}

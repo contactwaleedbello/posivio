@@ -1,28 +1,34 @@
 import { hasReviewerEvidence, officialCheckDate } from "./review.js";
+import { say } from "./words.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
+import { deadlineLabel, isClosed, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
 
 function verificationLabel(o: Opportunity): string {
-  if (hasReviewerEvidence(o.review)) return "Details checked";
-  const date = officialCheckDate(o.official_check);
-  return date ? `Deadline and amount matched the official government page on ${date}; eligibility not checked` : "Unverified";
+  if (o.review) return hasReviewerEvidence(o.review) ? say("K-19", { checkedDate: o.review.date }) : say("K-16");
+  if (o.official_check) {
+    const checkDate = officialCheckDate(o.official_check);
+    return checkDate ? say("P-20", { checkDate }) : say("K-16");
+  }
+  return say(o.added_by === "collector" ? "K-188" : "K-187");
 }
 
+const fundingLabel = (o: Opportunity) => (!o.funding_amount ? say("K-13") : typeof o.funding_amount === "string" ? o.funding_amount : say("K-156"));
+const byId = (all: Opportunity[], id: string) => all.find((o) => o.id.toLowerCase() === id.trim().toLowerCase());
+const reply = (text: string) => ({ content: [{ type: "text" as const, text }] });
+
 function formatSummary(o: Opportunity): string {
-  const deadline = deadlineLabel(o);
-  const funding = o.funding_amount || "Not stated";
   return [
     `• ${o.title}`,
     `    id: ${o.id}`,
     `    type: ${o.type}  |  scope: ${scopeLabel(o)}${o.country ? ` (${o.country})` : ""}`,
-    `    organization: ${o.organization}`,
-    `    deadline: ${deadline}`,
-    `    funding: ${funding}`,
+    `    organization: ${o.organization || say("K-157")}`,
+    `    deadline: ${deadlineLabel(o)}`,
+    `    funding: ${fundingLabel(o)}`,
     `    verification: ${verificationLabel(o)}`,
     `    ${linkLabel(o)}: ${o.application_link}`,
   ].join("\n");
@@ -32,20 +38,20 @@ function formatDetail(o: Opportunity): string {
   return [
     `# ${o.title}`,
     ``,
-    `Organization: ${o.organization}`,
+    `Organization: ${o.organization || say("K-157")}`,
     `Type: ${o.type}`,
     `Scope: ${scopeLabel(o)}${o.country ? ` — ${o.country}` : ""}${o.region ? ` (${o.region})` : ""}`,
     `Category: ${o.category}`,
     `Deadline: ${deadlineLabel(o)}`,
-    `Funding: ${o.funding_amount || "Not stated"}`,
-    `Status: ${o.status}`,
+    `Funding: ${fundingLabel(o)}`,
+    `Status: ${isClosed(o) ? "closed" : o.status}`,
     `Verification: ${verificationLabel(o)}`,
     ``,
     `## Description`,
     o.description,
     ``,
     `## Eligibility`,
-    ...(o.eligibility?.length ? o.eligibility.map((e) => `- ${e}`) : ["- Not specified"]),
+    ...(o.eligibility?.length ? o.eligibility.map((e) => `- ${e}`) : [say("K-18")]),
     ``,
     `## ${linkLabel(o)}`,
     o.application_link,
@@ -55,8 +61,12 @@ function formatDetail(o: Opportunity): string {
     ``,
     `## Source`,
     o.source,
+    ``,
+    say("K-65"),
   ].join("\n");
 }
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[]): void {
   // ---------------------------------------------------------------------------
@@ -95,10 +105,12 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
           .describe("Filter by theme or focus area (e.g. 'climate', 'women', 'education', 'entrepreneurship')."),
         deadline_before: z
           .string()
+          .regex(DAY, "Use a date such as 2027-01-31")
           .optional()
           .describe("Only include opportunities with a deadline on or before this date (YYYY-MM-DD)."),
         deadline_after: z
           .string()
+          .regex(DAY, "Use a date such as 2027-01-31")
           .optional()
           .describe("Only include opportunities with a deadline on or after this date (YYYY-MM-DD)."),
         open_only: z
@@ -116,7 +128,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
-      const results = searchOpportunities(all, {
+      const options = {
         query: args.query,
         type: args.type,
         scope: args.scope,
@@ -125,25 +137,23 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         deadlineBefore: args.deadline_before,
         deadlineAfter: args.deadline_after,
         openOnly: args.open_only,
-        limit: args.limit,
-      });
+      };
+      const matches = searchOpportunities(all, options);
 
-      if (results.length === 0) {
-        return {
-          content: [
-            {
-              type: "text" as const,
-              text: "No matching opportunities found. Try broadening your search (remove filters or use fewer keywords).",
-            },
-          ],
-        };
+      if (!matches.length) {
+        // A listing that matches but has closed is not the same as no match.
+        const hidden = args.open_only === false ? 0 : searchOpportunities(all, { ...options, openOnly: false }).length;
+        const term = args.query?.trim();
+        return reply([hidden && term ? say("N-03", { term }) : say("K-192"), hidden && say("K-162", { hidden })].filter(Boolean).join("\n"));
       }
 
-      const text =
-        `Found ${results.length} opportunity(s):\n\n` + results.map(formatSummary).join("\n\n") +
-        `\n\nUse get_opportunity with an id for full details, eligibility, and tips.`;
-
-      return { content: [{ type: "text" as const, text }] };
+      const shown = matches.slice(0, args.limit ?? 10);
+      return reply([
+        say("K-191", { shown: shown.length, matches: matches.length }),
+        ...shown.map(formatSummary),
+        "Use get_opportunity with an id for full details, eligibility, and tips.",
+        say("K-65"),
+      ].join("\n\n"));
     },
   );
 
@@ -170,26 +180,13 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
-      const requestedId = args.opportunity_id?.trim().toLowerCase();
       const opp = args.opportunity_id !== undefined
-        ? all.find((item) => item.id.toLowerCase() === requestedId)
+        ? byId(all, args.opportunity_id)
         : args.title
           ? findOpportunity(all, args.title)
           : undefined;
 
-      if (!opp) {
-        return {
-          content: [
-            {
-              type: "text" as const,
-              text:
-                `Opportunity not found (${args.opportunity_id ?? args.title ?? "no ID or title supplied"}). Use search_opportunities to list available opportunities.`,
-            },
-          ],
-        };
-      }
-
-      return { content: [{ type: "text" as const, text: formatDetail(opp) }] };
+      return reply(opp ? formatDetail(opp) : say("K-193", { requested: args.opportunity_id ?? args.title ?? "" }));
     },
   );
 
@@ -217,16 +214,15 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     },
     async (args) => {
       const all = loadOpportunities();
-      const opp = args.opportunity_id ? findOpportunity(all, args.opportunity_id) : undefined;
+      const opp = args.opportunity_id === undefined ? undefined : byId(all, args.opportunity_id);
+      if (args.opportunity_id !== undefined && !opp) return reply(say("K-193", { requested: args.opportunity_id }));
 
       const tips = getTips(opp, args.type, args.theme ? [args.theme] : []);
       const heading = opp
         ? `Application tips for "${opp.title}" (${opp.type}):`
         : `Application tips for a ${args.type || "general"} opportunity${args.theme ? ` (${args.theme})` : ""}:`;
 
-      const text = heading + "\n\n" + tips.map((t) => `- ${t}`).join("\n");
-
-      return { content: [{ type: "text" as const, text }] };
+      return reply(heading + "\n\n" + tips.map((t) => `- ${t}`).join("\n"));
     },
   );
 }

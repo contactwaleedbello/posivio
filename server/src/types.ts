@@ -1,3 +1,6 @@
+import { isDay } from "./review.js";
+import { say } from "./words.js";
+
 export type OpportunityType = "grant" | "fellowship" | "seminar" | "event" | "other";
 export type Scope = "global" | "africa" | "thematic" | "country" | "unknown";
 export type Status = "active" | "upcoming" | "closed";
@@ -49,8 +52,17 @@ export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "ot
 export const SCOPES = ["global", "africa", "thematic", "country", "unknown"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+export function isClosed(o: Opportunity): boolean {
+  return o.status === "closed" || (isDay(o.deadline) && o.deadline < today());
+}
+
+/** The deadline, or why there is none. A closed listing always says so. */
 export function deadlineLabel(o: Opportunity): string {
-  return o.deadline ?? (o.rolling ? "Rolling" : "Unknown — check the listing");
+  const date = isDay(o.deadline) ? o.deadline : say(o.deadline ? "K-156" : o.rolling ? "K-154" : "K-152");
+  if (!isClosed(o)) return date;
+  return `${date}. ${say(isDay(o.deadline) && o.deadline < today() ? "K-151" : "K-175")}`;
 }
 
 export function scopeLabel(o: Opportunity): string {

@@ -39,6 +39,10 @@ entries.push({
   added_at: "2026-12-16",
   status: "active",
 });
+// The words approved for the connector and the website.
+const { say, WORDS } = await import("./build/words.js");
+const approved = Object.fromEntries(["experience.json", "added-words.json", "../design/system/copy.json"].flatMap((file) => JSON.parse(readFileSync(path.resolve(__dirname, "../project/product", file), "utf8")).copy.map((c) => [c.id, c.text])));
+
 // Copies of a real listing: one with full review evidence, the others with a gap in it.
 const review = {
   reviewer: "Test Reviewer",
@@ -67,6 +71,17 @@ const officialCases = {
 for (const [id, value] of Object.entries(officialCases)) {
   entries.push({ ...template, id, title: `Zzofficial ${id}`, official_check: value });
 }
+// Listings with gaps, and two whose deadline has passed.
+const gaps = {
+  "gap-none": { deadline: null, funding_amount: null, organization: "", eligibility: [] },
+  "gap-rolling": { deadline: null, rolling: true },
+  "gap-damaged": { deadline: "soon", funding_amount: { a: 1 } },
+  "gap-shut": { status: "closed" },
+  "gap-collected": { added_by: "collector" },
+  "zzpassed-one": { deadline: "2020-01-31", status: "active" },
+  "zzpassed-two": { deadline: "2020-02-29", status: "closed" },
+};
+for (const [id, value] of Object.entries(gaps)) entries.push({ ...template, id, title: `${id.replace("-", " ")} partly`, ...value });
 writeFileSync(DATA_TMP, JSON.stringify(dataset, null, 2));
 
 function freePort() {
@@ -267,8 +282,10 @@ try {
     tokens.access_token,
   );
   const searchText = search.json.result.content.map((c) => c.text).join("\n");
-  assert.match(searchText, /Found \d+ opportunity/);
-  assert.match(searchText, /^ {4}verification: Unverified$/m);
+  assert.match(searchText, /^Showing 3 of (\d+) matching listings\.\n/);
+  assert.ok(Number(searchText.match(/of (\d+)/)[1]) > 3, "the count must be of every match, not of those shown");
+  assert.match(searchText, /^ {4}verification: (Not yet checked|Matches the official page)\. /m);
+  assert.ok(searchText.endsWith(WORDS["K-65"]));
   assert.ok(!searchText.includes("Private Local Save"), "local save must be hidden");
   pass("search_opportunities works and hides local saves");
 
@@ -288,7 +305,7 @@ try {
   );
   const detailText = detail.json.result.content.map((c) => c.text).join("\n");
   assert.match(detailText, /Rhodes Scholarship/);
-  assert.match(detailText, /^Verification: Unverified$/m);
+  assert.ok(detailText.includes(`\nVerification: ${WORDS["K-187"]}\n`));
   pass("get_opportunity returns details");
 
   const callText = async (name, args) => {
@@ -296,28 +313,50 @@ try {
     return r.json.result.content.map((c) => c.text).join("\n");
   };
   for (const id of Object.keys(reviewCases)) {
-    const expected = id === "review-complete" ? "Details checked" : "Unverified";
+    const expected = id === "review-complete" ? say("K-19", { checkedDate: "2026-12-20" }) : WORDS["K-16"];
     const text = await callText("get_opportunity", { opportunity_id: id });
     assert.ok(text.includes(`\nVerification: ${expected}\n`), `${id} should show "${expected}"`);
   }
   const reviewSearch = await callText("search_opportunities", { query: "zzreview", limit: 25 });
   assert.equal(reviewSearch.match(/verification: Details checked/g)?.length, 1);
-  assert.equal(reviewSearch.match(/verification: Unverified/g)?.length, 4);
+  assert.equal(reviewSearch.split(`verification: ${WORDS["K-16"]}`).length - 1, 4);
   pass("only complete review evidence shows Details checked");
 
   for (const id of Object.keys(officialCases)) {
-    const expected = id === "official-complete" ? "Deadline and amount matched the official government page on 2026-12-20; eligibility not checked" : "Unverified";
+    const expected = id === "official-complete" ? say("P-20", { checkDate: "2026-12-20" }) : WORDS["K-16"];
     const text = await callText("get_opportunity", { opportunity_id: id });
     assert.ok(text.includes(`\nVerification: ${expected}\n`), `${id} should show "${expected}"`);
   }
   pass("an official-page match is dated and never shown as a review");
 
   for (const id of ["fellowship", "rhodes", ""]) {
-    assert.match(await callText("get_opportunity", { opportunity_id: id }), /^Opportunity not found/);
+    for (const tool of ["get_opportunity", "get_application_tips"]) assert.equal(await callText(tool, { opportunity_id: id }), say("K-193", { requested: id }));
   }
   assert.match(await callText("get_opportunity", { opportunity_id: " Rhodes-Scholarship " }), /^# Rhodes Scholarship/);
   assert.match(await callText("get_opportunity", { title: "rhodes" }), /^# Rhodes Scholarship/);
   pass("a wrong opportunity_id is not matched to another listing");
+
+  for (const [id, text] of Object.entries(WORDS)) assert.equal(text, approved[id], `${id} must be the approved sentence`);
+  for (const [id, ...lines] of [
+    ["gap-none", "Deadline: No date in the dataset", "Funding: Not stated", `Organization: ${WORDS["K-157"]}`, `\n${WORDS["K-18"]}`],
+    ["gap-rolling", "Deadline: Rolling — check listing"],
+    ["gap-damaged", `Deadline: ${WORDS["K-156"]}`, `Funding: ${WORDS["K-156"]}`],
+    ["gap-shut", WORDS["K-175"], "Status: closed"],
+    ["gap-collected", `Verification: ${WORDS["K-188"]}`],
+    ["zzpassed-one", `Deadline: 2020-01-31. ${WORDS["K-151"]}`, "Status: closed"],
+  ]) { const text = await callText("get_opportunity", { opportunity_id: id }); for (const line of lines) assert.ok(text.includes(line), `${id} lacks "${line}":\n${text}`); }
+  pass("every gap, and every passed deadline, is stated in the approved words");
+
+  assert.equal(await callText("search_opportunities", { query: "zzpassed" }), `${say("N-03", { term: "zzpassed" })}\n${say("K-162", { hidden: 2 })}`);
+  const passed = await callText("search_opportunities", { query: "zzpassed", open_only: false });
+  assert.ok(passed.startsWith(say("K-191", { shown: 2, matches: 2 })) && passed.split(WORDS["K-151"]).length === 3);
+  assert.equal(await callText("search_opportunities", { query: "zzvolcano" }), WORDS["K-192"]);
+  assert.equal(await callText("search_opportunities", { query: "artly" }), WORDS["K-192"], "a word must match the start of a word");
+  assert.match(await callText("search_opportunities", { query: "the gap for", limit: 25 }), /gap damaged partly/);
+  assert.equal(await callText("search_opportunities", { query: "for the" }), await callText("search_opportunities", {}), "filler words are not a search");
+  const badDate = await mcp("tools/call", { name: "search_opportunities", arguments: { deadline_before: "soon" } }, tokens.access_token);
+  assert.match(JSON.stringify(badDate.json), /Use a date such as 2027-01-31/);
+  pass("a search counts every match, says when all have passed, and refuses a date it cannot read");
 
   const tips = await mcp(
     "tools/call",

@@ -1,4 +1,4 @@
-import type { Opportunity } from "./types.js";
+import { isClosed, type Opportunity } from "./types.js";
 
 // Search returns results in priority order: global → africa → thematic → country,
 // so a user is never limited to their own country. Listings with an unknown scope come
@@ -21,7 +21,6 @@ export interface SearchOptions {
   deadlineBefore?: string;
   deadlineAfter?: string;
   openOnly?: boolean;
-  limit?: number;
 }
 
 function haystack(o: Opportunity): string {
@@ -41,17 +40,17 @@ function haystack(o: Opportunity): string {
 function tokenize(q: string): string[] {
   return q
     .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((t) => t.length >= 2);
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((t) => t.length >= 2 && !FILLERS.has(t));
 }
 
+// Words that say nothing about a listing. "grants for women in Kenya" is a search for grants, women and Kenya.
+const FILLERS = new Set(["a", "an", "and", "any", "are", "at", "by", "for", "from", "in", "is", "of", "on", "or", "that", "the", "to", "with"]);
+
 function matchScore(o: Opportunity, tokens: string[]): number {
-  const h = haystack(o);
-  let score = 0;
-  for (const t of tokens) {
-    if (h.includes(t)) score++;
-  }
-  return score;
+  // As on the website, a word matches the start of a word: "art" does not find "participation".
+  const words = ` ${tokenize(haystack(o)).join(" ")}`;
+  return tokens.filter((t) => words.includes(` ${t}`)).length;
 }
 
 function compareDeadline(a: Opportunity, b: Opportunity): number {
@@ -60,6 +59,7 @@ function compareDeadline(a: Opportunity, b: Opportunity): number {
   return ad.localeCompare(bd);
 }
 
+/** Every match, best first. The caller decides how many to show. */
 export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}): Opportunity[] {
   let results = all.slice();
 
@@ -67,8 +67,7 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
   const hasQuery = queryTokens.length > 0;
 
   if (opts.openOnly !== false) {
-    const today = new Date().toISOString().slice(0, 10);
-    results = results.filter((o) => o.status !== "closed" && (!o.deadline || o.deadline >= today));
+    results = results.filter((o) => !isClosed(o));
   }
   if (opts.type) {
     results = results.filter((o) => o.type === opts.type);
@@ -121,6 +120,5 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
     return a.title.localeCompare(b.title);
   });
 
-  const limit = Math.min(Math.max(opts.limit ?? 10, 1), 25);
-  return results.slice(0, limit);
+  return results;
 }

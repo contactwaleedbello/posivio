@@ -3,15 +3,46 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const DATA = path.resolve(process.cwd(), "..", "data", "opportunities.json");
-const data = JSON.parse(readFileSync(DATA, "utf8"));
-export const updatedAt = String(data.updated_at).slice(0, 10);
-// Local-only saves made through the desktop extension never belong on the public site.
-export const all = data.opportunities.filter((o) => o.added_by !== "local-mcp-user");
-if (!all.length) throw new Error(`Cannot build: no listings in ${DATA}`);
+const stop = (why) => { throw new Error(`Cannot build: data/opportunities.json ${why}`); };
+let data;
+try { data = JSON.parse(readFileSync(DATA, "utf8")); } catch (e) { stop(`cannot be read: ${e.message}`); }
 
 export const isDay = (day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && new Date(`${day}T00:00:00Z`).toISOString().startsWith(day);
 export const formatDate = (day) =>
   new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
+
+const isText = (v) => typeof v === "string" && v.trim() !== "";
+const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
+const place = ["global", "africa", "thematic", "country", "unknown"]; // also the order called Recommended
+const wrongWith = (o) =>
+  !isText(o.id) || !/^[a-z0-9-]+$/.test(o.id) ? "an id that cannot be used in a web address"
+  : !isText(o.title) ? "no title"
+  : !isWebAddress(o.application_link) ? "a link that is not a web address"
+  : !["grant", "fellowship", "seminar", "event", "other"].includes(o.type) ? "a type the site does not know"
+  : !place.includes(o.scope) ? "a scope the site does not know"
+  : typeof o.description !== "string" || !Array.isArray(o.theme) || !Array.isArray(o.eligibility) ? "no description, themes or eligibility"
+  : null;
+
+// Collected text can hold codes such as "&ndash;". They are turned into the characters they stand for.
+const signs = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", hellip: "…" };
+const decode = (v) =>
+  Array.isArray(v) ? v.map(decode)
+  : typeof v !== "string" ? v
+  : v.replace(/&(?:#x([\da-f]+)|#(\d+)|([a-z]+));/gi, (code, hex, number, name) => (name ? signs[name.toLowerCase()] ?? code : String.fromCodePoint(hex ? parseInt(hex, 16) : +number)));
+
+if (!Array.isArray(data.opportunities) || !data.opportunities.length) stop("has no listings");
+export const updatedAt = String(data.updated_at).slice(0, 10);
+if (!isDay(updatedAt)) stop("has no date in updated_at");
+const ids = new Set();
+export const all = data.opportunities
+  .filter((o) => o.added_by !== "local-mcp-user") // local-only saves made through the desktop extension never belong on the public site
+  .map((o) => {
+    const wrong = wrongWith(o);
+    if (wrong) stop(`has a listing with ${wrong}: "${o.id || o.title}"`);
+    if (ids.has(o.id)) stop(`has two listings with the id "${o.id}"`);
+    ids.add(o.id);
+    return { ...Object.fromEntries(Object.entries(o).map(([name, v]) => [name, decode(v)])), application_link: o.application_link, source: o.source };
+  });
 
 // Pages are built for this day. site.js corrects them to the visitor's own day.
 export const today = new Date().toISOString().slice(0, 10);
@@ -21,20 +52,21 @@ export const daysLeft = (o) => Math.round((Date.parse(o.deadline) - Date.parse(t
 
 // A listing collected from a feed links to a public listing, not to the funder.
 export const isPublicListing = (o) => o.added_by === "collector" && /\/feed(\.xml|\/)?$/.test(o.source);
-// Feeds end a description by naming themselves, and the site never names a collection source.
-export const describe = (o) => o.description.replace(/\s*(The post\b.*|[^.]{0,200}?(first appeared on|appeared first on).*)$/s, "").trim();
+// Feeds end a description with "[Read More]" and their own name, and the site never names a collection source.
+export const describe = (o) => o.description.replace(/\s*(\[Read more\]|Read more »).*$/is, "").replace(/\s*(The post\b.*|[^.]{0,200}?(first appeared on|appeared first on).*)$/s, "").trim();
 export const shorten = (text, max) => (text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max)).replace(/[,;:.–—-]$/, "")}…`);
 
 const covers = (check, fields) => Array.isArray(check.fields) && fields.every((f) => check.fields.includes(f)) && isDay(check.date) && check.date <= today;
+// The same rule as hasReviewerEvidence in server/src/review.ts, so the site and the connector agree on what was checked.
+const byPerson = (r) => covers(r, ["deadline", "funding_amount", "eligibility"]) && isText(r.reviewer) && isWebAddress(r.source) && !new URL(r.source).username && !new URL(r.source).password;
 /** What is known about a listing's facts: a person's check, the automatic match, neither, or a record that cannot be read. */
 export function checkOf(o) {
-  if (o.review) return covers(o.review, ["deadline", "funding_amount", "eligibility"]) && o.review.reviewer ? { by: "person", date: o.review.date } : { by: "unknown" };
+  if (o.review) return byPerson(o.review) ? { by: "person", date: o.review.date } : { by: "unknown" };
   if (o.official_check) return covers(o.official_check, ["deadline", "funding_amount"]) ? { by: "system", date: o.official_check.date } : { by: "unknown" };
   return { by: "nobody" };
 }
 
 // The order called Recommended: global, Africa, thematic, country, unknown, then the closest deadline.
-const place = ["global", "africa", "thematic", "country", "unknown"];
 const end = (o) => o.deadline ?? "9999-12-31";
 const recommended = (a, b) => place.indexOf(a.scope) - place.indexOf(b.scope) || end(a).localeCompare(end(b)) || a.title.localeCompare(b.title);
 export const open = all.filter((o) => !isClosed(o)).sort(recommended);
