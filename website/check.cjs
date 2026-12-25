@@ -1,5 +1,5 @@
 // Opens the built site in a real browser, tests every kind of page, then uses it as a visitor would.
-//   npm run build && AXE=/path/to/axe-core/axe.min.js node check.cjs [folder for pictures]
+//   (cd ../server && npm run build) && npm run build && AXE=/path/to/axe-core/axe.min.js node check.cjs [folder for pictures]
 //   SITE=https://posivio.fly.dev … node check.cjs tests a running site instead. Build the same version first.
 // Needs playwright and axe-core.
 const { chromium } = require("playwright");
@@ -21,7 +21,15 @@ let copy, fill; // the words on the site
 const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
-const LINE = readFileSync(join(__dirname, "../server/src/website.ts"), "utf8").match(/const LINE = '(.*)';/)[1]; // what the server looks for on the homepage
+// The numbers are put into two pages by the server, so its own code does that here, with made-up totals. "?first" is a first day, and "?none" is before anything is counted.
+const SLOT = readFileSync(join(__dirname, "../server/src/website.ts"), "utf8").match(/const SLOT = '(.*)';/)[1], counted = {};
+async function numbers() {
+  const { Numbers } = await import("../server/build/numbers.js"), { cards, details } = await import("../server/build/public-numbers.js");
+  const some = (days) => { const n = new Numbers(); n.data.days = days; return n; }, day = (ago) => new Date(Date.now() - ago * 864e5).toISOString().slice(0, 10);
+  const month = some(Object.fromEntries(Array.from({ length: 45 }, (_, i) => [day(i), { new: 300 + (i * 37) % 211, returned: i % 9, copy: (i * 7) % 23, "open:claude": i % 6, "open:claude-code": i % 3, search: 40 + (i * 13) % 31, "answer:search": (i * 5) % 17, "connect:claude": i % 4, "connect:other": i % 2 }])));
+  const first = some({ [day(0)]: { new: 2, copy: 1 } });
+  Object.assign(counted, { "/": await cards(month), "/?first": await cards(first), "/numbers/": await details(month), "/numbers/?first": await details(first) });
+}
 const sent = []; // the words that pages reported to /count
 // Serves out/ the way a static host does: compressed, with 404.html for an address that does not exist.
 const server = http.createServer((q, s) => {
@@ -29,14 +37,13 @@ const server = http.createServer((q, s) => {
   let file = normalize(join(out, decodeURIComponent(q.url.split(/[?#]/)[0]))), code = 200;
   if (file.endsWith("/")) file += "index.html";
   if (!file.startsWith(out) || !existsSync(file) || !/\.\w+$/.test(file)) { file = join(out, "404.html"); code = 404; }
-  let html = readFileSync(file, "utf8"); if (q.url === "/?answered") html = html.replace(LINE, '<p class="quiet" id="answered"><strong>12,480</strong>'); // as the real server does once there are enough
-  const body = zlib.gzipSync(html);
+  const body = zlib.gzipSync(readFileSync(file, "utf8").replace(SLOT, () => counted[q.url] ?? SLOT));
   s.writeHead(code, { "content-type": "text/html; charset=utf-8", "content-encoding": "gzip" }); s.end(body);
 });
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", ...(process.env.SITE ? {} : { answered: "/?answered" }), browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+const pages = { home: "/", numbers: "/numbers/", ...(process.env.SITE ? {} : { first: "/?first", "numbers first": "/numbers/?first" }), browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
 
 // Every file, without a browser.
 function files() {
@@ -78,7 +85,7 @@ async function view(b, { scheme, width, name, big }) {
     if (document.documentElement.scrollWidth > innerWidth) bad.push(`scrolls sideways: ${document.documentElement.scrollWidth}`);
     for (const e of document.querySelectorAll("body *")) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
-      if (vis(e) && r.right > innerWidth + 1 && !e.closest(".skip, .hush")) bad.push(`sticks out: ${e.className || e.tagName}`);
+      if (vis(e) && r.right > innerWidth + 1 && !e.closest(".skip, .hush") && !e.parentElement?.closest(".wide")) bad.push(`sticks out: ${e.className || e.tagName}`);
       if (vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(s.fontSize) < 14) bad.push(`text under 14px: ${e.className}`);
       if (/Times/.test(s.fontFamily.split(",")[0])) bad.push(`wrong font: ${e.className || e.tagName}`);
     }
@@ -160,6 +167,14 @@ async function visit(width) {
   await p.click('[data-window="gemini"]'); await p.click("#gemini h2"); await is("a click inside keeps it open", () => document.querySelector("#gemini").open); await p.keyboard.press("Escape");
   await p.click('.head a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to the search", start);
   if (process.env.SITE) for (const [from, open] of [["/mcp", null], ["/install/#chatgpt", "chatgpt"]]) { await p.goto(at(from)); await is(`${from} opens the homepage`, (open) => location.pathname === "/" && (document.querySelector("dialog[open]")?.id ?? null) === open, open); } // only the real server does this
+  // Numbers
+  await p.goto(at("/")); if (!process.env.SITE) await is("the homepage has four cards", () => see(".stat") === 4 && see('.head a[href="/numbers/"]') === 1);
+  await p.click('nav a[href="/numbers/"]'); await p.waitForURL(/numbers/); await is("the tab opens the numbers and says so", () => document.querySelector("nav [aria-current]").textContent === document.querySelector("h1").textContent && see(".plot") === 4 && see(".tip") === 0);
+  const shows = (i) => is(`day ${i + 1} on the chart says its number, inside its card`, (i) => { const day = document.querySelectorAll(".plot i")[i], tip = document.querySelector(".tip"), t = tip.getBoundingClientRect(), c = tip.closest(".stat").getBoundingClientRect(); return tip.textContent === `${day.dataset.n} ${day.dataset.on}` && day.matches(".on") && document.querySelectorAll(".on").length === 1 && t.left >= c.left && t.right <= c.right; }, i);
+  for (const i of [0, 14, 29]) { await p.hover(`.plot i >> nth=${i}`); await shows(i); }
+  await p.mouse.move(2, 2); await is("and nothing once the pointer leaves", () => see(".tip") === 0);
+  await p.focus(".plot"); await p.keyboard.press("ArrowLeft"); await shows(28); await p.keyboard.press("Home"); await p.keyboard.press("ArrowLeft"); await shows(0); await p.keyboard.press("End"); await shows(29); await p.keyboard.press("Tab"); await is("and nothing once the chart loses focus", () => document.querySelector(".tip").textContent === "");
+  await p.click("summary"); await is("every day on the charts is in a table too", () => { const rows = [...document.querySelectorAll("details tbody tr")].filter((r) => r.checkVisibility()), plots = [...document.querySelectorAll(".plot")]; return rows.length === 30 && rows.reverse().every((r, d) => plots.every((plot, i) => plot.children[d].dataset.n === r.cells[i + 1].textContent)); });
   const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404"); await is("and leads back to the search", (text) => document.querySelector("h1").textContent === text && see('main a[href="/browse/"]') === 1, copy.missing);
   await b.close();
 }
@@ -210,9 +225,9 @@ async function counting(b) {
 
 // The first screen of the homepage, at the size a phone's browser leaves for a page.
 async function firstScreen(b) {
+  if (!process.env.SITE) { const p = await b.newPage(); await p.goto(at("/?none")); expect((await p.locator(".stat").count()) === 0 && !(await p.isVisible("[data-live]")), "before anything is counted the homepage has no cards"); await p.goto(at("/?first")); expect((await p.locator(".stat").count()) === 2, "a number that is still 0 has no card"); await p.close(); }
   for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
     const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
-    if (!process.env.SITE) { expect(!(await p.isVisible("#answered")), "the homepage shows no number of searches until there is one"); await p.goto(at("/?answered")); expect((await p.innerText("#answered")) === `12,480 ${copy.answered}`, "and then it shows it"); }
     const r = await p.evaluate(() => { const end = (s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom); return { button: end(".hero [data-copy]"), logos: end(".logos") }; });
     expect(r.button <= height, `the copy button is on the first screen at ${width} by ${height}: it ends at ${r.button}`);
     if (height > 660) expect(r.logos <= height, `the logos are on the first screen at ${width} by ${height}: they end at ${r.logos}`);
@@ -252,7 +267,7 @@ async function weigh(b) {
 }
 
 (async () => {
-  ({ copy, fill } = await import("./lib/copy.mjs"));
+  ({ copy, fill } = await import("./lib/copy.mjs")); await numbers();
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const count = files(), b = await chromium.launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));

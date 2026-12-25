@@ -1,4 +1,4 @@
-// Every word on the site. Keep it short: one idea in a sentence, and no sentence that repeats another.
+// Every word on the site, except the labels on the numbers: those are in server/src/public-numbers.ts. Keep it short: one idea in a sentence, and no sentence that repeats another.
 export const ENDPOINT = "https://posivio.fly.dev/mcp";
 export const REPO = "https://github.com/contactwaleedbello/posivio";
 
@@ -13,7 +13,6 @@ export const copy = {
   homeTitle: "Posivio: ask your AI for funding",
   headline: "Ask your AI for funding.",
   lede: ["One free link gives it ", " grants, fellowships and more."],
-  answered: "funding searches answered", // the server puts the number before it, from 100
   worksWith: "Works with",
   comingUp: "Coming up",
   searchAll: "Search all ",
@@ -67,10 +66,15 @@ export const copy = {
   tips: "Tips",
   places: { global: "Global", africa: "Africa" },
 
+  // Numbers
+  numbers: "Numbers",
+  numbersTitle: "Numbers · Posivio",
+  numbersAbout: "How many people use Posivio, day by day.",
+
   // Privacy
   privacyTitle: "Privacy · Posivio",
   privacyText: [
-    "We count visits, copies and searches to learn what to improve. We may share the totals.",
+    "We count visits, copies and searches to learn what to improve. Anyone can see the totals.",
     "We don't record who you are or what you type.",
     "Your browser remembers the day of your last visit, so we can count people who come back. That note stays with you.",
     "When your assistant asks Posivio something, we count it and note the day. We don't keep the question.",

@@ -8,7 +8,7 @@ export const metadata = { title: copy.searchTitle, description: copy.lede.join(o
 export default function SearchPage() {
   return (
     <>
-      <Header searching />
+      <Header at="/browse/" />
       <Main data-view="start" suppressHydrationWarning>
         {/* Choose what to show before anything is drawn: a few new listings, or results. */}
         <script data-site="" dangerouslySetInnerHTML={{ __html: 'if (location.search) document.currentScript.parentElement.dataset.view = "results";' }} />

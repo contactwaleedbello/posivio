@@ -14,14 +14,16 @@ export const FROM_PAGES: ReadonlySet<string> = new Set([
   "official", // someone went on to the funder's page or the listing
 ]);
 
-/** The homepage shows how many searches we have answered once there are this many. */
-export const SHOW_FROM = 100;
-
 const day = (ago = 0) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
 
 interface Totals {
   since: string;
   days: Record<string, Record<string, number>>;
+}
+
+/** One day's count of every name that is `name` or starts with "name:". */
+function sum(totals: Record<string, number> = {}, name: string): number {
+  return Object.entries(totals).reduce((n, [key, count]) => (key === name || key.startsWith(`${name}:`) ? n + count : n), 0);
 }
 
 /** How many times each thing happened on each day (UTC). It holds totals only: nothing about who did it. */
@@ -41,26 +43,15 @@ export class Numbers {
     this.file.changed();
   }
 
-  /** The total of every name that is `name` or starts with "name:", over the last `days` days or since the start. */
+  /** The total of a name, and of every name under it, over the last `days` days or since the start. */
   total(name: string, days = Infinity): number {
     const from = days === Infinity ? "" : day(days - 1);
-    let sum = 0;
-    for (const [date, totals] of Object.entries(this.data.days)) {
-      if (date < from) continue;
-      for (const [key, n] of Object.entries(totals)) if (key === name || key.startsWith(`${name}:`)) sum += n;
-    }
-    return sum;
+    return Object.entries(this.data.days).reduce((n, [date, totals]) => (date < from ? n : n + sum(totals, name)), 0);
   }
 
   /** One day's total, counted back from today. */
   on(ago: number, name: string): number {
-    return this.data.days[day(ago)]?.[name] ?? 0;
-  }
-
-  /** Searches that found something, on the website and through assistants. */
-  get answered(): number {
-    const found = (name: string) => Math.max(0, this.total(name) - this.total(`${name}-none`));
-    return found("search") + found("answer:search");
+    return sum(this.data.days[day(ago)], name);
   }
 
   get since(): string {

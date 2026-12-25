@@ -13,16 +13,16 @@ const HEADERS = {
   Vary: "Accept, Accept-Encoding",
 };
 
-// The homepage has this line, hidden and with no number in it, until there is one to show.
-const LINE = '<p class="quiet" id="answered" hidden=""><strong></strong>';
+// A page that shows live numbers has this where they go. It stays hidden while there are none.
+const SLOT = '<section data-live="" hidden=""></section>';
 
 /**
  * Serves the built website (`website/out/`) beside the connector.
- * The pages are read once and kept compressed. Only the homepage changes while the server runs,
- * when `answered` gives a new number of searches to show.
+ * The pages are read once and kept compressed. Only those in `live` change while the server runs:
+ * each is given the HTML that takes the place of its slot.
  * Only files found then can be served: no address is ever turned into a file path.
  */
-export function serveWebsite(folder: string, answered: () => number | undefined = () => undefined): RequestHandler {
+export function serveWebsite(folder: string, live: Record<string, () => string | Promise<string>> = {}): RequestHandler {
   const files = new Map<string, Buffer>();
   for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
@@ -32,17 +32,20 @@ export function serveWebsite(folder: string, answered: () => number | undefined 
   const missing = files.get("/404.html");
   files.delete("/404.html");
 
-  const home = files.get("/index.html") && gunzipSync(files.get("/index.html")!).toString();
-  let shown: number | undefined;
-  const updateHome = () => {
-    const n = answered();
-    if (!home || n === shown) return;
-    shown = n;
-    const line = n === undefined ? LINE : LINE.replace(' hidden=""', "").replace("</strong>", `${n.toLocaleString("en-GB")}</strong>`);
-    files.set("/index.html", gzipSync(home.replace(LINE, line)));
+  const slots = new Map<string, { page: string; shown: string }>();
+  for (const name of Object.keys(live)) {
+    const file = files.get(name);
+    if (file) slots.set(name, { page: gunzipSync(file).toString(), shown: "" });
+  }
+  const update = async (name: string) => {
+    const slot = slots.get(name);
+    const html = slot && (await live[name]());
+    if (!slot || html === undefined || html === slot.shown) return;
+    slot.shown = html;
+    files.set(name, gzipSync(slot.page.replace(SLOT, () => html || SLOT)));
   };
 
-  return (req, res, next) => {
+  return async (req, res, next) => {
     // Programs that ask for JSON get the server's own answers.
     if ((req.method !== "GET" && req.method !== "HEAD") || !req.accepts("html")) return next();
     const name = req.path.endsWith("/") ? `${req.path}index.html` : req.path;
@@ -50,7 +53,7 @@ export function serveWebsite(folder: string, answered: () => number | undefined 
       const query = req.originalUrl.indexOf("?");
       return res.redirect(301, `${name}/${query < 0 ? "" : req.originalUrl.slice(query)}`);
     }
-    if (name === "/index.html") updateHome();
+    await update(name);
     const body = files.get(name) ?? missing;
     if (!body) return next();
     res.status(files.has(name) ? 200 : 404).set(HEADERS).type(files.has(name) ? path.extname(name) : "html");

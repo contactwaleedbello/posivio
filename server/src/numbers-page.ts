@@ -1,9 +1,9 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { Request, RequestHandler } from "express";
 import type { PosivioAuthProvider } from "./auth.js";
-import { ASSISTANTS, FROM_PAGES, SHOW_FROM, type Numbers } from "./numbers.js";
+import { ASSISTANTS, FROM_PAGES, type Numbers } from "./numbers.js";
 
-const NAMES: Record<string, string> = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", "claude-code": "Claude Code", cursor: "Cursor", other: "Other" };
+export const NAMES: Record<string, string> = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", "claude-code": "Claude Code", cursor: "Cursor", other: "Other" };
 const RELEASES = "https://api.github.com/repos/contactwaleedbello/posivio/releases?per_page=100";
 const MIN_PASSWORD = 12;
 const WINDOW_MS = 10 * 60 * 1000;
@@ -35,10 +35,14 @@ export function countFromPages(numbers: Numbers, origin: string): RequestHandler
 const hash = (text: string) => createHash("sha256").update(text).digest();
 const cell = (n: number | string) => `<td>${typeof n === "number" ? n.toLocaleString("en-GB") : n}</td>`;
 
+const SPANS = [1, 7, 30, Infinity];
+export const row = (label: string, count: (days: number) => number, inner = false) => `<tr${inner ? ' class="inner"' : ""}><th scope="row">${label}</th>${SPANS.map((d) => cell(count(d))).join("")}</tr>`;
+export const table = (heading: string, rows: string) => `<h2>${heading}</h2><div class="wide" tabindex="0" role="region" aria-label="${heading}"><table><thead><tr><td></td><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">All time</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+
 /** The Claude Desktop file is downloaded from GitHub, which keeps its own count. Asked for at most once an hour. */
-function downloadCounter(): () => Promise<number | undefined> {
+export const downloads = (() => {
   let known: { n?: number; at: number } | undefined;
-  return async () => {
+  return async (): Promise<number | undefined> => {
     if (known && Date.now() - known.at < 60 * 60 * 1000) return known.n;
     try {
       const answer = await fetch(RELEASES, { headers: { "User-Agent": "posivio" }, signal: AbortSignal.timeout(3_000) });
@@ -49,12 +53,11 @@ function downloadCounter(): () => Promise<number | undefined> {
     }
     return known.n;
   };
-}
+})();
 
-/** The owner's page, behind a password. */
+/** The owner's page, behind a password. It has more than the public one: how assistants are used, and what finds nothing. */
 export function numbersPage(numbers: Numbers, provider: PosivioAuthProvider, password = ""): RequestHandler {
   const limit = limiter(20);
-  const downloads = downloadCounter();
   const page = (body: string) => `<!DOCTYPE html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Numbers · Posivio</title><style>${CSS}</style></head><body><main>${body}</main></body></html>`;
 
   return async (req, res) => {
@@ -80,11 +83,8 @@ export function numbersPage(numbers: Numbers, provider: PosivioAuthProvider, pas
       return;
     }
 
-    const spans = [1, 7, 30, Infinity];
-    const row = (label: string, count: (days: number) => number, inner = false) => `<tr${inner ? ' class="inner"' : ""}><th scope="row">${label}</th>${spans.map((d) => cell(count(d))).join("")}</tr>`;
     const of = (label: string, name: string, inner = false) => row(label, (d) => numbers.total(name, d), inner);
     const each = (prefix: string, ids: readonly string[]) => ids.filter((id) => numbers.total(`${prefix}:${id}`)).map((id) => of(NAMES[id], `${prefix}:${id}`, true)).join("");
-    const table = (heading: string, rows: string) => `<h2>${heading}</h2><div class="wide" tabindex="0" role="region" aria-label="${heading}"><table><thead><tr><td></td><th scope="col">Today</th><th scope="col">7 days</th><th scope="col">30 days</th><th scope="col">All time</th></tr></thead><tbody>${rows}</tbody></table></div>`;
     const files = await downloads();
     const daily = Array.from({ length: 14 }, (_, ago) => {
       const date = new Date(Date.now() - ago * 86_400_000).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
@@ -93,7 +93,6 @@ export function numbersPage(numbers: Numbers, provider: PosivioAuthProvider, pas
 
     res.send(page(`<h1>Numbers</h1>
 <p>Counting since ${new Date(numbers.since).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.${numbers.saved ? "" : " <strong>These are not being saved. A restart will empty them.</strong>"}</p>
-<p>${numbers.answered < SHOW_FROM ? `Homepage: ${numbers.answered} of ${SHOW_FROM} searches answered. The number appears there at ${SHOW_FROM}.` : `Homepage: ${numbers.answered.toLocaleString("en-GB")} funding searches answered.`}</p>
 ${table("Assistants", [
   row("In use", (d) => (d === Infinity ? numbers.total("used") : provider.inUse(d))),
   of("Came back another day", "used-again"),

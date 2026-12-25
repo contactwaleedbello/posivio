@@ -1,6 +1,6 @@
 import { WorksWith } from "../components/connect";
 import { Row } from "../components/listing";
-import { CopyRow, Header, Main } from "../components/parts";
+import { CopyRow, Header, Live, Main } from "../components/parts";
 import { copy } from "../lib/copy.mjs";
 import { isDay, open, picks } from "../lib/register";
 
@@ -18,9 +18,9 @@ export default function HomePage() {
           <h1>{copy.headline}</h1>
           <p className="lede">{copy.lede[0]}<Count />{copy.lede[1]}</p>
           <CopyRow filled />
-          <p className="quiet" id="answered" hidden><strong></strong> {copy.answered}</p>
         </section>
         <WorksWith />
+        <Live />
         <section>
           <div className="head"><h2>{copy.comingUp}</h2><a href="/browse/">{copy.searchAll}<Count /></a></div>
           <ul className="rows" role="list" data-show="3">{picks.map((o, i) => <Row key={o.id} o={o} hidden={i > 2} />)}</ul>

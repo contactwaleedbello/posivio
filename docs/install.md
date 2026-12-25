@@ -80,7 +80,7 @@ Environment variables:
 | `PUBLIC_URL` | `http://localhost:$PORT` | Externally reachable base URL used in OAuth metadata. Must be HTTPS off localhost. |
 | `OPPORTUNITIES_DATA_PATH` | `data/opportunities.json` | Dataset file. |
 | `STATE_DIR` | none | Folder for the daily totals and the sign-ins. Without one, a restart empties both. |
-| `NUMBERS_PASSWORD` | none | Password for `/numbers`, 12 characters or more. Without one the page stays closed. |
+| `NUMBERS_PASSWORD` | none | Password for `/numbers/private`, 12 characters or more. Without one the page stays closed. |
 | `WEBSITE_PATH` | `website/out` | Built website, served at `/`. Without one the server runs as an API only. |
 
 ### Deploy
@@ -139,15 +139,17 @@ fly deploy --ha=false -a posivio --image <image of the earlier release>
 
 ### Numbers
 
-`/numbers` shows how many people visit, copy the link, open an assistant and search, and
-how many assistants are connected and in use. The browser asks for a name and a password:
-any name will do. The server saves daily totals and, for each connected assistant, its sign-in and
-the first and last day it was used. It never saves who someone is, their address on the
-network, or what they typed or asked. `/privacy/` says this to visitors and
-lets them turn counting off.
+The homepage shows four totals on cards: visitors, links copied, searches answered and
+assistants connected. `/numbers/` shows each one day by day, with a table. Everyone can see
+both. A number that is still 0 has no card.
 
-The homepage shows how many searches found something, on the website and through
-assistants, once there have been 100.
+`/numbers/private` has more, for the owner: how many assistants are in use, what finds
+nothing, and a warning if the numbers are not being saved. The browser asks for a name and
+a password: any name will do.
+
+The server saves daily totals and, for each connected assistant, its sign-in and the first
+and last day it was used. It never saves who someone is, their address on the network, or
+what they typed or asked. `/privacy/` says this to visitors and lets them turn counting off.
 
 **Test the HTTP transport locally:** `cd server && npm run test:http` runs the
 OAuth 2.1 + DCR + MCP round-trip against a temporary dataset.

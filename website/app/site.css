@@ -34,6 +34,7 @@ a:hover { text-decoration-thickness: 2px; }
 .brand { font: 700 1.25rem/1.25 var(--sans); letter-spacing: -0.03em; }
 .header a { color: var(--ink); text-decoration: none; }
 .header nav a { display: inline-flex; align-items: center; min-height: 24px; }
+.header nav a + a { margin-left: 24px; }
 .header a:hover, .header a[aria-current] { text-decoration: underline; }
 .footer { margin-top: auto; padding-block: 32px; color: var(--muted); }
 .footer a { color: inherit; }
@@ -43,10 +44,6 @@ main > section + section { margin-top: clamp(64px, 10vw, 112px); }
 
 /* The link */
 .hero > * + * { margin-top: 24px; }
-/* The number sits close to the link and takes its room from the gap below, so the logos stay on the first screen. */
-#answered { margin-top: 16px; }
-.hero:has(#answered:not([hidden])) + section { margin-top: clamp(48px, 7vw, 72px); }
-#answered strong { font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink); }
 .copy { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
 .hero .copy { max-width: 560px; margin-top: 32px; }
 .copy code { flex: 1 1 15rem; min-width: 0; display: flex; align-items: center; min-height: 48px; padding: 8px 16px; font: 400 0.9375rem/1.5 var(--mono); overflow-wrap: anywhere; background: var(--bg-2); border-radius: 10px; }
@@ -109,6 +106,34 @@ dialog > .button + .quiet { margin-top: 16px; }
 .card a + p + p { margin-top: 20px; }
 .card .quiet { display: block; }
 
+/* Numbers */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.stat { min-width: 0; padding: 24px; color: var(--muted); background: var(--bg-2); border-radius: 16px; }
+.stat strong { display: block; margin-bottom: 4px; font: 600 2.25rem/1.1 var(--sans); letter-spacing: -0.03em; color: var(--ink); }
+.stat h2 { margin-bottom: 4px; font: var(--type-body); letter-spacing: 0; }
+.charts { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 32px; }
+.charts + section { margin-top: clamp(48px, 7vw, 72px); }
+.chart { position: relative; margin-top: 16px; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.top { display: block; text-align: right; }
+.plot { display: flex; height: 96px; border: solid var(--rule-soft); border-width: 1px 0; border-bottom-color: var(--rule); }
+.plot i { flex: 1; display: flex; align-items: flex-end; justify-content: center; padding-inline: 1px; }
+.plot b { width: 100%; max-width: 24px; min-height: 2px; background: var(--accent); border-radius: 4px 4px 0 0; forced-color-adjust: none; }
+.plot .on { background: var(--rule-soft); }
+.ends { display: flex; justify-content: space-between; margin-top: 4px; }
+.tip { position: absolute; top: -12px; left: 0; padding: 4px 10px; white-space: nowrap; color: var(--bg); background: var(--ink); border-radius: 8px; pointer-events: none; }
+.tip:empty { display: none; }
+.stat .tip strong { display: inline; margin: 0; font: inherit; font-weight: 600; letter-spacing: 0; color: inherit; }
+.wide { margin-top: 8px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 10px 0 10px 16px; text-align: right; border-bottom: 1px solid var(--rule-soft); }
+thead th { font-weight: 400; color: var(--muted); }
+tbody th { padding-left: 0; text-align: left; font-weight: 600; }
+.inner { color: var(--muted); }
+.inner th { padding-left: 20px; font-weight: 400; }
+summary { min-height: 24px; font-weight: 600; cursor: pointer; }
+.wide + details { margin-top: 24px; }
+details + p { max-width: 40em; margin-top: 24px; }
+
 /* One listing */
 article { max-width: 700px; }
 article > * + * { margin-top: 24px; }
@@ -131,7 +156,11 @@ article li + li { margin-top: 8px; }
   .hero .button { flex: 1 0 100%; }
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .row div { grid-column: 1 / -1; }
-  .cards { grid-template-columns: 1fr; }
+  .cards, .charts { grid-template-columns: 1fr; }
+  .stats:not(.charts) { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat { padding: 20px; }
+  .stat strong { font-size: 1.875rem; }
+  th, td { padding-left: 10px; }
   .search { margin-block: 24px 40px; }
   .search input { min-height: 56px; padding-left: 50px; font-size: 1.125rem; }
   .search svg { left: 18px; }
@@ -143,4 +172,4 @@ article li + li { margin-top: 8px; }
 /* Without scripts nothing can search or copy, so the page shows the link and every listing. */
 @media (scripting: none) { [data-view="start"] .results { display: block; } }
 @media (scripting: none) { .search, #count, #counting, .copy .button, [data-day] { display: none !important; } }
-@media (forced-colors: active) { dialog, .copy code { border: 1px solid CanvasText; } }
+@media (forced-colors: active) { dialog, .copy code, .stat { border: 1px solid CanvasText; } .plot b { background: CanvasText; } }

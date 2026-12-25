@@ -1,9 +1,11 @@
 import { ENDPOINT, REPO, copy } from "../lib/copy.mjs";
 
-export const Header = ({ searching }) => (
+const TABS = [["/browse/", copy.search], ["/numbers/", copy.numbers]];
+
+export const Header = ({ at }) => (
   <header className="wrap header">
     <a className="brand" href="/">{copy.brand}</a>
-    <nav aria-label="Main"><a href="/browse/" aria-current={searching ? "page" : undefined}>{copy.search}</a></nav>
+    <nav aria-label="Main">{TABS.map(([address, name]) => <a key={address} href={address} aria-current={address === at ? "page" : undefined}>{name}</a>)}</nav>
   </header>
 );
 
@@ -15,6 +17,9 @@ export const Footer = () => (
 );
 
 export const Main = ({ children, ...rest }) => <main className="wrap" id="main" tabIndex={-1} {...rest}>{children}</main>;
+
+/** Where the server puts live numbers. The same text is in server/src/website.ts. */
+export const Live = () => <section data-live="" hidden />;
 
 /** The link, or a command that holds it, and a button that copies it. */
 export const CopyRow = ({ text = ENDPOINT, name = copy.linkName, label = copy.copyLink, says, filled }) => (

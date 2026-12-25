@@ -16,7 +16,9 @@ const base = `http://127.0.0.1:${port}`, PASSWORD = "a long enough password", PE
 const pass = (label) => console.log(`ok - ${label}`), wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const day = (ago) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
 
-const site = path.join(tmp, "site"), LINE = readFileSync(path.join(here, "build/website.js"), "utf8").match(/const LINE = '(.*)';/)[1]; mkdirSync(site); // a tiny homepage
+const site = path.join(tmp, "site"), SLOT = readFileSync(path.join(here, "build/website.js"), "utf8").match(/const SLOT = '(.*)';/)[1]; // a tiny website
+for (const name of ["", "numbers", "other"]) { mkdirSync(path.join(site, name), { recursive: true }); writeFileSync(path.join(site, name, "index.html"), `<h1>${name}</h1>${SLOT}<p>End</p>`); }
+writeFileSync(path.join(site, "404.html"), `<h1>Missing</h1>${SLOT}`);
 const running = new Set();
 async function start(env) {
   const child = spawn(process.execPath, [path.join(here, "build/http.js")], { env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), PUBLIC_URL: base, STATE_DIR: "", NUMBERS_PASSWORD: PASSWORD, ...env }, stdio: ["ignore", "ignore", "pipe"] });
@@ -26,7 +28,7 @@ async function start(env) {
 }
 const stop = (child, signal = "SIGTERM") => new Promise((done) => { child.once("exit", (code) => { running.delete(child); done(code); }); child.kill(signal); });
 const count = (word, headers = {}) => fetch(`${base}/count`, { method: "POST", body: word, headers: { Origin: base, "User-Agent": PERSON, "Content-Type": "text/plain;charset=UTF-8", ...headers } });
-const look = (password, ip) => fetch(`${base}/numbers`, { headers: { ...(password === undefined ? {} : { Authorization: `Basic ${Buffer.from(`owner:${password}`).toString("base64")}` }), ...(ip ? { "X-Forwarded-For": ip } : {}) } });
+const look = (password, ip) => fetch(`${base}/numbers/private`, { headers: { ...(password === undefined ? {} : { Authorization: `Basic ${Buffer.from(`owner:${password}`).toString("base64")}` }), ...(ip ? { "X-Forwarded-For": ip } : {}) } });
 /** The page's rows, as { "Visits": ["today", "7 days", "30 days", "all time"] }, with those about assistants in `a`. */
 const rows = async () => { const [, assistants, website] = (await (await look(PASSWORD)).text()).split("<h2>"), read = (html) => Object.fromEntries([...html.matchAll(/<th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(([, name, cells]) => [name, [...cells.matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1])])); return { ...read(website), a: read(assistants) }; };
 
@@ -92,25 +94,40 @@ try {
   assert.equal((await rows()).a["Came back another day"][3], "1", "and not again on a third day");
   pass("7 days, 30 days and all time add up, and a returning user is counted once");
 
-  // The number on the homepage: searches that found something, from 100.
+  // What everyone can see: a card for each number on the homepage, and a chart and a table of them on /numbers/.
   await stop(server);
-  edit("numbers.json", (d) => { d.days = { [day(1)]: { search: 60, "search-none": 11, "answer:search": 53, "answer:search-none": 3, "answer:details": 500, visit: 900 } }; });
-  writeFileSync(path.join(site, "index.html"), `<h1>Home</h1>${LINE} searches</p>`); writeFileSync(path.join(site, "404.html"), `<h1>Missing</h1>${LINE} searches</p>`);
-  const home = (headers = {}, address = "/") => fetch(`${base}${address}`, { headers: { Accept: "text/html", "Cache-Control": "max-age=0", ...headers } }), says = async (n) => { const text = await (await home()).text(); assert.equal(text, `<h1>Home</h1>${n ? `<p class="quiet" id="answered"><strong>${n}</strong>` : LINE} searches</p>`); };
-  server = await start({ STATE_DIR: folder, WEBSITE_PATH: site });
-  await says(); assert.match(await (await look(PASSWORD)).text(), /Homepage: 99 of 100 searches/);
-  await count("search"); await count("search-none"); await says(); // it found nothing
-  await ask(renewed, "search_opportunities", { query: "zzzzzz" }); await says(); assert.equal((await rows()).a["Searches with no match"][0], "1");
-  await ask(renewed, "get_application_tips"); await count("visit"); await says();
-  const before = (await home()).headers.get("etag"); assert.equal((await home({ "If-None-Match": before })).status, 304);
-  await ask(renewed, "search_opportunities"); await says("100"); assert.match(await (await look(PASSWORD)).text(), /Homepage: 100 funding searches answered/);
-  const now = await home({ "If-None-Match": before }); assert.equal(now.status, 200, "a browser that has the old page gets the new number"); assert.equal((await home({ "If-None-Match": now.headers.get("etag") })).status, 304);
-  await count("search"); await says("101"); assert.match(await (await home({ "Accept-Encoding": "identity" })).text(), /<strong>101<\/strong>/);
-  assert.ok((await (await home({}, "/nothing-here/")).text()).includes(LINE), "only the homepage has the number"); assert.match((await home({ Accept: "application/json" })).headers.get("content-type"), /json/);
-  await stop(server); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("101"); await stop(server);
-  edit("numbers.json", (d) => { d.days[day(1)].search = 12_430; }); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("12,471"); await stop(server);
-  edit("numbers.json", (d) => { d.days = { [day(0)]: { "search-none": 500, "answer:search": 100 } }; }); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("100");
-  pass("the homepage shows the number of searches answered, from 100, and each new one");
+  const open = (address = "/", headers = {}) => fetch(`${base}${address}`, { redirect: "manual", headers: { Accept: "text/html", "Cache-Control": "max-age=0", ...headers } }), read = async (address) => (await open(address)).text();
+  const cards = async () => { const html = await read("/"); assert.ok(html.startsWith("<h1></h1><section") && html.endsWith("</section><p>End</p>"), html); return Object.fromEntries([...html.matchAll(/<strong>(.*?)<\/strong> (.*?)<\/li>/g)].map(([, n, label]) => [label, n])); };
+  const change = async (totals, since = day(40)) => { edit("numbers.json", (d) => { d.since = since; d.days = totals; }); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); };
+  await change({}); assert.equal(await read("/"), `<h1></h1>${SLOT}<p>End</p>`, "with nothing counted there are no cards");
+  await count("visit"); assert.deepEqual(await cards(), {}); await count("new"); assert.deepEqual(await cards(), { Visitors: "1" }, "a number that is still 0 has no card"); await stop(server);
+
+  await change({ [day(1)]: { visit: 900, new: 1200, returned: 7, copy: 3, "open:claude": 2, search: 60, "search-none": 11, "answer:search": 53, "answer:search-none": 3, "answer:details": 500, official: 9 } });
+  assert.deepEqual(await cards(), { Visitors: "1,200", "Links copied": "5", "Searches answered": "99" });
+  await count("search"); await count("search-none"); await ask(renewed, "search_opportunities", { query: "zzzzzz" }); await ask(renewed, "get_application_tips"); await count("visit");
+  assert.equal((await cards())["Searches answered"], "99", "a search that found nothing was not answered"); assert.equal((await rows()).a["Searches with no match"][0], "1");
+  const before = (await open()).headers.get("etag"); assert.equal((await open("/", { "If-None-Match": before })).status, 304);
+  await ask(renewed, "search_opportunities"); await count("search"); await count("open:cursor"); await connect("Claude");
+  assert.deepEqual(await cards(), { Visitors: "1,200", "Links copied": "6", "Searches answered": "101", "Assistants connected": "1" });
+  const now = await open("/", { "If-None-Match": before }); assert.equal(now.status, 200, "a browser that has the old page gets the new numbers"); assert.equal((await open("/", { "If-None-Match": now.headers.get("etag") })).status, 304);
+  assert.match(await (await open("/", { "Accept-Encoding": "identity" })).text(), /<strong>101<\/strong>/); for (const address of ["/other/", "/nothing-here/"]) assert.ok((await read(address)).includes(SLOT), "only two pages have numbers");
+  assert.match((await open("/", { Accept: "application/json" })).headers.get("content-type"), /json/); await stop(server);
+  pass("the homepage has a card for each number, and each new thing changes it at once");
+
+  await change({ [day(40)]: { new: 1000 }, [day(30)]: { new: 500 }, [day(29)]: { new: 7 }, [day(7)]: { new: 30 }, [day(6)]: { new: 36, returned: 4 }, [day(0)]: { new: 2, "connect:claude": 1, "connect:other": 2, copy: 1, "open:gemini": 3, "search-none": 500, "answer:search": 120 } });
+  assert.deepEqual([(await open("/numbers")).status, (await open("/numbers")).headers.get("location")], [301, "/numbers/"]);
+  const html = await read("/numbers/"), charts = Object.fromEntries([...html.matchAll(/<li class="stat"><h2>(.*?)<\/h2><strong>(.*?)<\/strong>(.*?)<\/li>/g)].map(([, label, total, rest]) => [label, { total, top: rest.match(/class="top"[^>]*>(.*?)</)[1], says: rest.match(/aria-label="(.*?)"/)[1], days: [...rest.matchAll(/<i data-n="(.*?)" data-on="(.*?)">(?:<b style="height:(.*?)%">)?/g)].map(([, n, on, height]) => [n, on, height]) }]));
+  assert.deepEqual(Object.keys(charts), ["Visitors", "Links copied", "Searches answered", "Assistants connected"]); for (const c of Object.values(charts)) assert.equal(c.days.length, 30);
+  const v = charts.Visitors, short = (ago) => new Date(Date.now() - ago * 86_400_000).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).replace("Sept", "Sep");
+  assert.deepEqual([v.total, v.top, v.days[0], v.days[1], v.days[23], v.days[29]], ["1,575", "40", ["7", `on ${short(29)}`, "17.5"], ["0", `on ${short(28)}`, undefined], ["36", `on ${short(6)}`, "90"], ["2", "today", "5"]]); assert.equal(v.says, `Visitors, each day for 30 days. The most in one day was 36, on ${short(6)}.`);
+  assert.deepEqual([charts["Links copied"].total, charts["Links copied"].top, charts["Searches answered"].total, charts["Searches answered"].top], ["4", "5", "120", "200"], "a small number gets a small bar, and a search total is never below zero");
+  const [, detail, daily] = html.match(/<h2>In detail<\/h2>(.*?)<details>(.*?)<\/details>/s), lines = (part) => [...part.matchAll(/<th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(([, name, cells]) => [name, ...[...cells.matchAll(/<td[^>]*>(.*?)<\/td>/g)].map((c) => c[1])].join());
+  assert.deepEqual(lines(detail).filter((x) => !/downloads/.test(x)), ["Visitors,2,38,75,1,575", "Came back another day,0,4,4,4", "Links copied,4,4,4,4", "Copy button,1,1,1,1", "For Gemini,3,3,3,3", "Searches answered,120,120,120,120", "On this website,0,0,0,0", "Through an assistant,120,120,120,120", "Assistants connected,3,3,3,3", "Claude,1,1,1,1", "Other,2,2,2,2"]);
+  assert.deepEqual([lines(daily).length, lines(daily)[0], lines(daily)[6], lines(daily)[29]], [30, "Today,2,4,120,3", `${short(6)},36,0,0,0`, `${short(29)},7,0,0,0`]);
+  await count("new"); assert.match(await read("/numbers/"), /<h2>Visitors<\/h2><strong>1,576</); assert.ok(!/no match|Listings read|In use/.test(html), "what is only for the owner stays on the private page"); await stop(server);
+  await change({}, day(0)); const none = await read("/numbers/"); assert.equal(none.match(/None yet\./g).length, 4); assert.ok(!/NaN|Infinity|undefined/.test(none)); await stop(server);
+  server = await start({ STATE_DIR: folder });
+  pass("/numbers/ shows 30 days of each number, and its totals agree");
 
   // Who can see the numbers.
   let page = await look(); assert.deepEqual([page.status, page.headers.get("www-authenticate").startsWith("Basic"), page.headers.get("cache-control")], [401, true, "no-store"]); assert.ok(!/Visits/.test(await page.text()));
