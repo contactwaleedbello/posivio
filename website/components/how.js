@@ -16,7 +16,7 @@ const Face = () => (
   </g>
 );
 
-const Pet = () => (
+export const Pet = () => (
   <div className="pet" aria-hidden="true">
     <svg viewBox="0 0 160 148">
       <Face />

@@ -68,13 +68,13 @@ const calm = matchMedia("(prefers-reduced-motion: reduce)"), pet = $(".pet");
 const again = (e, name) => { e.classList.remove(name); if (calm.matches) return; void e.offsetWidth; e.classList.add(name); };
 const feed = () => { if (!pet) return; pet.classList.remove("wait"); again(pet, "eat"); };
 if (pet) {
-  if (!calm.matches) { pet.classList.add("wait"); const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed(); } }, { threshold: 0.8 }); seen.observe(pet); }
+  if (!calm.matches && !pet.closest("#ask")) { pet.classList.add("wait"); const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed(); } }, { threshold: 0.8 }); seen.observe(pet); }
   pet.addEventListener("click", feed);
   for (const button of $$("main > section [data-copy]")) button.addEventListener("click", feed);
   const faces = $$(".pet svg, .reply > svg"); let frame;
   addEventListener("pointermove", (e) => { if (calm.matches || frame) return; frame = requestAnimationFrame(() => { frame = 0; for (const f of faces) { const r = f.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * 0.55, far = Math.hypot(x, y) || 1, reach = Math.min(4, far / 20); f.style.setProperty("--x", `${x / far * reach}px`); f.style.setProperty("--y", `${y / far * reach}px`); } }); });
   // A question shows its own answer.
-  const chips = $$(".chip"), talks = $$(".talk");
+  const chips = $$(".step .chip"), talks = $$(".talk");
   chips.forEach((chip, i) => chip.addEventListener("click", () => { chips.forEach((c, n) => c.setAttribute("aria-pressed", n === i)); talks.forEach((t, n) => t.classList.toggle("on", n === i)); again(talks[i], "fresh"); }));
 }
 
@@ -95,7 +95,82 @@ for (const a of $$("[data-carry]")) a.addEventListener("click", () => copyFrom($
 const named = () => location.hash.length > 1 && show(location.hash.slice(1));
 addEventListener("hashchange", named); named();
 
-// Search: results appear while someone types. Before that, the page shows only a few new listings.
+// Five questions, and the listings that fit. The answers stay in this browser, under one name, until someone clears them.
+const ask = $("#ask");
+if (ask) {
+  const YOU = "posivio-you", main = ask.parentElement, list = $("#you"), cards = $(".cards", list), moreFits = $("#you-more"), questions = $$(".q", ask), place = $("select", ask), close = $(".close", ask);
+  const of = (question) => $$(".chip", $(`[data-q=${question}]`, ask)), press = (b, on) => b.setAttribute("aria-pressed", on), pressed = (b) => b.getAttribute("aria-pressed") === "true";
+  const chosen = (question) => of(question).filter(pressed).map((b) => b.value);
+  const answers = () => ({ who: chosen("who")[0] ?? "", place: place.value, topics: chosen("topics").flatMap((t) => t.split("|")), want: chosen("want")[0] ?? "", only: chosen("only") });
+  // "I'm a woman" becomes "Women lead it" when an organisation is applying.
+  const reword = () => { const theirs = ["nonprofit", "business", "public"].includes(chosen("who")[0]); for (const b of of("only")) b.textContent = theirs ? b.dataset.theirs : b.dataset.mine; };
+  // Puts kept answers back on the buttons. What the questions no longer offer is dropped.
+  const put = (you) => {
+    for (const [question, values] of Object.entries({ who: [you.who], topics: you.topics, want: [you.want], only: you.only })) for (const b of of(question)) press(b, Array.isArray(values) && b.value.split("|").every((v) => values.includes(v)));
+    place.value = you.place ?? ""; if (place.selectedIndex < 0) place.value = "";
+    reword();
+  };
+  const listings = $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
+    const d = row.dataset, some = (v) => v?.split("|") ?? [];
+    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked };
+  });
+
+  // "For nonprofits in Kenya." It says only what the listing states.
+  const named = (p) => (/^(United|Commonwealth|Netherlands|Gambia|Bahamas|Maldives|Philippines|Comoros|Seychelles|Midwest|Midlands)|(Islands|Republic)$|Republic of/.test(p) ? `the ${p}` : p);
+  const joined = (places) => places.map(named).join(", ").replace(/, ([^,]*)$/, " and $1");
+  const why = ({ l, as, at }) => {
+    const who = as && (l.only.includes("women") ? words.forWomen : l.only.includes("under-35") ? words.forYoung : words.forWho)[as];
+    const anywhere = l.where.includes("Worldwide"), there = l.region ? named(l.region) : anywhere ? joined(l.not) : joined(at ? [at] : l.where);
+    const line = !who ? (there && !anywhere ? words.fitsPlace : words.fitsUnknown) : anywhere ? (there ? words.fitsOutside : words.fitsAnywhere) : there ? words.fits : words.fitsWho;
+    return [fill(line, { who, place: there }), l.soon && words.fitsSoon].filter(Boolean).join(" ");
+  };
+  const card = (m) => {
+    const li = document.createElement("li"), reason = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
+    li.className = "card"; reason.className = "why"; reason.textContent = why(m); org.textContent = m.l.funder ?? "";
+    li.append($("a", m.l.row).cloneNode(true), org, reason, amount, day);
+    return li;
+  };
+  let found = [], shown = 0;
+  const showMore = (n) => { cards.append(...found.slice(shown, shown + n).map(card)); shown += n; moreFits.hidden = shown >= found.length; };
+
+  // "": nobody has answered. "asking": a question is open. "known": the listings that fit.
+  const state = (to) => { main.dataset.you = to; list.hidden = to !== "known"; close.hidden = to !== "asking"; };
+  const know = () => {
+    found = matches(listings, { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
+    shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses); state("known");
+  };
+  const step = (i) => {
+    questions.forEach((q, n) => { q.hidden = n !== i; }); state(i ? "asking" : "");
+    // A question with one answer moves on by itself, so its button is needed only when someone has come back to it.
+    for (const q of questions) if (q.dataset.one) $("[data-next]", q).hidden = !$$(".chip", q).some(pressed);
+    $("h2", questions[i]).focus({ preventScroll: true }); ask.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
+  };
+  const open = () => questions.findIndex((q) => !q.hidden);
+  const next = () => {
+    if (open() < questions.length - 1) return step(open() + 1);
+    try { localStorage.setItem(YOU, JSON.stringify(answers())); } catch { /* they last until the page closes */ }
+    know(); once("matched"); $("h2", list).focus();
+  };
+  // The character eats each answer.
+  const taste = (text) => { const wide = Math.max(64, Math.min(180, text.length * 7.6 + 26)), box = $(".food rect", ask); $(".food text", ask).textContent = text; box.setAttribute("width", wide); box.setAttribute("x", 80 - wide / 2); feed(); };
+  for (const b of $$(".chip", ask)) b.addEventListener("click", () => {
+    const q = b.closest(".q"), one = !!q.dataset.one, on = one || !pressed(b);
+    if (one) for (const other of $$(".chip", q)) press(other, false);
+    press(b, on); if (on) taste(b.textContent); reword(); if (one) next();
+  });
+  place.addEventListener("change", () => { if (place.value) taste(place.value); });
+  for (const b of $$("[data-next]", ask)) b.addEventListener("click", next);
+  for (const b of $$("[data-back]", ask)) b.addEventListener("click", () => step(open() - 1));
+  const kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
+  const forget = () => { try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
+  close.addEventListener("click", () => { const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
+  moreFits.addEventListener("click", () => { const at = shown; showMore(6); $("a", cards.children[at]).focus(); });
+  $("#change").addEventListener("click", () => step(1));
+  $("#forget").addEventListener("click", forget);
+  const you = kept(); if (you) { put(you); know(); } else state("");
+}
+
+// Search: results appear while someone types. Before that, the page shows only a few listings.
 const results = $("#results");
 if (results) {
   const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = $$("li", results), count = $("#count"), more = $("#more"), STEP = 10;

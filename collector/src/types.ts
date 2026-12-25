@@ -8,6 +8,14 @@ export interface OfficialCheck {
   opened: string | null; // when the official page says applications opened
 }
 
+// Who a listing is for, in a fixed set of words. Each part is there only if the source states it.
+export interface Fit {
+  who?: ("person" | "student" | "researcher" | "nonprofit" | "business" | "public")[];
+  where?: string[]; // "Worldwide", "Africa", or countries. England, Scotland, Wales and Northern Ireland stand alone.
+  not_where?: string[]; // countries that are left out
+  only?: ("women" | "under-35")[]; // people that it is limited to
+}
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -30,6 +38,7 @@ export interface Opportunity {
   added_at: string;
   status: string;
   official_check?: OfficialCheck;
+  fit?: Fit;
 }
 
 export function slugify(input: string): string {

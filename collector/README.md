@@ -40,7 +40,7 @@ npm run collect -- --source llm
 ```
 
 Output merges new opportunities into `../data/opportunities.json`, de-duplicating
-by id. It never overwrites existing (hand-curated or community) entries.
+by id and by name. It never overwrites existing (hand-curated or community) entries.
 
 ## Checking listings against the official page
 
@@ -50,7 +50,7 @@ npm run check                # correct the data and record the date
 ```
 
 This opens the page of every listing that links to UK Find a Grant or Grants.gov. It
-takes a few seconds and needs no key.
+takes about half a minute and needs no key.
 
 - If the deadline or amount differs, ours is set to the official one.
 - The date is recorded in `official_check`. It means that a program compared the deadline
@@ -58,6 +58,11 @@ takes a few seconds and needs no key.
   who can apply. A person's check goes in `review`.
 - A listing gets no `official_check` if the page is about another grant, the grant is only
   a forecast, or its deadline varies.
+- A forecast is marked `upcoming` and has no deadline, because its dates are estimates.
+- If `fit`, `theme` or `eligibility` is empty, it is filled from the page: who can apply, where,
+  and the subject. What is already there stays, so correct a mistake by hand and it holds.
+- A US grant from the Grants for Nonprofits feed moves to its Grants.gov page, if Grants.gov
+  has a grant with exactly the same name.
 - If the page no longer exists, the listing is marked `closed`.
 - If a site does not answer, the listing keeps its facts and its last date.
 

@@ -22,6 +22,14 @@ export interface OfficialCheck {
   opened: string | null; // when the official page says applications opened
 }
 
+// Who a listing is for, in a fixed set of words. Each part is there only if the source states it.
+export interface Fit {
+  who?: ("person" | "student" | "researcher" | "nonprofit" | "business" | "public")[];
+  where?: string[]; // "Worldwide", "Africa", or countries
+  not_where?: string[];
+  only?: ("women" | "under-35")[];
+}
+
 export interface Opportunity {
   id: string;
   title: string;
@@ -46,6 +54,7 @@ export interface Opportunity {
   status: string;
   review?: Review | null;
   official_check?: OfficialCheck | null;
+  fit?: Fit;
 }
 
 export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "other"] as const;

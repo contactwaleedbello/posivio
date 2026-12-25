@@ -1,12 +1,14 @@
 // Run `npm run build` first. No network: the two official sites are imitated with the shapes they send.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { splitSentences } from "./build/normalize.js";
-import { applyFacts, sameAmount, sameGrant, ukClosingDay, ukFacts, usFacts } from "./build/check.js";
+import { buildOpportunity, splitSentences } from "./build/normalize.js";
+import { applyFacts, moveToRecord, pickRecord, sameAmount, sameGrant, ukClosingDay, ukFacts, usFacts } from "./build/check.js";
+import { fillGaps, forResearchers, topicsIn, ukWhere, usReader } from "./build/fit.js";
+import { nameKey } from "./build/merge.js";
 
 const ukPage = (fields) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { grantDetail: { fields } } } })}</script>`;
 const uk = { grantName: "Places grants ", grantMinimumAwardDisplay: "£1,000", grantMaximumAwardDisplay: "£1 million", grantApplicationOpenDate: "2026-04-01T00:01", grantApplicationCloseDate: "2027-04-01T00:00" };
-const listing = { id: "places-grants", title: "Places grants", deadline: "2027-04-01", funding_amount: "From £1,000 to £1 million", application_link: "https://example.gov/x", status: "active" };
+const listing = { id: "places-grants", title: "Places grants", type: "grant", scope: "country", country: "England", theme: ["arts"], eligibility: ["Owners"], deadline: "2027-04-01", funding_amount: "From £1,000 to £1 million", application_link: "https://example.gov/x", status: "active" };
 const now = "2026-12-24";
 
 test("a UK grant that closes at midnight closes the day before, as its page shows", () => {
@@ -56,7 +58,9 @@ test("a page about another grant confirms nothing and takes an old check away", 
 
 test("Grants.gov: dates, amounts, forecasts and deadlines that vary", () => {
   const synopsis = { responseDate: "Feb 25, 2027 12:00:00 AM EST", postingDate: "Dec 14, 2026 12:00:00 AM EST", awardCeiling: "150000" };
-  assert.deepEqual(usFacts({ opportunityTitle: "A", synopsis }), { title: "A", deadline: "2027-02-25", funding: "Up to $150,000", opened: "2026-12-14", unsure: undefined });
+  const { reader, ...facts } = usFacts({ opportunityTitle: "A", synopsis });
+  assert.deepEqual(facts, { title: "A", deadline: "2027-02-25", funding: "Up to $150,000", opened: "2026-12-14", unsure: undefined, forecast: false });
+  assert.deepEqual(reader, { who: [], where: [], topics: [], eligibility: [] });
   assert.match(usFacts({ opportunityTitle: "A", synopsis: { ...synopsis, responseDateDesc: "Application deadlines vary by U.S. embassy" } }).unsure, /varies/);
   assert.match(usFacts({ opportunityTitle: "A", forecast: {} }).unsure, /forecast/);
 });
@@ -69,4 +73,93 @@ test("a page without grant data is an error, never a match", () => {
 test("a sentence is not cut after an abbreviation", () => {
   assert.deepEqual(splitSentences("The 50 states, Guam and the U.S. Virgin Islands can apply. Cities cannot; ask first"), ["The 50 states, Guam and the U.S. Virgin Islands can apply", "Cities cannot", "ask first"]);
   assert.deepEqual(splitSentences("See 15 C.F.R. 921.31 for rules, e.g. on land."), ["See 15 C.F.R. 921.31 for rules, e.g. on land."]);
+});
+
+const us = (applicantTypes, more = {}) => usReader({ opportunityTitle: "Clean rivers", synopsis: { applicantTypes: applicantTypes.map((id) => ({ id })), ...more } });
+
+test("UK places: regions are in England, and four nations are the UK", () => {
+  assert.deepEqual(ukWhere(["National", "England"]), ["United Kingdom"]);
+  assert.deepEqual(ukWhere(["Midlands"]), ["England"]);
+  assert.deepEqual(ukWhere(["Scotland", "South West England"]), ["England", "Scotland"]);
+  assert.deepEqual(ukWhere(["England", "Scotland", "Wales", "Northern Ireland"]), ["United Kingdom"]);
+  assert.deepEqual(ukWhere(["International"]), []); // some of these still ask for a UK company
+});
+
+test("a research grant is for researchers, whatever boxes its page ticks", () => {
+  assert.ok(forResearchers("You must be based at a UK research organisation eligible for funding."));
+  assert.ok(!forResearchers("UK registered organisations can apply. A research organisation can be a partner."));
+  const f = { ...uk, grantApplicantType: ["Public Sector", "Non-profit", "Personal / Individual"], grantLocation: ["Wales"] };
+  assert.deepEqual(ukFacts(ukPage(f)).reader.who, ["person", "nonprofit", "public"]);
+  assert.deepEqual(ukFacts(ukPage({ ...f, grantEligibilityTab: { content: [{ content: [{ value: "Standard eligibility applies." }] }] } })).reader.who, ["researcher"]);
+});
+
+test("US applicant codes, in one order, with who is left out", () => {
+  const r = us(["22", "12", "06", "00"]);
+  assert.deepEqual(r.who, ["researcher", "nonprofit", "business", "public"]);
+  assert.deepEqual(r.where, ["United States"]);
+  assert.deepEqual(r.eligibility, ["Universities and colleges: public", "Nonprofits: with 501(c)(3) status", "Businesses: other for-profit", "Governments and public bodies: state"]);
+  assert.deepEqual(us(["12"], { applicantEligibilityDesc: "Regional Organizations;Non-domestic (non-U.S.) Entities (Foreign Institutions)." }).where, ["Worldwide"]);
+  const barred = us(["12"], { applicantEligibilityDesc: "<p>Non-domestic (non-U.S.) Entities (Foreign Institutions) are not eligible to apply.</p>" });
+  assert.deepEqual(barred.where, ["United States"]);
+  assert.match(barred.eligibility.at(-1), /cannot apply/);
+});
+
+test("“any type of applicant” does not tell a person that they can apply", () => {
+  const r = us(["99", "12"]);
+  assert.deepEqual([r.who, r.where], [[], []]);
+  assert.match(r.eligibility[0], /unless the official notice/);
+  assert.deepEqual(us(["25"]), { who: [], where: [], topics: topicsIn("Clean rivers", ""), eligibility: [] });
+});
+
+test("topics: the strongest first, and no passing mentions", () => {
+  assert.deepEqual(topicsIn("Woodland creation", "Plant trees on farms"), ["climate", "food"]);
+  assert.deepEqual(topicsIn("Museum fund", "Museums, film and heritage. Heritage skills. Our culture. Music and theatre. One school."), ["arts"]);
+  assert.deepEqual(topicsIn("Party", "Smart parties"), []); // "art" is not a word in "party" or "smart"
+});
+
+test("gaps are filled, and what a person wrote stays", () => {
+  const reader = { who: ["business"], where: ["Wales"], topics: ["food"], eligibility: ["Farms"] };
+  const empty = { type: "seminar", scope: "unknown", country: null, theme: [], eligibility: [] };
+  assert.deepEqual(fillGaps(empty, reader), { type: "grant", category: "grant", scope: "country", country: "Wales", theme: ["food"], eligibility: ["Farms"], fit: { who: ["business"], where: ["Wales"] } });
+  const mine = { type: "grant", scope: "global", country: null, theme: ["arts"], eligibility: ["Anyone"], fit: { who: ["person"], where: ["Worldwide"], only: ["women"] } };
+  assert.deepEqual(fillGaps(mine, reader), mine);
+  assert.equal(fillGaps(empty, { ...reader, where: ["Worldwide"] }).scope, "global");
+  assert.equal(fillGaps(empty, { ...reader, where: [] }).scope, "unknown");
+});
+
+test("a forecast has no deadline yet, and opens when it is posted", () => {
+  const o = { ...listing, title: "A" };
+  const f = applyFacts(o, usFacts({ opportunityTitle: "A", forecast: { applicantTypes: [{ id: "12" }] } }), now);
+  assert.deepEqual([f.state, f.listing.status, f.listing.deadline, f.listing.fit.who], ["unsure", "upcoming", null, ["nonprofit"]]);
+  const synopsis = { responseDate: "Feb 25, 2027 12:00:00 AM EST", postingDate: "Dec 14, 2026 12:00:00 AM EST" };
+  assert.equal(applyFacts(f.listing, usFacts({ opportunityTitle: "A", synopsis }), now).listing.status, "active");
+  assert.equal(applyFacts(f.listing, usFacts({ opportunityTitle: "A", synopsis: { ...synopsis, postingDate: "Jan 14, 2027 12:00:00 AM EST" } }), now).listing.status, "upcoming");
+});
+
+test("a page about another grant fills nothing", () => {
+  const { listing: l } = applyFacts({ ...listing, theme: [] }, ukFacts(ukPage({ ...uk, grantName: "Rail grants", grantApplicantType: ["Non-profit"] })), now);
+  assert.deepEqual([l.theme, l.fit], [[], undefined]);
+});
+
+test("a listing from the public feed moves only to a record with its exact name", () => {
+  const o = { title: "Clean rivers: phase 2", deadline: "2027-02-05", description: "Old", source: "feed" };
+  assert.equal(pickRecord(o, [{ id: "1", title: "Clean Rivers &ndash; Phase 2" }, { id: "2", title: "Clean rivers" }]), "1");
+  assert.equal(pickRecord(o, [{ id: "2", title: "Clean rivers: phase 2 and 3" }]), null);
+  const twins = [{ id: "3", title: o.title, closeDate: "01/01/2027" }, { id: "4", title: o.title, closeDate: "02/05/2027" }];
+  assert.equal(pickRecord(o, twins), "4");
+  assert.equal(pickRecord({ ...o, deadline: null }, twins), null);
+  const moved = moveToRecord(o, "4", { synopsis: { synopsisDesc: "<p>New &amp; clear</p>" } });
+  assert.deepEqual([moved.application_link, moved.source, moved.description], ["https://www.grants.gov/search-results-detail/4", "https://api.grants.gov", "New & clear"]);
+});
+
+test("two feeds that carry one opportunity give one listing", () => {
+  assert.equal(nameKey("The 2027 GCSP Prize for Peace."), nameKey("GCSP Prize for Peace 2027"));
+  assert.notEqual(nameKey("GCSP Prize for Peace 2027"), nameKey("GCSP Prize for Peace 2026"));
+});
+
+test("a new listing says who and where only if its feed does", () => {
+  const raw = { title: "Clean rivers", link: "https://example.org", source: "feed" };
+  assert.deepEqual(buildOpportunity({ ...raw, scope: "country", country: "Kenya", description: "Open to nonprofits. Protect wildlife." }).fit, { who: ["nonprofit"], where: ["Kenya"] });
+  const vague = buildOpportunity({ ...raw, description: "Protect wildlife." });
+  assert.deepEqual([vague.fit, vague.theme], [undefined, ["climate"]]);
 });

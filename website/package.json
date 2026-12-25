@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/finish.mjs",
-    "test": "node --test test/build.test.mjs",
+    "test": "node --test test/build.test.mjs test/match.test.mjs",
     "check": "node check.cjs",
     "preview": "npx --yes serve out"
   },

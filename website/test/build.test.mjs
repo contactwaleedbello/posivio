@@ -33,6 +33,7 @@ describe("the build", { concurrency: 3 }, () => {
     ["has an id that is not safe in an address", (d) => { d.opportunities[3].id = "../up"; }, /an id that cannot be used/],
     ["has the same id twice", (d) => { d.opportunities[3].id = d.opportunities[4].id; }, /two listings with the id/],
     ["has a type nobody has named", (d) => { d.opportunities[3].type = "prize"; }, /a type the site does not know/],
+    ["names a place nobody can choose", (d) => { d.opportunities[3].fit = { where: ["Nigera"] }; }, /a "fit" the site does not know \(Nigera\)/],
   ]) test(`stops with a clear reason when the data ${what}`, () => build(change, (r) => { assert.ok(r.failed, "the build passed"); assert.match(r.log, reason); }));
 
   test("shows unusual listings honestly", () => {
