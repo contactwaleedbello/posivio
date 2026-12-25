@@ -110,6 +110,7 @@ ${table("Website", [
   of("Opened an assistant", "open") + each("open", ASSISTANTS),
   of("Searches", "search"),
   of("Searches with no full match", "search-none"),
+  of("Finished the five questions", "matched"),
   of("Went on to a listing's own page", "official"),
 ].join(""))}
 <p>Claude Desktop file: ${files === undefined ? "GitHub did not answer" : `${files.toLocaleString("en-GB")} downloads`}.</p>

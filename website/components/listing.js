@@ -1,10 +1,10 @@
 // What a listing says about itself, the same way on every page.
-import { checkOf, daysLeft, formatDate, isClosed, isDay, searchText } from "../lib/register";
+import { checkOf, daysLeft, fitOf, formatDate, isClosed, isDay, isPublicListing, searchText } from "../lib/register";
 import { copy, fill } from "../lib/copy.mjs";
 
 const TYPES = { grant: "Grant", fellowship: "Fellowship", seminar: "Seminar", event: "Event", other: "" };
 /** Where it is open to, if the listing says so. */
-export const placeOf = (o) => o.country || copy.places[o.scope] || o.region || null;
+export const placeOf = (o) => (o.country && o.region ? `${o.region}, ${o.country}` : o.country || copy.places[o.scope] || o.region || null);
 
 export const amountOf = (o) =>
   o.funding_amount == null || o.funding_amount === "" ? { missing: true, value: copy.noAmount }
@@ -34,9 +34,15 @@ export function Card({ o, hidden }) {
   );
 }
 
+// What matching compares. site.js reads it, and leaves out what is not there.
+function matchData(o) {
+  const { who, where, not, only, topics } = fitOf(o), some = (list) => list.join("|") || undefined;
+  return { "data-who": some(who), "data-where": some(where), "data-not": some(not), "data-only": some(only), "data-topics": some(topics), "data-region": o.region && o.country ? o.region : undefined, "data-funder": o.organization || undefined, "data-soon": o.status === "upcoming" ? "1" : undefined, "data-checked": checkOf(o).date || !isPublicListing(o) ? "1" : undefined };
+}
+
 export function Row({ o, search, hidden }) {
   const amount = amountOf(o), deadline = deadlineOf(o), { date } = checkOf(o);
-  const find = search && { "data-type": o.type, "data-closed": isClosed(o) ? "1" : undefined, "data-text": searchText(o, TYPES[o.type], o.scope !== "unknown" && placeOf(o)) };
+  const find = search && { "data-type": o.type, "data-closed": isClosed(o) ? "1" : undefined, "data-text": searchText(o, TYPES[o.type], o.scope !== "unknown" && placeOf(o)), ...(!isClosed(o) && matchData(o)) };
   return (
     <li className="row" data-until={isDay(o.deadline) ? o.deadline : undefined} hidden={hidden} {...find}>
       <div>

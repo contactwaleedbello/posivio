@@ -43,7 +43,12 @@ const server = http.createServer((q, s) => {
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", numbers: "/numbers/", ...(process.env.SITE ? {} : { first: "/?first", "numbers first": "/numbers/?first" }), browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+const pages = { home: "/", numbers: "/numbers/", ...(process.env.SITE ? {} : { first: "/?first", "numbers first": "/numbers/?first" }), browse: "/browse/", asking: "/browse/", "asking where": "/browse/", "for you": "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+
+const YOU = "posivio-you", kenya = { who: "nonprofit", place: "Kenya", topics: ["health", "arts", "media"], want: "money", only: ["women"] };
+// Some pages look different once someone has begun, or finished, the five questions.
+const prepare = { "for you": (p) => p.addInitScript(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify(kenya)]) };
+const act = { "asking where": async (p) => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="nonprofit"]'); }, asking: async (p) => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="nonprofit"]'); await p.selectOption("#ask select", "Kenya"); await p.click('#ask [data-q="place"] [data-next]'); await p.click('#ask [value="health"]'); } };
 
 // Every file, without a browser.
 function files() {
@@ -75,7 +80,7 @@ function files() {
 async function view(b, { scheme, width, name, big }) {
   const c = await b.newContext({ viewport: { width, height: 900 }, colorScheme: scheme }), p = await c.newPage(), id = `${name} ${width} ${scheme}${big ? " double text" : ""}`; views++;
   p.on("pageerror", (e) => problems.push(`${id}: ${e}`)); p.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.location().url + m.text()) && problems.push(`${id}: ${m.text()}`));
-  await p.goto(at(pages[name]));
+  await prepare[name]?.(p); await p.goto(at(pages[name])); await act[name]?.(p);
   const windowed = /^\/#/.test(pages[name]); if (windowed) await p.waitForFunction(() => { const w = document.querySelector("dialog[open]"); return w && getComputedStyle(w).opacity === "1"; });
   if (big) await p.addStyleTag({ content: "html { font-size: 200%; }" }); await p.addScriptTag({ content: axe });
   const r = await p.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }));
@@ -89,7 +94,7 @@ async function view(b, { scheme, width, name, big }) {
       if (vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(s.fontSize) < 14) bad.push(`text under 14px: ${e.className}`);
       if (/Times/.test(s.fontFamily.split(",")[0])) bad.push(`wrong font: ${e.className || e.tagName}`);
     }
-    for (const e of document.querySelectorAll("a, button, input")) if (vis(e) && e.getBoundingClientRect().height < 23.9 && !(e.tagName === "A" && e.parentElement.matches("p, li, .row div, .footer, .head"))) bad.push(`target too small: ${e.textContent.trim().slice(0, 30)}`);
+    for (const e of document.querySelectorAll("a, button, input, select")) if (vis(e) && e.getBoundingClientRect().height < 23.9 && !(e.tagName === "A" && e.parentElement.matches("p, li, .row div, .footer, .head"))) bad.push(`target too small: ${e.textContent.trim().slice(0, 30)}`);
     if (getComputedStyle(document.body).backgroundColor !== (dark ? "rgb(15, 20, 18)" : "rgb(255, 255, 255)")) bad.push("wrong theme");
     const w = document.querySelector("dialog[open]"), filled = [...(w ?? document).querySelectorAll(".filled")].filter(vis).length;
     if (filled > 1 || (w && filled !== 1)) bad.push(`${filled} filled buttons`);
@@ -98,7 +103,7 @@ async function view(b, { scheme, width, name, big }) {
   }, scheme === "dark")) problems.push(`${id}: ${x}`);
   if (!big && !windowed && scheme === "light" && (width === 1280 || width === 390)) { // every control can be reached and shows the ring
     await p.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
-    const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
+    const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, select, summary, [tabindex="0"]')].filter((e) => e.checkVisibility({ visibilityProperty: true })).length);
     for (let i = 0; i < n; i++) {
       await p.keyboard.press("Tab"); stops++;
       const f = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), s = getComputedStyle(e, e.closest(".card") ? "::after" : null); return { n: e.textContent.trim().slice(0, 30) || e.type, ok: s.outlineStyle === "solid" && parseFloat(s.outlineWidth) === 3 && r.width > 1 && r.bottom > 0 && r.top < innerHeight }; });
@@ -106,7 +111,7 @@ async function view(b, { scheme, width, name, big }) {
     }
   }
   await c.close();
-  if (pictures && !big && (width === 1280 || width === 390)) { const d = await b.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, deviceScaleFactor: 2 }), q = await d.newPage(); await q.goto(at(pages[name])); await q.screenshot({ path: join(pictures, `${name}-${width}-${scheme}.png`), fullPage: true }); await d.close(); }
+  if (pictures && !big && (width === 1280 || width === 390)) { const d = await b.newContext({ viewport: { width, height: 900 }, colorScheme: scheme, deviceScaleFactor: 2 }), q = await d.newPage(); await prepare[name]?.(q); await q.goto(at(pages[name])); await act[name]?.(q); await q.screenshot({ path: join(pictures, `${name}-${width}-${scheme}.png`), fullPage: true }); await d.close(); }
 }
 
 // A visitor: each line is one thing they do and what must be true after it.
@@ -139,6 +144,32 @@ async function visit(width) {
   await find('<img src=x onerror="window.hit=1">'); await is("typed text is shown as text", () => !window.hit && !document.querySelector("#count img") && /<img/.test(said()));
   await find(old.title); await is("a search that only a closed listing matches shows it and says so", ([rows, text]) => said() === text && see(rows) > 0 && [...document.querySelectorAll(rows)].filter((r) => r.checkVisibility()).every((r) => /Closed/.test(r.textContent)), [rows, fill(copy.countNone, { term: old.title })]);
   await find("  "); await is("an empty search returns to the start", start);
+
+  // Five questions, then the listings that fit.
+  const stored = () => p.evaluate((name) => JSON.parse(localStorage.getItem(name)), YOU), q = (name) => `#ask [data-q="${name}"]`, press = (name, value) => p.click(`${q(name)} [value="${value}"]`), next = (name) => p.click(`${q(name)} [data-next]`);
+  const asks = (name) => is(`the question "${copy[name]}" is alone, and is where the reader is`, (name) => { const open = [...document.querySelectorAll("#ask .q")].filter((e) => e.checkVisibility()); return open.length === 1 && open[0].dataset.q === name && document.activeElement === open[0].querySelector("h2") && see(".card") === 0 && see("#ask .close") === 1; }, name);
+  await is("the questions wait below the search", () => see('#ask [data-q=""]') === 1 && see("#ask .q") === 1 && see("#you") === 0 && see("#ask .close") === 0);
+  await next(""); await asks("who"); await is("a question with one answer has no Next", () => see('#ask [data-q="who"] [data-next]') === 0);
+  await press("who", "nonprofit"); await asks("place"); await p.click(`${q("place")} [data-back]`); await asks("who"); await is("Back keeps the answer, and offers Next", () => document.querySelector('#ask [value="nonprofit"]').ariaPressed === "true" && see('#ask [data-q="who"] [data-next]') === 1);
+  await p.click("#ask .close"); await is("leaving forgets what was not finished", (name) => see('#ask [data-q=""]') === 1 && see(".card") === 3 && localStorage.getItem(name) === null && !document.querySelector("#ask [aria-pressed=true]"), YOU);
+  await next(""); await press("who", "nonprofit"); await p.selectOption("#ask select", "Kenya"); await next("place"); await asks("topics");
+  await press("topics", "food"); await press("topics", "health"); await press("topics", "arts|media"); await press("topics", "food"); await is("a question can have many answers, and each can be taken back", () => [...document.querySelectorAll('#ask [data-q="topics"] [aria-pressed=true]')].map((b) => b.value).join() === "health,arts|media");
+  await next("topics"); await asks("want"); await press("want", "money"); await asks("only"); await is("an organisation is asked who leads it", (words) => [...document.querySelectorAll('#ask [data-q="only"] .chip')].map((b) => b.textContent).join() === words, copy.onlyAnswers.map((a) => a[2]).join());
+  await press("only", "women"); await next("only");
+  const fits = async (what) => { await is(`${what}: three cards, each with a reason, all open to nonprofits in Kenya`, () => { const cards = [...document.querySelectorAll("#you .card")].filter((e) => e.checkVisibility()), here = ["Kenya", "Africa", "Commonwealth", "Worldwide"]; return cards.length === 3 && see(".card") === 3 && see("#ask") === 0 && cards.every((c) => { const row = document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset; return !row.closed && c.querySelector(".why").textContent.length > 5 && (!row.who || row.who.split("|").includes("nonprofit")) && (!row.where || row.where.split("|").some((w) => here.includes(w))); }); }); };
+  await fits("the listings that fit"); await is("the reader is taken to them", () => document.activeElement.id === "for-you"); expect(JSON.stringify(await stored()) === JSON.stringify(kenya), `visitor ${width}: the browser keeps the answers: ${JSON.stringify(await stored())}`);
+  await is("no card names a rule its listing does not have", (words) => [...document.querySelectorAll("#you .card")].every((c) => { const row = document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset, why = c.querySelector(".why").textContent; return why.includes(words[0]) === !!row.only?.includes("women") && (row.where !== "Kenya" || why.includes("Kenya")) && (row.where || !/ in |anywhere/.test(why)); }), [copy.forWomen.nonprofit]);
+  const seen = await p.locator("#you .card").allTextContents(); await p.reload(); await fits("after a reload"); expect((await p.locator("#you .card").allTextContents()).join() === seen.join(), `visitor ${width}: a reload shows the same listings`);
+  if (await p.isVisible("#you-more")) { await p.click("#you-more"); await is("more adds listings and focuses the first of them", () => { const cards = [...document.querySelectorAll("#you .card")]; return cards.length > 3 && cards.length <= 9 && cards[3].contains(document.activeElement); }); }
+  await find("education"); await is("a search hides them", () => see(".card") === 0 && see("#ask") === 0); await p.click("#clear"); await is("and clearing it brings them back", () => see("#you") === 1 && see("#ask") === 0);
+  await p.click("#change"); await asks("who"); await press("who", "business"); await p.click("#ask .close"); await is("leaving keeps the finished answers", () => document.activeElement.id === "change" && see("#you .card") === 3); expect((await p.locator("#you .card").allTextContents()).join() === seen.join(), `visitor ${width}: and shows the same listings again`); expect((await stored()).who === "nonprofit", `visitor ${width}: the finished answers stay`);
+  await p.click("#change"); await press("who", "person"); await p.selectOption("#ask select", ""); await next("place"); await press("topics", "health"); await press("topics", "arts|media"); await next("topics"); await press("want", "any"); await is("a person is asked about themselves", (words) => [...document.querySelectorAll('#ask [data-q="only"] .chip')].map((b) => b.textContent).join() === words, copy.onlyAnswers.map((a) => a[1]).join()); await next("only");
+  await is("nearly empty answers leave little out", () => see("#you .card") === 3 && see("#you-more") === 1 && see("#you-close") === 0);
+  while (await p.isVisible("#you-more")) await p.click("#you-more"); await is("a card says it is for women when its listing says so, and only then", (women) => { const cards = [...document.querySelectorAll("#you .card")].map((c) => [c.querySelector(".why").textContent.startsWith(`For ${women}`), !!document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset.only?.includes("women")]); return cards.some((c) => c[1]) && cards.every(([says, is]) => says === is); }, copy.forWomen.person);
+  await p.click("#forget"); await is("Forget me removes the answers and starts again", (name) => localStorage.getItem(name) === null && see('#ask [data-q=""]') === 1 && see(".card") === 3 && see("#you") === 0 && !document.querySelector("#ask [aria-pressed=true]") && document.querySelector("#ask select").value === "", YOU);
+  for (const [what, value, known] of [["damaged answers are ignored", "{who", false], ["answers from another version do no harm", '{"who":"king","place":"Atlantis","topics":7,"only":null}', true]]) { await p.evaluate(([name, v]) => localStorage.setItem(name, v), [YOU, value]); await p.reload(); await is(what, (known) => see(".card") === 3 && see("#you") === +known && see("#ask") === +!known, known); }
+  await p.evaluate(([name, v]) => localStorage.setItem(name, v), [YOU, JSON.stringify({ ...kenya, place: "Vatican City", topics: ["food"], want: "training" })]); await p.reload(); await is("when little fits, the page says the cards only come close", () => see("#you .card") === 3 && see("#you-close") === 1);
+  await p.evaluate((name) => localStorage.removeItem(name), YOU); await p.goto(at("/browse/")); await is("the start is as it was", start);
 
   // Home: the link, then the logos.
   const main = ".hero [data-copy]", home = () => p.goto(at("/")), label = (s, text) => p.waitForFunction(([s, text]) => document.querySelector(s).textContent === text, [s, text], { timeout: 4000 }).catch(() => problems.push(`visitor ${width}: ${s} never says ${text}`));
@@ -220,7 +251,9 @@ async function counting(b) {
   await adds("one letter", [], async () => { await p.fill("#q", "v"); await new Promise((ok) => setTimeout(ok, 1600)); });
   await adds("a search left at once for a listing", ["search"], async () => { await p.fill("#q", "rhodes"); await p.click('#results a[href*="rhodes-scholarship"]'); await p.waitForURL(/opportunity/); });
   await adds("going on to the listing's own page", ["official"], () => Promise.all([c.waitForEvent("page"), p.click("[data-official]")]));
-  await p.bringToFront();
+  await p.bringToFront(); await p.goto(at("/browse/"));
+  const finish = async () => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="student"]'); await p.selectOption("#ask select", "Ghana"); await p.click('#ask [data-q="place"] [data-next]'); await p.click('#ask [value="health"]'); await p.click('#ask [data-q="topics"] [data-next]'); await p.click('#ask [value="study"]'); await p.click('#ask [value="women"]'); };
+  await adds("answering the questions", [], finish); await adds("finishing them", ["matched"], () => p.click('#ask [data-q="only"] [data-next]')); await adds("finishing them again", [], async () => { await p.click("#forget"); await finish(); await p.click('#ask [data-q="only"] [data-next]'); });
   await adds("coming back the next day", ["visit", "returned"], async () => { await day(1); await p.goto(at("/")); });
   await adds("and the day after", ["visit"], async () => { await day(2); await p.goto(at("/")); });
   await p.goto(at("/privacy/")); await says(copy.counted); await p.click("#counting button"); await says(copy.notCounted);
@@ -233,13 +266,15 @@ async function counting(b) {
   await adds("a browser that asks not to be tracked", [], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); });
   await p.goto(at("/privacy/")); expect((await p.textContent("#counting p")) === copy.notCountedAsked && !(await p.isVisible("#counting button")) && (await p.evaluate(() => localStorage.length)) === 0, "counting: that browser is told so, and keeps nothing"); await c.close();
   c = await person('Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } });'); p = await c.newPage(); p.on("pageerror", (e) => problems.push(`counting with storage blocked: ${e}`));
-  await adds("a browser that keeps nothing", ["copy"], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); }); await c.close();
+  await adds("a browser that keeps nothing", ["copy"], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); });
+  await p.goto(at("/browse/")); await act.asking(p); for (const press of ['[data-q="topics"] [data-next]', '[value="money"]', '[data-q="only"] [data-next]']) await p.click(`#ask ${press}`); expect((await p.locator("#you .card:visible").count()) === 3, "a browser that keeps nothing still shows what fits"); await c.close();
 }
 
 // The first screen of the homepage, at the size a phone's browser leaves for a page.
 async function firstScreen(b) {
   { const c = await b.newContext({ reducedMotion: "reduce" }), p = await c.newPage(); await p.goto(at("/")); await p.locator(".pet").scrollIntoViewIfNeeded(); await p.click(".pet"); await p.click(".chip >> nth=1");
-    const r = await p.evaluate(() => ({ moving: document.getAnimations().length, pet: document.querySelector(".pet").className, coin: getComputedStyle(document.querySelector(".coin")).transform, said: document.querySelector(".talk.on .said").lastChild.textContent })); expect(r.moving === 0 && r.pet === "pet" && r.coin === "none" && r.said === copy.questions[1].ask, `for someone who asks for less motion nothing moves, and all of it works: ${JSON.stringify(r)}`); await c.close(); }
+    const r = await p.evaluate(() => ({ moving: document.getAnimations().length, pet: document.querySelector(".pet").className, coin: getComputedStyle(document.querySelector(".coin")).transform, said: document.querySelector(".talk.on .said").lastChild.textContent })); expect(r.moving === 0 && r.pet === "pet" && r.coin === "none" && r.said === copy.questions[1].ask, `for someone who asks for less motion nothing moves, and all of it works: ${JSON.stringify(r)}`);
+    await p.goto(at("/browse/")); await act.asking(p); expect(await p.evaluate(() => document.getAnimations().length === 0 && document.querySelector("#ask .pet").className === "pet"), "for someone who asks for less motion the questions do not move"); await c.close(); }
   if (!process.env.SITE) { const p = await b.newPage(); await p.goto(at("/?none")); expect((await p.locator(".stat").count()) === 0 && !(await p.isVisible("[data-live]")), "before anything is counted the homepage has no cards"); await p.goto(at("/?first")); expect((await p.locator(".stat").count()) === 2, "a number that is still 0 has no card"); await p.close(); }
   for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
     const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
@@ -261,6 +296,7 @@ async function later(b) {
     const r = await p.evaluate(() => ({ lists: [...document.querySelectorAll("[data-show]")].map((l) => [...l.children].filter((e) => e.checkVisibility()).map((e) => e.dataset.until ?? "9999")), counts: [...document.querySelectorAll("[data-count]")].map((e) => +e.textContent) }));
     expect(r.lists.length === copy.questions.length + 1 && r.lists.every((l) => l.length > 0 && l.length <= 3 && l.every((d) => d >= day)) && r.counts.every((x) => x === n), `in ${days} days the homepage is still right: ${JSON.stringify(r)}, not ${n}`);
     await go(day, "/browse/"); const cards = await p.evaluate(() => [...document.querySelectorAll(".card")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until ?? "9999")); expect(cards.length === 3 && cards.every((d) => d >= day), `in ${days} days the cards are still open: ${cards}`);
+    await p.evaluate(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify({ ...kenya, place: "England", topics: [], want: "any" })]); await p.reload(); while (await p.isVisible("#you-more")) await p.click("#you-more"); const fits = await p.evaluate(() => [...document.querySelectorAll("#you .card a")].map((a) => document.querySelector(`#results a[href="${a.getAttribute("href")}"]`).closest("li").dataset.until ?? "9999")); expect(fits.length >= 3 && fits.every((d) => d >= day), `in ${days} days the listings that fit are still open: ${fits}`); await p.evaluate((name) => localStorage.removeItem(name), YOU);
     const grants = listings.filter((o) => !shut(o, day) && o.type === "seminar").length; await go(day, "/browse/?q=seminar"); expect((await p.evaluate(() => [...document.querySelectorAll("#results li")].filter((r) => r.dataset.type === "seminar" && !r.dataset.closed && !r.hidden).length)) === Math.min(grants, 10), `in ${days} days a search leaves out what has closed`);
   }
   await c.close();
@@ -268,7 +304,7 @@ async function later(b) {
 
 async function withoutScripts(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await c.newPage(), shows = (s) => p.locator(s).first().isVisible();
-  await p.goto(at("/browse/")); expect((await p.locator("#results li").count()) === listings.length && (await p.locator("#results li").last().isVisible()) && !(await shows(".search")) && !(await shows("#count")) && !(await shows("[data-day]")), "without scripts every listing is there, with no search and no day counts");
+  await p.goto(at("/browse/")); expect((await p.locator("#results li").count()) === listings.length && (await p.locator("#results li").last().isVisible()) && !(await shows(".search")) && !(await shows("#count")) && !(await shows("[data-day]")) && !(await shows("#ask")), "without scripts every listing is there, with no search, no questions and no day counts");
   await p.goto(at("/")); expect((await shows(".said")) && (await shows(".finds a")) && !(await shows(".chip")) && (await shows(".pet .smile")), "without scripts one example is there, with nothing to press");
   expect((await shows(".hero code")) && !(await shows("[data-copy]")) && !(await shows("dialog")) && (await p.getAttribute('[data-window="chatgpt"]', "href")) === "https://chatgpt.com/plugins", "without scripts the link can be selected and a logo leads to its assistant");
   await c.close();
@@ -276,6 +312,10 @@ async function withoutScripts(b) {
 
 // What Browse costs to open.
 async function weigh(b) {
+  for (const [who, you] of [["someone new", null], ["someone it knows", kenya]]) { // nothing may jump while the page appears
+    const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); await p.addInitScript(([name, you]) => { if (you) localStorage.setItem(name, you); window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: "layout-shift", buffered: true }); }, [YOU, you && JSON.stringify(you)]);
+    const slow = await c.newCDPSession(p); await slow.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await p.goto(at("/browse/"), { waitUntil: "networkidle" }); const moved = await p.evaluate(() => window.moved); expect(moved < 0.05, `the search page jumps by ${moved.toFixed(3)} as it opens for ${who}`); await c.close();
+  }
   const c = await b.newContext(), p = await c.newPage(), asked = []; p.on("request", (r) => !/favicon/.test(r.url()) && asked.push(r.url()));
   const page = await p.goto(at("/browse/"), { waitUntil: "networkidle" }), bytes = (await page.request().sizes()).responseBodySize;
   expect(asked.length === 1 && bytes < BUDGET, `Browse must be one request under ${BUDGET / 1000} KB: ${asked.length} requests, ${bytes} bytes`); await c.close();

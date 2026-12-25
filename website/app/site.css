@@ -209,6 +209,36 @@ dialog > .button + .quiet { margin-top: 16px; }
 .card a + p { margin-bottom: auto; }
 .card a + p + p { margin-top: 20px; }
 .card .quiet { display: block; }
+.card .why { margin-top: 20px; }
+.card .why + p { margin-top: 0; }
+
+/* The five questions, which the character asks, and the listings that fit */
+[data-you="asking"] .fresh, [data-you="known"] .fresh, [data-you="known"] .ask { display: none; }
+main > .start + .start { margin-top: 0; }
+.ask { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 210px; align-items: center; gap: 16px 48px; min-height: 340px; margin-bottom: 56px; padding: 32px 40px; color: #fff; background: var(--c-brand-anchor); border-radius: 20px; }
+.ask .pet { grid-area: 1 / 2; margin: 0; }
+.ask .food rect { fill: #fff; }
+.ask .food text { fill: var(--c-brand-900); }
+.ask .big { font-size: 2rem; }
+/* The question and its buttons stay in one place from one question to the next. */
+.ask .q:not([hidden]) { align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; }
+.ask [data-q=""] { justify-content: center; }
+.ask .big + p { margin-top: 8px; }
+.ask .button { color: var(--c-brand-anchor); background: #fff; border-color: #fff; }
+.ask .button:hover { background: var(--c-brand-050); }
+.ask .q > .button { margin-top: 24px; }
+.ask .chips { margin-top: 20px; }
+.ask .chip { min-height: 44px; color: #fff; background: none; border-color: var(--c-brand-mint); border-radius: 22px; }
+.ask .chip:hover { background: var(--c-brand-650); }
+.ask .chip[aria-pressed="true"] { color: var(--c-brand-anchor); background: var(--c-brand-mint); }
+.ask select { display: block; width: min(100%, 360px); min-height: 48px; margin-top: 20px; padding: 8px 14px; font: inherit; color: var(--c-brand-anchor); background: #fff; border: 1px solid #fff; border-radius: 10px; color-scheme: light; }
+.ask .turn { display: flex; align-items: center; gap: 24px; min-height: 48px; margin-top: auto; padding-top: 24px; }
+.ask .plain, .ask .close { color: #fff; }
+.ask .close:hover { background: var(--c-brand-650); }
+.ask :focus-visible { outline-color: var(--c-brand-mint); }
+h2[tabindex]:focus { outline: none; }
+#you .head p { display: flex; gap: 24px; }
+#you > .button, #you-none { margin-top: 24px; }
 
 /* Numbers */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
@@ -274,16 +304,19 @@ article li + li { margin-top: 8px; }
   .stat { padding: 20px; }
   .stat strong { font-size: 1.875rem; }
   th, td { padding-left: 10px; }
-  .search { margin-block: 24px 40px; }
+  .search { margin-block: 24px 32px; }
+  .ask { grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; margin-bottom: 40px; padding: 24px 20px; }
+  .ask .pet { grid-area: auto; width: 132px; margin: 0 auto 12px; }
+  .ask .big { font-size: 1.75rem; }
   .search input { min-height: 56px; padding-left: 50px; font-size: 1.125rem; }
   .search svg { left: 18px; }
   .search .close { top: 8px; right: 8px; }
   .row > p:last-child { text-align: right; }
 }
 @media (max-width: 440px) { dialog { padding-inline: 20px; } dialog .copy code { padding-inline: 10px; letter-spacing: -0.03em; } dialog .copy .button { padding-inline: 12px; } }
-@media (prefers-reduced-motion: reduce) { .step *, .fan p { animation: none !important; transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .step *, .ask *, .fan p { animation: none !important; transition: none !important; } }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: arrive 0.18s ease-out; } @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } }
 /* Without scripts nothing can search or copy, so the page shows the link and every listing. */
 @media (scripting: none) { [data-view="start"] .results { display: block; } }
-@media (scripting: none) { .search, #count, #counting, .chips, .copy .button, [data-day] { display: none !important; } }
-@media (forced-colors: active) { dialog, .copy code, .stat, .step, .dig, .said, .finds { border: 1px solid CanvasText; } .plot b { background: CanvasText; } }
+@media (scripting: none) { .search, .ask, #count, #counting, .chips, .copy .button, [data-day] { display: none !important; } }
+@media (forced-colors: active) { .chip[aria-pressed="true"] { forced-color-adjust: none; color: HighlightText; background: Highlight; } .ask, dialog,.copy code, .stat, .step, .dig, .said, .finds { border: 1px solid CanvasText; } .plot b { background: CanvasText; } }

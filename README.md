@@ -76,12 +76,15 @@ cd website
 npm install
 npm run build     # static export to website/out/
 npm run preview   # serve the export locally
-npm test          # build from broken and unusual listings; takes about a minute
+npm test          # build from broken and unusual listings, and test the matching; takes about a minute
 npm run check     # test the export in a browser; needs Playwright and axe-core, see check.cjs
 ```
 
 The hosted server serves these pages next to the connector, so `fly deploy` updates both: see
 [Deploy](docs/install.md#deploy). `website/out/` also works on any static host.
+
+On the Search page, five questions find the listings that fit someone. The matching runs in their
+browser ([`website/scripts/match.js`](website/scripts/match.js)), and their answers never leave it.
 
 The server counts visits, copies, searches and answers as daily totals, and shows them on the
 homepage and at `/numbers/`: see [Numbers](docs/install.md#numbers).

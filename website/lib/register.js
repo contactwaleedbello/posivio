@@ -17,7 +17,7 @@ const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
 const place = ["global", "africa", "thematic", "country", "unknown"];
 // The words a listing may use to say who it is for. See CONTRIBUTING.md.
-const FIT = { who: ["person", "student", "researcher", "nonprofit", "business", "public"], where: [...KNOWN], not_where: [...KNOWN], only: ["women", "under-35"] };
+export const FIT = { who: ["person", "student", "researcher", "nonprofit", "business", "public"], where: [...KNOWN], not_where: [...KNOWN], only: ["women", "under-35"] };
 export const TOPICS = ["education", "business", "community", "climate", "health", "arts", "media", "science", "food", "rights", "leadership"];
 const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => (!FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
 const wrongWith = (o) =>

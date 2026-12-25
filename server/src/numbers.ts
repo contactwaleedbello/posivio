@@ -11,6 +11,7 @@ export const FROM_PAGES: ReadonlySet<string> = new Set([
   ...ASSISTANTS.map((id) => `open:${id}`),
   "search",
   "search-none", // no listing matched every word
+  "matched", // someone finished the five questions. Their answers are never sent
   "official", // someone went on to the funder's page or the listing
 ]);
 
