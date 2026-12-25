@@ -13,6 +13,12 @@ const TYPE_TIPS: Record<string, string[]> = {
     "Draw a clear line between the fellowship and your long-term goals.",
     "Start early — fellowships often require essays, references, and interviews.",
   ],
+  internship: [
+    "Say what you want to learn, and what you can help with from the first week.",
+    "Name the team or subject you want to work on, and why.",
+    "Check whether it pays, and who covers travel, housing and visas.",
+    "Ask your university early for the letter that it needs to write.",
+  ],
   seminar: [
     "Explain what you will contribute to and gain from the seminar.",
     "Check whether travel or attendance funding is available.",

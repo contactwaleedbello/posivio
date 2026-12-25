@@ -16,12 +16,13 @@ const SKIP_PATTERNS = [
   /\bshow donors\b/i,
   /\bhot jobs?\b/i,
   /\bjob opportunities\b/i,
-  /\binternship\b/i,
   /\btrainee\b/i,
   /weekly roundup/i,
   /^top \d+\+/i,
   /^new scholarships in/i,
 ];
+/** True for a title that is no opening someone can apply to. Internships are openings, and jobs are not. */
+export const skipped = (title: string) => SKIP_PATTERNS.some((re) => re.test(title));
 
 const FEED_TIMEOUT_MS = 15000;
 const MAX_ITEMS_PER_FEED = 40;
@@ -52,7 +53,7 @@ export async function collectRss(): Promise<Opportunity[]> {
         const title = item.title?.trim() ?? "";
         const link = item.link?.trim() ?? "";
         if (!title || !link) continue;
-        if (SKIP_PATTERNS.some((re) => re.test(title))) continue;
+        if (skipped(title)) continue;
 
         const description = item.contentSnippet || item.content || item.summary || "";
         const rule = feed.countryByCategory;

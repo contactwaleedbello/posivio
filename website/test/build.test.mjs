@@ -42,7 +42,7 @@ describe("the build", { concurrency: 3 }, () => {
     const review = { reviewer: "A", date: today, source: "https://example.org/", fields: ["funding_amount", "deadline", "eligibility"] };
     const extra = {
       checked: { review }, "odd-check": { review: { ...review, source: "x" } }, rolling: { deadline: null, rolling: true }, damaged: { deadline: "soon", funding_amount: { a: 1 } },
-      "closed-early": { status: "closed" }, upcoming: { status: "upcoming" }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
+      "closed-early": { status: "closed" }, upcoming: { status: "upcoming" }, waiting: { status: "upcoming", deadline: null }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
       codes: { title: 'Odd &ndash; <img src=x onerror="hit()"> &amp; co', description: `Kept. [Read More] The post ${"A long title ".repeat(20)}first appeared on Example Feed.` }, private: { added_by: "local-mcp-user" },
     };
     return build((d) => {
@@ -55,7 +55,7 @@ describe("the build", { concurrency: 3 }, () => {
       const date = new Date(today).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
       for (const [id, inRow, inRecord = inRow] of [
         ["checked", [fill(copy.checked, { date })], [fill(copy.checkedByPerson, { date })]], ["odd-check", [], [copy.unchecked]], ["rolling", [copy.rolling]], ["damaged", [copy.unclear]], ["closed-early", [copy.closed]],
-        ["upcoming", [], [copy.upcoming]], ["region", [], ["Where Two regions"]], ["total", ["~$9,000 in total (estimated)"]], ["codes", ['Odd – <img src=x onerror="hit()"> & co'], ["Kept."]],
+        ["upcoming", [], [copy.upcoming]], ["waiting", [copy.notOpen]], ["region", [], ["Where Two regions"]], ["total", ["~$9,000 in total (estimated)"]], ["codes", ['Odd – <img src=x onerror="hit()"> & co'], ["Kept."]],
       ]) { for (const want of inRow) assert.ok(row(id).includes(want), `the ${id} row lacks "${want}": ${row(id)}`); for (const want of inRecord) assert.ok(record(id).includes(want), `the ${id} page lacks "${want}"`); }
       for (const id of ["odd-check", "rolling", "damaged"]) assert.ok(!/Checked|matched the official/.test(row(id) + record(id)), `${id} must not look checked`);
       assert.ok(!record("unclear").includes(` ${copy.where} `) && !record("checked").includes(copy.upcoming), "a page says only what its listing says");

@@ -9,14 +9,15 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { fitOf, PLACES } from "./build/fit.js";
 import { findPlace } from "./build/place.js";
-import { forMatching, registerReadTools } from "./build/read-tools.js";
+import { forMatching } from "./build/listing.js";
+import { registerReadTools } from "./build/read-tools.js";
 import { REASONS, REQUEST, say } from "./build/words.js";
 
 const here = path.dirname(fileURLToPath(import.meta.url)), read = (file) => readFileSync(path.join(here, "..", file), "utf8");
 const real = JSON.parse(read("data/opportunities.json")).opportunities;
 const pass = (what) => console.log(`ok - ${what}`), day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 
-for (const [copy, from] of [["fit.js", "website/lib/fit.mjs"], ["match.js", "website/scripts/match.js"]]) assert.equal(read(`server/src/${copy}`), read(from), `Copy ${from} to server/src/${copy}`);
+for (const [copy, from] of [["fit.js", "website/lib/fit.mjs"], ["match.js", "website/scripts/match.js"], ["find.js", "website/scripts/find.js"]]) assert.equal(read(`server/src/${copy}`), read(from), `Copy ${from} to server/src/${copy}`);
 const { copy } = await import("../website/lib/copy.mjs");
 for (const [name, words] of Object.entries(REASONS)) assert.deepEqual(words, copy[name], `"${name}" must be the same on the website`);
 assert.equal(REQUEST, copy.request);
@@ -39,6 +40,18 @@ async function open(listings) {
 }
 const listing = (id, fit, more = {}) => ({ id, title: id, type: "grant", organization: id, scope: "unknown", country: null, region: null, theme: ["health"], category: "grant", description: "", eligibility: [], deadline: null, application_link: "https://example.org/", funding_amount: "£5", tips: [], tags: [], source: "https://example.org/", added_by: null, added_at: day(0), status: "active", fit, ...more });
 const nonprofit = { who: ["nonprofit"], where: ["Kenya"] }, kenya = { who: "nonprofit", country: "Kenya" }, said = { women: false, under_35: false };
+
+{
+  // A listing for work in one country, open to people elsewhere with a partner there, and one that an AI assistant read.
+  const { find, client } = await open([listing("local", { who: ["nonprofit"], where: ["Uganda", "Africa"], team: "local", work: "Uganda" }, { added_by: "assistant", added_at: "2026-12-25" }), listing("stay", { who: ["student"], where: ["Africa"] }, { type: "internship" })]);
+  assert.deepEqual((await find({ who: "nonprofit", country: "Uganda", ...said })).fits, ["For nonprofits in Uganda."], "people there need no partner");
+  assert.deepEqual((await find({ who: "nonprofit", country: "Kenya", ...said })).fits, ["For nonprofits in Africa. The work is in Uganda. You'll need a local partner."]);
+  assert.deepEqual((await find({ who: "student", country: "Kenya", want: "study", ...said })).ids, ["stay"], "study includes internships");
+  const text = (await client.callTool({ name: "get_opportunity", arguments: { opportunity_id: "local" } })).content[0].text; assert.ok(text.includes(say("C-10", { readDate: "2026-12-25" })), text);
+  const tips = (await client.callTool({ name: "get_application_tips", arguments: { opportunity_id: "stay" } })).content[0].text; assert.match(tips, /Check whether it pays/);
+  const search = (await client.callTool({ name: "search_opportunities", arguments: { query: "grants for tfgbv in Uganda" } })).content[0].text; assert.match(search, /No listing|No open listing|closest/);
+  pass("work in another country, a local partner, an internship and an AI's reading are each said plainly");
+}
 
 {
   const { find, counted, client } = await open([

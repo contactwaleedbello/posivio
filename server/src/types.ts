@@ -1,7 +1,7 @@
 import { isDay } from "./review.js";
 import { say } from "./words.js";
 
-export type OpportunityType = "grant" | "fellowship" | "seminar" | "event" | "other";
+export type OpportunityType = "grant" | "fellowship" | "internship" | "seminar" | "event" | "other";
 export type Scope = "global" | "africa" | "thematic" | "country" | "unknown";
 export type Status = "active" | "upcoming" | "closed";
 
@@ -29,7 +29,8 @@ export interface Fit {
   not_where?: string[];
   only?: ("women" | "under-35")[];
   research?: true; // it pays for research only
-  team?: "any" | "abroad" | "host"; // nobody can apply alone: it takes partners, partners in other countries, or a host institution in Europe
+  team?: "any" | "abroad" | "host" | "local"; // nobody can apply alone: it takes partners, partners in other countries, or a host institution in Europe. "local": only those outside the first place in `where` need a partner there
+  work?: string; // the country where the work must happen, when people elsewhere may apply too
   lead?: string[]; // when some may only join a team: the kinds of applicant, or the places, that may lead it
 }
 
@@ -52,7 +53,7 @@ export interface Opportunity {
   tips: string[];
   tags: string[];
   source: string;
-  added_by: string | null;
+  added_by: string | null; // "collector", "government" and "assistant" say which system read it. null: a person
   added_at: string;
   status: string;
   review?: Review | null;
@@ -60,7 +61,7 @@ export interface Opportunity {
   fit?: Fit;
 }
 
-export const OPPORTUNITY_TYPES = ["grant", "fellowship", "seminar", "event", "other"] as const;
+export const OPPORTUNITY_TYPES = ["grant", "fellowship", "internship", "seminar", "event", "other"] as const;
 export const SCOPES = ["global", "africa", "thematic", "country", "unknown"] as const;
 export const STATUSES = ["active", "upcoming", "closed"] as const;
 
@@ -73,7 +74,7 @@ export function isClosed(o: Opportunity): boolean {
 /** The deadline, or why there is none. A closed listing always says so. */
 export function deadlineLabel(o: Opportunity): string {
   const date = isDay(o.deadline) ? o.deadline : say(o.deadline ? "K-156" : o.rolling ? "K-154" : "K-152");
-  if (!isClosed(o)) return date;
+  if (!isClosed(o)) return o.status === "upcoming" ? `${date}. ${say("C-12")}` : date;
   return `${date}. ${say(isDay(o.deadline) && o.deadline < today() ? "K-151" : "K-175")}`;
 }
 

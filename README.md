@@ -4,7 +4,7 @@
 [![MCP](https://img.shields.io/badge/MCP-stdio-orange.svg)](https://modelcontextprotocol.io)
 
 An open-source [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server
-that brings **fellowships, grants, seminars, and events** directly into your AI
+that brings **fellowships, grants, internships, seminars, and events** directly into your AI
 assistant — so non-profits and individuals in the space find eligible opportunities
 without surfing the internet.
 

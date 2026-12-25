@@ -1,9 +1,10 @@
 // Which listings fit someone, the best first, and why. The Search page runs it in the visitor's browser, on answers that never leave it.
 // server/src/match.js is an exact copy, for the connector. server/match-test.mjs checks it.
 //   you:     { who, place, groups, topics, want, only }  An empty answer asks for nothing.
-//   listing: { who, where, not, only, topics, type, region, funder, end, soon, checked, research, team, lead }  An empty part is not stated.
-//   team: "any", "abroad" or "host" when nobody can apply alone. lead: the kinds of applicant, or the places, that may lead the team.
-const WANTS = { money: ["grant", "other"], study: ["fellowship"], training: ["seminar", "event", "other"] };
+//   listing: { who, where, not, only, topics, type, region, funder, end, soon, checked, research, team, lead, work }  An empty part is not stated.
+//   work: the country where the work must happen, when people elsewhere may apply too.
+//   team: "any", "abroad" or "host" when nobody can apply alone, and "local" when only those from outside the first place in `where` need a partner there. lead: the kinds of applicant, or the places, that may lead the team.
+const WANTS = { money: ["grant", "other"], study: ["fellowship", "internship"], training: ["seminar", "event", "other"] };
 const ALSO_A = { student: "person", researcher: "person" };
 
 /** null when the listing says no. Otherwise how well it fits, and how many of the wishes it misses. */
@@ -26,12 +27,14 @@ export const rate = (l, you, today) => {
   // A kind of applicant starts with a small letter, and a place with a capital. Without an answer, nothing is ruled out.
   const mayLead = (small, mine) => { const asked = l.lead.filter((x) => /^[a-z]/.test(x) === small); return !asked.length || !mine.length || mine.some((x) => asked.includes(x)); };
   const leads = mayLead(false, here) && mayLead(true, as ? [as] : []);
-  if (l.team) score -= leads ? 1 : 2; // it takes others to apply
+  const team = l.team === "local" && at === l.where[0] ? "" : l.team;
+  if (team) score -= leads ? 1 : 2; // it takes others to apply
+  if (l.work && you.place && l.work !== you.place) score -= 3; // open to you on paper, and the work is in another country
   if (l.soon) score -= 2;
   if (!l.checked) score -= 1;
   if (l.end && Date.parse(l.end) - Date.parse(today) < 4 * 864e5) score -= 2; // hardly time to apply
   const misses = (you.topics.length && !l.topics.some((t) => you.topics.includes(t)) ? 1 : 0) + (WANTS[you.want] && !WANTS[you.want].includes(l.type) ? 1 : 0);
-  return { score, misses, leads, as: l.who.length ? as ?? l.who[0] : null, at: at ?? (everywhere ? "Worldwide" : null) };
+  return { score, misses, leads, team, as: l.who.length ? as ?? l.who[0] : null, at: at ?? (everywhere ? "Worldwide" : null) };
 };
 
 /** Listings that meet every wish. When there are fewer than 3, those that miss the fewest follow. Nobody ever sees one that says no to them. */
@@ -49,10 +52,10 @@ export const matches = (listings, you, today) => {
 export const inWords = (p) => (/^(United|European Union|Commonwealth|Netherlands|Gambia|Bahamas|Maldives|Philippines|Comoros|Seychelles|Midwest|Midlands)|(Islands|Republic)$|Republic of/.test(p) ? `the ${p}` : p);
 
 /** Why a listing is there, such as "For nonprofits in Kenya." It says only what the listing states. */
-export const reason = ({ l, as, at, leads }, words) => {
+export const reason = ({ l, as, at, leads, team }, words) => {
   const joined = (places) => places.map(inWords).join(", ").replace(/, ([^,]*)$/, " and $1");
   const who = as && (l.only.includes("women") ? words.forWomen : l.only.includes("under-35") ? words.forYoung : words.forWho)[as];
   const anywhere = l.where.includes("Worldwide"), there = l.region ? inWords(l.region) : anywhere ? joined(l.not) : joined(at ? [at] : l.where);
   const line = !who ? (there && !anywhere ? words.fitsPlace : words.fitsUnknown) : anywhere ? (there ? words.fitsOutside : words.fitsAnywhere) : there ? words.fits : words.fitsWho;
-  return line.replace("{who}", who).replace("{place}", there) + (l.research && as !== "researcher" ? ` ${words.fitsResearch}` : "") + (!l.team ? "" : ` ${leads ? words.fitsTeam[l.team] : words.fitsJoin}`) + (l.soon ? ` ${words.fitsSoon}` : "");
+  return line.replace("{who}", who).replace("{place}", there) + (l.work && at !== l.work ? ` ${words.fitsWork.replace("{place}", inWords(l.work))}` : "") + (l.research && as !== "researcher" ? ` ${words.fitsResearch}` : "") + (!team ? "" : ` ${leads ? words.fitsTeam[team] : words.fitsJoin}`) + (l.soon ? ` ${words.fitsSoon}` : "");
 };

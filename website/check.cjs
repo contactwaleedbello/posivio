@@ -18,6 +18,7 @@ const shut = (o, day = today) => (o.deadline && o.deadline < day) || o.status ==
 const live = (day) => listings.filter((o) => !shut(o, day)).length;
 
 let copy, fill; // the words on the site
+let ours; // what the connector finds for the same words. The site must find the same
 // A running site has its own government grants, which change each day, so these checks leave them out. grants() has made-up ones.
 const launch = async () => {
   const b = await chromium.launch(), make = b.newContext.bind(b);
@@ -70,9 +71,9 @@ async function grants(b) {
   const settles = (what, fn, arg) => p.waitForFunction(fn, arg, { timeout: 3000 }).then(() => expect(true)).catch(() => expect(false, `grants: ${what}`)), titles = (s) => p.locator(`${s}:visible a`).allTextContents();
   await withGrants(p); await p.goto(at("/browse/")); await p.waitForTimeout(200); expect(asked === 0, "grants: the page does not ask for them before they are needed");
   await p.fill("#q", "glacier"); await settles("a search finds them, and not the one that closed", (n) => document.querySelector("#count").textContent === n, fill(copy.countOpen, { n: 3 }));
-  expect((await titles("#results li")).join() === "Glacier Clinics Fund,Glacier Trials (R01),Glacier Health for Ohio", "grants: in the order they came");
+  expect((await titles("#results li")).join() === "Glacier Clinics Fund,Glacier Health for Ohio,Glacier Trials (R01)", "grants: one for Africa comes first, and money for research last");
   const first = p.locator("#results li:visible").first(); expect((await first.locator("a").getAttribute("href")).startsWith("https://www.grants.gov/") && (await first.textContent()).includes(`Agency of Rivers · Grants.gov`) && (await first.textContent()).includes(fill(copy.days, { n: 40 })), "grants: each says where it was read, and leads there");
-  await p.fill("#q", "education"); await settles("Posivio's own listings come first", (n) => { const from = [...document.querySelectorAll("#results li")].slice(0, parseInt(document.querySelector("#count").textContent)).map((r) => +!!r.dataset.on); return from.length > n && from.includes(1) && from.join() === from.toSorted().join(); }, 12); expect(asked === 1 && (await p.locator("#results li[data-on]").count()) === GRANTS.length - 1, "grants: they are asked for once, and a closed one is dropped");
+  await p.fill("#q", "education"); await settles("they join Posivio's own listings, and one of those comes first", (n) => { const from = [...document.querySelectorAll("#results li")].slice(0, parseInt(document.querySelector("#count").textContent)).map((r) => +!!r.dataset.on); return from.length > n && from.includes(1) && from[0] === 0; }, 12); expect(asked === 1 && (await p.locator("#results li[data-on]").count()) === GRANTS.length - 1, "grants: they are asked for once, and a closed one is dropped");
   await p.evaluate(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify({ ...kenya, only: [] })]); await p.goto(at("/browse/")); await settles("someone it knows sees one that is for them, with its reason", (why) => [...document.querySelectorAll("#you .card")].some((e) => e.textContent.includes("Glacier Clinics Fund") && e.textContent.includes("Agency of Rivers · Grants.gov") && e.querySelector(".why").textContent === why), "For nonprofits in Kenya.");
   while (await p.isVisible("#you-more")) await p.click("#you-more"); const all = await p.locator("#you .card").allTextContents(); expect(all.some((t) => t.includes("Glacier Trials") && t.includes(copy.fitsResearch) && t.includes(copy.noAmount)) && !all.some((t) => /Ohio|closed|Education round/.test(t)), "grants: a research grant says so, and one for another country stays away");
   expect(all.some((t) => t.includes("Health partners for Africa") && t.includes(`EU Erasmus+ · EU Funding Portal`) && t.includes(`For nonprofits in Sub-Saharan Africa. ${copy.fitsJoin}`)), "grants: someone who can only join a team is told so");
@@ -150,8 +151,8 @@ function files() {
   }
   for (const o of listings) { // what each page says about its facts
     const html = readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8").replaceAll("&#x27;", "'"), feed = o.added_by === "collector" && /\/feed(\.xml|\/)?$/.test(o.source), says = (t) => html.includes(t);
-    if (says(copy.unchecked) === !!(o.official_check || o.review)) problems.push(`${o.id}: wrong about whether it was checked`);
-    if (says(copy.upcoming) !== (o.status === "upcoming")) problems.push(`${o.id}: wrong about whether it has opened`);
+    if (says(copy.unchecked) === !!(o.official_check || o.review || o.added_by === "assistant") || says(copy.checkedByAssistant.split("{")[0]) !== (o.added_by === "assistant")) problems.push(`${o.id}: wrong about whether it was checked`);
+    if (says(copy.upcoming) !== (o.status === "upcoming" && !!o.deadline) || says(`>${copy.notOpen}<`) !== (o.status === "upcoming" && !o.deadline)) problems.push(`${o.id}: wrong about whether it has opened`);
     if (says(copy.publicListing) !== feed || says(copy.openListing) !== feed || says(copy.openOfficial) === feed) problems.push(`${o.id}: wrong about where its link goes`);
   }
   return all.length;
@@ -204,20 +205,20 @@ async function visit(width) {
   await p.addInitScript(() => { window.see = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).length; window.said = () => document.querySelector("#count").textContent; });
   const is = async (what, fn, arg) => { let ok = false, why = ""; for (let i = 0; i < 6 && !ok; i++) { if (i) await p.waitForTimeout(80); try { ok = await p.evaluate(fn, arg); } catch (e) { why = ` (${e.message.split("\n")[0]})`; } } expect(ok, `visitor ${width}: ${what}${why}`); };
   const find = async (t) => { await p.fill("#q", t); await p.keyboard.press("Enter"); }, rows = "#results li", count = (n) => (n === 1 ? copy.countOne : fill(copy.countOpen, { n }));
-  const holds = (o, t) => [o.type, o.title, o.organization, o.description, o.country, o.region, o.category, { global: "global", africa: "africa" }[o.scope], ...o.theme, ...o.eligibility].some((v) => new RegExp(`(^|[^\\p{L}\\p{N}])${t}`, "iu").test(v ?? ""));
-
   // Search. Results appear while someone types, so typing is all these do.
-  const matching = (t) => listings.filter((o) => !shut(o) && holds(o, t)).length, start = () => see(".card") === 3 && see("#results li") === 0 && said() === "" && see("#more") === 0;
+  const matching = (t) => ours(t).found.length, start = () => see(".card") === 3 && see("#results li") === 0 && said() === "" && see("#more") === 0;
   await p.goto(at("/browse/")); await is("arrival shows a search and three new listings, and no list", start); await is("the cards are open, from three funders, and matched their official page", (good) => { const c = [...document.querySelectorAll(".card")].filter((e) => e.checkVisibility()); return c.every((e) => good.includes(e.querySelector("a").textContent)) && new Set(c.map((e) => e.querySelector("p").textContent)).size === 3; }, listings.filter((o) => o.official_check && !shut(o)).map((o) => o.title));
   if (width > 1000) await is("the search is ready to type in", () => document.activeElement.id === "q");
   await p.click("#q"); await p.keyboard.type("e"); await p.waitForTimeout(200); await is("one letter changes nothing", start);
   await p.keyboard.type("ducation", { delay: 15 }); await is("typing shows every match and counts it", ([n, rows]) => said() === n && location.search === "?q=education" && see(".card") === 0 && see(rows) === 10 && document.activeElement.id === "q", [count(matching("education")), rows]);
   await p.goBack(); await is("Back returns to the start", start); await p.goForward(); await is("and Forward to the search", (n) => said() === n, count(matching("education")));
   await p.click("#clear"); await is("the clear button empties it and is ready to type in", () => document.activeElement.id === "q" && see("#clear") === 0 && location.search === ""); await is("and shows the cards again", start);
-  for (const [t, type] of [["fellowships", "fellowship"], ["grants", "grant"], ["Seminars", "seminar"], ["events", "event"]]) { await find(t); await is(`"${t}" finds every ${type}`, ([rows, type, n]) => [...document.querySelectorAll(rows)].slice(0, parseInt(said())).filter((r) => r.dataset.type === type).length === n, [rows, type, listings.filter((o) => o.type === type && !shut(o)).length]); }
-  await find("ngo"); await is("a search matches the start of words only", (rows) => parseInt(said()) > 0 && [...document.querySelectorAll(rows)].slice(0, parseInt(said())).every((r) => /\bngo/.test(r.dataset.text)), rows);
+  for (const [t, types] of [["fellowships", ["fellowship"]], ["grants", ["grant", "other"]], ["Seminars", ["seminar"]], ["internships", ["internship"]], ["events", ["event"]]]) { await find(t); await is(`"${t}" finds every open one`, ([rows, types, n]) => [...document.querySelectorAll(rows)].slice(0, parseInt(said())).filter((r) => types.includes(r.dataset.type)).length === n && see(rows) > 0 && types.includes(document.querySelector(rows).dataset.type), [rows, types, listings.filter((o) => types.includes(o.type) && !shut(o)).length]); }
+  // The same words find the same listings here and in an assistant.
+  for (const t of ["grants in health", "gender based violence", "climate grants for NGOs in Kenya", "scholarships for Nigerians", "internships in health", "UK", "Côte d’Ivoire", "women-led groups", "core funding"]) { const { found, sure } = ours(t); expect(sure && found.length > 0, `"${t}" should find something`); await find(t); await is(`"${t}" finds what the connector finds`, ([n, rows, titles]) => said() === n && JSON.stringify([...document.querySelectorAll(rows)].slice(0, titles.length).map((r) => r.querySelector("a").textContent).toSorted()) === JSON.stringify(titles), [count(found.length), rows, found.map((o) => o.title).toSorted()]); }
   for (const [t, country] of [["UK", "United Kingdom"], ["USA", "United States"], ["Nigerian", "Nigeria"]]) { await find(t); await is(`"${t}" finds every listing for ${country}`, ([rows, titles]) => { const r = [...document.querySelectorAll(rows)].slice(0, parseInt(said())).map((x) => x.querySelector("a").textContent); return titles.length > 0 && titles.every((x) => r.includes(x)); }, [rows, listings.filter((o) => o.country === country && !shut(o)).map((o) => o.title)]); }
   await find("grants for education in the UK"); const small = await p.textContent("#count"); await find("grants education UK"); await is("small words do not narrow a search", (was) => said() === was, small);
+  await find("grants for tfgbv"); await is("a subject that no listing names shows the closest, and says so", ([rows, text]) => said() === text && see(rows) > 2 && [...document.querySelectorAll(rows)].slice(0, 3).every((r) => /violence|women|digital security/i.test(r.dataset.text)), [rows, fill(copy.countClosest, { term: "grants for tfgbv" })]);
   await find("grants"); await p.click("#more"); await is("more adds 10 and focuses the first of them", (rows) => see(rows) === 20 && [...document.querySelectorAll(rows)].indexOf(document.activeElement.closest("li")) === 10, rows);
   await p.click(`${rows} >> nth=2 >> a`); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", (rows) => document.querySelector("#q").value === "grants" && see(rows) >= 10, rows);
   const none = "volcano"; await find(none); await is("no match names the search and says what to try", ([rows, text]) => said() === text && see(rows) === 0 && see("#more") === 0 && see(".card") === 0, [rows, fill(copy.countNothing, { term: none })]);
@@ -409,7 +410,7 @@ async function weigh(b) {
 }
 
 (async () => {
-  ({ copy, fill } = await import("./lib/copy.mjs")); await numbers();
+  ({ copy, fill } = await import("./lib/copy.mjs")); await numbers(); { const { searchOpportunities } = await import("../server/build/search.js"); ours = (query) => searchOpportunities(listings, { query }); }
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const count = files(), b = await launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));

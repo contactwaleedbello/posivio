@@ -21,7 +21,7 @@ const List = ({ heading, items, otherwise }) => (
 
 export default async function OpportunityPage({ params }) {
   const o = await find(params), check = checkOf(o), place = placeOf(o), elsewhere = isPublicListing(o);
-  const checked = { person: copy.checkedByPerson, system: copy.checkedByMatch }[check.by];
+  const checked = { person: copy.checkedByPerson, system: copy.checkedByMatch, assistant: copy.checkedByAssistant }[check.by];
   return (
     <>
       <Header />
@@ -38,7 +38,7 @@ export default async function OpportunityPage({ params }) {
             <a className="button filled" data-official href={o.application_link} target="_blank" rel="noopener noreferrer">{elsewhere ? copy.openListing : copy.openOfficial}</a>
             {isDay(o.deadline) && !isClosed(o) && <a data-until={o.deadline} href={calendarUrl(o)} target="_blank" rel="noopener noreferrer">{copy.calendar}</a>}
           </p>
-          <p className="quiet">{checked ? fill(checked, { date: formatDate(check.date) }) : copy.unchecked}{elsewhere && ` ${copy.publicListing}`}{o.status === "upcoming" && ` ${copy.upcoming}`}</p>
+          <p className="quiet">{checked ? fill(checked, { date: formatDate(check.date ?? check.read) }) : copy.unchecked}{elsewhere && ` ${copy.publicListing}`}{o.status === "upcoming" && o.deadline && ` ${copy.upcoming}`}</p>
           {describe(o) && <p>{describe(o)}</p>}
           <List heading={copy.eligibility} items={o.eligibility} otherwise={copy.noEligibility} />
           {o.tips?.length > 0 && <List heading={copy.tips} items={o.tips} />}

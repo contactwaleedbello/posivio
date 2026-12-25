@@ -5,11 +5,18 @@ import { buildOpportunity, splitSentences } from "./build/normalize.js";
 import { applyFacts, moveToRecord, pickRecord, sameAmount, sameGrant } from "./build/check.js";
 import { fillGaps, forResearchers, fromAbroad, topicsIn, ukClosingDay, ukFacts, ukWhere, usFacts, usReader } from "./build/records.js";
 import { nameKey } from "./build/merge.js";
+import { skipped } from "./build/sources/rss.js";
 
 const ukPage = (fields) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { grantDetail: { fields } } } })}</script>`;
 const uk = { grantName: "Places grants ", grantMinimumAwardDisplay: "£1,000", grantMaximumAwardDisplay: "£1 million", grantApplicationOpenDate: "2026-04-01T00:01", grantApplicationCloseDate: "2027-04-01T00:00" };
 const listing = { id: "places-grants", title: "Places grants", type: "grant", scope: "country", country: "England", theme: ["arts"], eligibility: ["Owners"], deadline: "2027-04-01", funding_amount: "From £1,000 to £1 million", application_link: "https://example.gov/x", status: "active" };
 const now = "2026-12-24";
+
+test("internships are collected and named as such, and jobs and lists are not", () => {
+  for (const title of ["ECOWAS Internship Programme 2027", "Paid internships at the African Development Bank"]) { assert.equal(skipped(title), false, title); assert.equal(buildOpportunity({ title, link: "https://example.org/a", description: "A fellowship-style training course.", source: "https://example.org/" }).type, "internship", title); }
+  for (const title of ["Hot jobs this week", "Graduate Trainee Programme", "Top 25+ internships for students"]) assert.equal(skipped(title), true, title);
+  assert.equal(buildOpportunity({ title: "Media Fellowship", link: "https://example.org/b", description: "Not an internship.", source: "https://example.org/" }).type, "fellowship");
+});
 
 test("a UK grant that closes at midnight closes the day before, as its page shows", () => {
   assert.equal(ukClosingDay("2027-04-01T00:00"), "2027-03-31");

@@ -9976,7 +9976,7 @@
         "scholarship"
       ],
       "source": "https://erasmus-plus.ec.europa.eu/opportunities/individuals/students/erasmus-mundus-joint-masters",
-      "added_by": null,
+      "added_by": "assistant",
       "added_at": "2026-12-25",
       "status": "active",
       "fit": {
@@ -10019,7 +10019,7 @@
         "scholarship"
       ],
       "source": "https://www.eacea.ec.europa.eu/scholarships/intra-africa-scholarships-0_en",
-      "added_by": null,
+      "added_by": "assistant",
       "added_at": "2026-12-25",
       "status": "active",
       "fit": {
@@ -10029,6 +10029,1205 @@
         ],
         "where": [
           "Africa"
+        ]
+      }
+    },
+    {
+      "id": "eu-women-and-girls-uganda",
+      "title": "Breaking Barriers, Building Futures: Women and Girls in Uganda",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Uganda",
+      "region": null,
+      "theme": [
+        "community",
+        "business",
+        "rights"
+      ],
+      "category": "civil society grant",
+      "description": "Large grants for projects that help women and girls in Uganda earn a living and take part in their communities.",
+      "eligibility": [
+        "Nonprofits based in Uganda, the EU or another country that the EU's development fund covers",
+        "The leader has already managed a grant of at least €2.5 million",
+        "At least one partner, and a Ugandan one if the leader is from elsewhere",
+        "A local branch of a foreign organisation doesn't count as Ugandan"
+      ],
+      "deadline": "2027-02-09",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188166PROSPECTSEN",
+      "funding_amount": "€4 million to €5 million",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "Smaller groups can join as a partner. The €2.5 million rule covers only the leader."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "economic empowerment"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188166PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Uganda",
+          "Africa",
+          "European Union"
+        ],
+        "not_where": [
+          "South Africa",
+          "Seychelles"
+        ],
+        "team": "any",
+        "work": "Uganda"
+      }
+    },
+    {
+      "id": "eu-peace-justice-gender-ethiopia",
+      "title": "Peacebuilding, Justice, Gender Equality and Political Leadership in Ethiopia",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Ethiopia",
+      "region": null,
+      "theme": [
+        "rights",
+        "community",
+        "leadership"
+      ],
+      "category": "civil society grant",
+      "description": "Five large grants for civil society work in Ethiopia: peacebuilding, transitional justice, gender equality and inclusive political leadership. The peacebuilding grant includes healing for survivors of gender-based violence.",
+      "eligibility": [
+        "Nonprofits based in Ethiopia, the EU or another country that the EU's development fund covers",
+        "The team has managed an international grant above €1 million in the past 3 years",
+        "3 years of work with local civil society groups",
+        "At least one Ethiopian partner for four of the five themes"
+      ],
+      "deadline": "2027-02-15",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188333PROSPECTSEN",
+      "funding_amount": "€780,000 to €5 million, by theme",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "An information session runs on 20 January 2027. Sign up by email by 14 January."
+      ],
+      "tags": [
+        "peace",
+        "gender equality",
+        "transitional justice"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188333PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Ethiopia",
+          "Africa",
+          "European Union"
+        ],
+        "not_where": [
+          "South Africa",
+          "Seychelles"
+        ],
+        "team": "any",
+        "work": "Ethiopia"
+      }
+    },
+    {
+      "id": "eu-civil-society-congo",
+      "title": "Civil Society for Resilient Cities, Human Rights and Wildlife in the Republic of the Congo",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Republic of the Congo",
+      "region": null,
+      "theme": [
+        "rights",
+        "climate",
+        "community"
+      ],
+      "category": "civil society grant",
+      "description": "Grants for civil society work in the Republic of the Congo: cities that cope with floods and climate risks, human rights, and fighting wildlife crime.",
+      "eligibility": [
+        "Nonprofits based in the Republic of the Congo, the EU or another country that the EU's development fund covers",
+        "Congolese groups can apply alone",
+        "Groups from elsewhere need a Congolese partner",
+        "Applications must be in French"
+      ],
+      "deadline": "2027-01-11",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187909PROSPECTSEN",
+      "funding_amount": "€510,000 to €1.98 million, by theme",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 12:00 Brussels time."
+      ],
+      "tags": [
+        "human rights",
+        "cities",
+        "wildlife",
+        "francophone"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187909PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Republic of the Congo",
+          "Africa",
+          "European Union"
+        ],
+        "not_where": [
+          "South Africa",
+          "Seychelles"
+        ],
+        "team": "local",
+        "work": "Republic of the Congo"
+      }
+    },
+    {
+      "id": "eu-youth-dialogue-mauritania",
+      "title": "Preventing Conflict and Promoting Dialogue in Mauritania: Young People in an Inclusive Society",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Mauritania",
+      "region": null,
+      "theme": [
+        "community",
+        "rights",
+        "leadership"
+      ],
+      "category": "civil society grant",
+      "description": "One large grant to help civil society and young people in Mauritania prevent conflict and radicalisation, and promote dialogue, gender equality and care for the environment.",
+      "eligibility": [
+        "Nonprofits based in Mauritania, the EU or another country that the EU's development fund covers",
+        "At least 5 years of work, and a presence, in Mauritania",
+        "At least 2 partners",
+        "Applications must be in French"
+      ],
+      "deadline": "2027-02-10",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188176PROSPECTSEN",
+      "funding_amount": "€2.6 million",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "The guidelines give 18:00 Brussels time and the EU's website gives 12:00. Aim for the earlier one."
+      ],
+      "tags": [
+        "youth",
+        "peace",
+        "francophone"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188176PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Mauritania",
+          "Africa",
+          "European Union"
+        ],
+        "not_where": [
+          "South Africa",
+          "Seychelles"
+        ],
+        "team": "any",
+        "work": "Mauritania"
+      }
+    },
+    {
+      "id": "eu-skills-syrian-refugees-jordan",
+      "title": "Skills Development for Syrian Refugees in Jordan",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Jordan",
+      "region": null,
+      "theme": [
+        "education",
+        "community"
+      ],
+      "category": "civil society grant",
+      "description": "Large grants to train vulnerable Syrian refugees in Jordan in useful skills.",
+      "eligibility": [
+        "Nonprofits based in Jordan or the EU",
+        "At least one partner, and a Jordanian one if the leader is from elsewhere"
+      ],
+      "deadline": "2027-02-11",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188041PROSPECTSEN",
+      "funding_amount": "€2.5 million to €5 million",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 12:00 Brussels time."
+      ],
+      "tags": [
+        "refugees",
+        "skills",
+        "training"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188041PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Jordan",
+          "European Union"
+        ],
+        "team": "any",
+        "work": "Jordan"
+      }
+    },
+    {
+      "id": "eu-human-rights-philippines",
+      "title": "Democracy and Human Rights in the Philippines 2026",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Philippines",
+      "region": null,
+      "theme": [
+        "rights",
+        "community"
+      ],
+      "category": "civil society grant",
+      "description": "Grants to support human rights defenders at risk from violence and intimidation, online and offline, and to protect children from sex trafficking.",
+      "eligibility": [
+        "Nonprofits based in the Philippines, the EU or another country that the EU's development fund covers",
+        "Filipino groups can apply alone",
+        "Groups from elsewhere need a partner in the Philippines"
+      ],
+      "deadline": "2027-01-29",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/185824PROSPECTSEN",
+      "funding_amount": "€800,000 to €900,000",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 12:00 Brussels time."
+      ],
+      "tags": [
+        "human rights defenders",
+        "children",
+        "trafficking"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/185824PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Philippines",
+          "European Union"
+        ],
+        "team": "local",
+        "work": "Philippines"
+      }
+    },
+    {
+      "id": "eu-civil-society-uzbekistan",
+      "title": "Civil Society, Human Rights and Democracy in Uzbekistan",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Uzbekistan",
+      "region": null,
+      "theme": [
+        "rights",
+        "media",
+        "community"
+      ],
+      "category": "civil society grant",
+      "description": "Two grants for civil society in Uzbekistan. One covers human rights, independent media, women's rights and young people. The other makes local civil society groups stronger.",
+      "eligibility": [
+        "Nonprofits from any country",
+        "At least 3 years of work on human rights and civil society",
+        "At least one partner, and one from Uzbekistan if the leader is from elsewhere",
+        "Not for international organisations such as UN agencies"
+      ],
+      "deadline": "2027-01-29",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187607PROSPECTSEN",
+      "funding_amount": "€500,000 or €311,500, by theme",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 14:00 Brussels time."
+      ],
+      "tags": [
+        "human rights",
+        "journalism",
+        "women",
+        "youth"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187607PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Uzbekistan",
+          "European Union"
+        ],
+        "team": "any",
+        "work": "Uzbekistan"
+      }
+    },
+    {
+      "id": "eu-civil-society-mexico",
+      "title": "Human Rights and Civil Society in Mexico 2026",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Mexico",
+      "region": null,
+      "theme": [
+        "rights",
+        "health",
+        "climate"
+      ],
+      "category": "civil society grant",
+      "description": "Grants for civil society in Mexico, on five themes: protecting human rights defenders, identifying missing people, the green economy, public health, and artificial intelligence.",
+      "eligibility": [
+        "Nonprofits based in Mexico, the EU or another country that the EU's development fund covers",
+        "From any country for the two human rights themes",
+        "At least one partner, and one of them based in Mexico",
+        "Applications must be in Spanish"
+      ],
+      "deadline": "2027-02-25",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187386PROSPECTSEN",
+      "funding_amount": "€400,000 to €800,000, by theme",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application."
+      ],
+      "tags": [
+        "human rights defenders",
+        "public health",
+        "artificial intelligence"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187386PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Mexico",
+          "European Union"
+        ],
+        "team": "any",
+        "work": "Mexico"
+      }
+    },
+    {
+      "id": "eu-cross-border-north-macedonia-albania",
+      "title": "North Macedonia and Albania: Environment, Tourism and Heritage Across the Border",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "unknown",
+      "country": null,
+      "region": "North Macedonia and Albania",
+      "theme": [
+        "climate",
+        "community",
+        "arts"
+      ],
+      "category": "civil society grant",
+      "description": "Grants for projects on both sides of the border between North Macedonia and Albania. They cover the environment, disaster response, tourism, and cultural and natural heritage.",
+      "eligibility": [
+        "Nonprofits and public bodies based in North Macedonia or Albania",
+        "At least one partner in the other country",
+        "At least one public authority from each country in the team"
+      ],
+      "deadline": "2027-01-15",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187670PROSPECTSEN",
+      "funding_amount": "€600,000 to €1 million",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 12:00 Brussels time."
+      ],
+      "tags": [
+        "environment",
+        "tourism",
+        "heritage"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/187670PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit",
+          "public"
+        ],
+        "where": [
+          "North Macedonia",
+          "Albania"
+        ],
+        "team": "abroad"
+      }
+    },
+    {
+      "id": "eu-climate-youth-gender-pakistan",
+      "title": "Climate Resilience, Youth Skills and Gender Equality in Pakistan",
+      "type": "grant",
+      "organization": "European Union",
+      "scope": "country",
+      "country": "Pakistan",
+      "region": null,
+      "theme": [
+        "climate",
+        "business",
+        "rights"
+      ],
+      "category": "civil society grant",
+      "description": "Grants for civil society in Pakistan, on three themes: coping with climate change, skills and income for young people, and gender equality for women and girls.",
+      "eligibility": [
+        "Nonprofits based in Pakistan or the EU",
+        "At least 2 local partners registered in Pakistan",
+        "A leader from outside Pakistan needs an agreement with its Ministry of Interior and 2 years of work there"
+      ],
+      "deadline": "2027-02-24",
+      "application_link": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188289PROSPECTSEN",
+      "funding_amount": "€700,000 to €1 million",
+      "tips": [
+        "Send a short concept note first. The EU then invites the best to send a full application.",
+        "It closes at 13:15 Brussels time."
+      ],
+      "tags": [
+        "youth",
+        "women",
+        "girls",
+        "civil society"
+      ],
+      "source": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/prospect-details/188289PROSPECTSEN",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Pakistan",
+          "European Union"
+        ],
+        "team": "any",
+        "work": "Pakistan"
+      }
+    },
+    {
+      "id": "urgent-action-fund-africa",
+      "title": "Urgent Action Fund-Africa: Rapid Response, Protection and Advocacy Grants",
+      "type": "grant",
+      "organization": "Urgent Action Fund-Africa",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Fast grants for African women's rights groups when something urgent happens. There are three kinds: action within 3 months, safety and wellbeing, and advocacy over 6 to 12 months.",
+      "eligibility": [
+        "Groups in Africa that defend the rights of women and girls",
+        "The need is urgent and could not be planned for",
+        "Other women's rights groups support you and know the situation",
+        "The action is part of a longer plan for change"
+      ],
+      "deadline": null,
+      "application_link": "https://www.uaf-africa.org/apply-for-a-grant/",
+      "funding_amount": null,
+      "tips": [
+        "Pick the right form. Use Protection for safety and wellbeing, and Rapid Response for action within 3 months."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "women's rights",
+        "rapid response",
+        "protection"
+      ],
+      "source": "https://www.uaf-africa.org/apply-for-a-grant/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Africa"
+        ]
+      }
+    },
+    {
+      "id": "urgent-action-fund-feminist-activism",
+      "title": "Urgent Action Fund: Security and Opportunity Grants",
+      "type": "grant",
+      "organization": "Urgent Action Fund for Feminist Activism",
+      "scope": "unknown",
+      "country": null,
+      "region": "Europe, North America, the Caucasus, and Central and Southwest Asia",
+      "theme": [
+        "rights"
+      ],
+      "category": "women's rights grant",
+      "description": "Fast grants for feminist activists. Security grants help keep people safe. Opportunity grants pay for advocacy when a chance to change something comes up.",
+      "eligibility": [
+        "Led mostly by women, trans or non-binary people",
+        "The situation is urgent and unexpected",
+        "Support from other feminist activists or networks",
+        "An annual budget of $1 million or less",
+        "Not for rent, salaries, services or planned projects"
+      ],
+      "deadline": null,
+      "application_link": "https://urgentactionfund.org/our-grants/",
+      "funding_amount": "Up to $8,000",
+      "tips": [
+        "Apply in any language. They confirm within 24 hours and decide within 15 working days.",
+        "In Africa, apply to Urgent Action Fund-Africa instead."
+      ],
+      "tags": [
+        "women",
+        "trans",
+        "feminist",
+        "security",
+        "rapid response"
+      ],
+      "source": "https://urgentactionfund.org/our-grants/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Canada",
+          "United States",
+          "European Union",
+          "United Kingdom",
+          "Albania",
+          "Armenia",
+          "Azerbaijan",
+          "Belarus",
+          "Bosnia and Herzegovina",
+          "Georgia",
+          "Iran",
+          "Israel",
+          "Jordan",
+          "Kazakhstan",
+          "Kosovo",
+          "Kyrgyzstan",
+          "Lebanon",
+          "Moldova",
+          "Oman",
+          "Palestine",
+          "Russia",
+          "Serbia",
+          "Syria",
+          "Tajikistan",
+          "Türkiye",
+          "Turkmenistan",
+          "Ukraine",
+          "Uzbekistan",
+          "Yemen"
+        ],
+        "only": [
+          "women"
+        ]
+      }
+    },
+    {
+      "id": "front-line-defenders-protection-grants",
+      "title": "Protection Grants for Human Rights Defenders",
+      "type": "grant",
+      "organization": "Front Line Defenders",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights"
+      ],
+      "category": "protection grant",
+      "description": "Fast, practical help for human rights defenders at risk. It can pay for physical and digital security, legal fees, medical care, and support for the families of jailed defenders.",
+      "eligibility": [
+        "Human rights defenders at risk, and their organisations",
+        "Not for international organisations",
+        "Not for defenders who are already in exile",
+        "Not for rent, salaries, living costs or costs already paid"
+      ],
+      "deadline": null,
+      "application_link": "https://www.frontlinedefenders.org/en/programme/protection-grants",
+      "funding_amount": "Up to €7,500",
+      "tips": [
+        "Apply through their secure form, from a safe device and connection.",
+        "They rarely pay for the whole budget, so show what else you have."
+      ],
+      "tags": [
+        "human rights defenders",
+        "digital security",
+        "protection",
+        "rapid response"
+      ],
+      "source": "https://www.frontlinedefenders.org/en/programme/protection-grants",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit",
+          "person"
+        ],
+        "where": [
+          "Worldwide"
+        ]
+      }
+    },
+    {
+      "id": "wphf-women-human-rights-defenders",
+      "title": "Funding for Women Human Rights Defenders in Crisis",
+      "type": "grant",
+      "organization": "UN Women's Peace and Humanitarian Fund",
+      "scope": "thematic",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights"
+      ],
+      "category": "protection grant",
+      "description": "Quick help for women who defend human rights in places hit by conflict or crisis. The Safety Net pays urgent costs such as security, legal help, self-care and relocation. A second stream covers travel to speak at key meetings.",
+      "eligibility": [
+        "Women who defend human rights, and people of any gender who defend women's rights",
+        "You are from, or work in, an area hit by crisis or conflict"
+      ],
+      "deadline": null,
+      "application_link": "https://wphfund.org/whrds/",
+      "funding_amount": "Up to $10,000",
+      "tips": [
+        "Most Safety Net grants are between $3,000 and $5,000."
+      ],
+      "tags": [
+        "women",
+        "human rights defenders",
+        "protection",
+        "travel"
+      ],
+      "source": "https://wphfund.org/whrds/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "person"
+        ]
+      }
+    },
+    {
+      "id": "wphf-ukraine-2027",
+      "title": "Women's Groups in Ukraine: Crisis Response and Protection from Violence",
+      "type": "grant",
+      "organization": "UN Women's Peace and Humanitarian Fund",
+      "scope": "country",
+      "country": "Ukraine",
+      "region": null,
+      "theme": [
+        "rights",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Funding for local women's groups in Ukraine that respond to the crisis, or protect women and girls from violence. Smaller grants help a group stay open and grow stronger.",
+      "eligibility": [
+        "Local, grassroots and women's or young women's civil society groups in Ukraine",
+        "A registration certificate"
+      ],
+      "deadline": "2027-01-29",
+      "application_link": "https://wphfund.org/call-for-proposals-in-ukraine-5/",
+      "funding_amount": "$2,500 to $30,000 to run a group, or $30,000 to $200,000 for a project",
+      "tips": [
+        "Apply through the online form. They don't accept email.",
+        "Register by 5 January 2027 for the online information session."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "humanitarian",
+        "protection"
+      ],
+      "source": "https://wphfund.org/call-for-proposals-in-ukraine-5/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Ukraine"
+        ]
+      }
+    },
+    {
+      "id": "mama-cash-resilience-fund",
+      "title": "Mama Cash Resilience Fund",
+      "type": "grant",
+      "organization": "Mama Cash",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Flexible, long-term core funding for feminist groups led by the women, girls, trans or intersex people they serve. It opens on 17 February 2027. Small, new and unregistered groups can apply.",
+      "eligibility": [
+        "Led by the women, girls, trans or intersex people the group serves",
+        "Their rights are the group's main mission",
+        "Works on issues that others ignore or oppose",
+        "Groups with less than €200,000 a year come first",
+        "Each year's round may cover only some regions, so check when it opens"
+      ],
+      "deadline": null,
+      "application_link": "https://www.mamacash.org/funds/resilience-fund/",
+      "funding_amount": "€5,000 to €50,000 a year",
+      "tips": [
+        "The round usually lasts about a month. Have your letter of interest ready before 17 February."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "trans",
+        "intersex",
+        "feminist",
+        "core funding"
+      ],
+      "source": "https://www.mamacash.org/funds/resilience-fund/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Worldwide"
+        ],
+        "only": [
+          "women"
+        ]
+      }
+    },
+    {
+      "id": "amplifychange-network-grant",
+      "title": "AmplifyChange Network Grant",
+      "type": "grant",
+      "organization": "AmplifyChange",
+      "scope": "thematic",
+      "country": null,
+      "region": null,
+      "theme": [
+        "health",
+        "rights"
+      ],
+      "category": "health advocacy grant",
+      "description": "Funding for groups that lead networks on sexual and reproductive health and rights, in Africa, South Asia and the Middle East. Its themes include violence, abortion, inclusion, and sex education. It opens in 2027. Smaller grants, up to £75,000, open again in 2028.",
+      "eligibility": [
+        "Registered civil society groups, based and working in one of the listed countries",
+        "A year of the grant is at most half of what you spend in a year",
+        "Audited accounts for the past 3 years",
+        "Not for international charities based in rich countries, or UN agencies"
+      ],
+      "deadline": null,
+      "application_link": "https://amplifychange.org/grant-type/network-grant/",
+      "funding_amount": "£225,000 to £600,000 over 2 to 3 years",
+      "tips": [
+        "Use their calculator first, to see how much you can ask for."
+      ],
+      "tags": [
+        "srhr",
+        "sexual and reproductive health",
+        "women",
+        "gender-based violence"
+      ],
+      "source": "https://amplifychange.org/grant-type/network-grant/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Algeria",
+          "Angola",
+          "Bangladesh",
+          "Benin",
+          "Bhutan",
+          "Botswana",
+          "Burkina Faso",
+          "Burundi",
+          "Cameroon",
+          "Cape Verde",
+          "Central African Republic",
+          "Chad",
+          "Comoros",
+          "Côte d'Ivoire",
+          "Democratic Republic of the Congo",
+          "Djibouti",
+          "Egypt",
+          "Equatorial Guinea",
+          "Eritrea",
+          "Eswatini",
+          "Ethiopia",
+          "Gabon",
+          "Gambia",
+          "Ghana",
+          "Guinea",
+          "Guinea-Bissau",
+          "India",
+          "Iran",
+          "Iraq",
+          "Jordan",
+          "Kenya",
+          "Lebanon",
+          "Lesotho",
+          "Liberia",
+          "Libya",
+          "Madagascar",
+          "Malawi",
+          "Maldives",
+          "Mali",
+          "Mauritania",
+          "Mauritius",
+          "Morocco",
+          "Mozambique",
+          "Myanmar",
+          "Namibia",
+          "Nepal",
+          "Niger",
+          "Nigeria",
+          "Palestine",
+          "Pakistan",
+          "Republic of the Congo",
+          "Rwanda",
+          "São Tomé and Príncipe",
+          "Senegal",
+          "Sierra Leone",
+          "Somalia",
+          "South Africa",
+          "South Sudan",
+          "Sri Lanka",
+          "Sudan",
+          "Syria",
+          "Tanzania",
+          "Togo",
+          "Tunisia",
+          "Uganda",
+          "Yemen",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "svri-early-career-research-fellowships-2027",
+      "title": "SVRI Early Career Research Fellowships: Violence Against Women and Children",
+      "type": "fellowship",
+      "organization": "Sexual Violence Research Initiative",
+      "scope": "thematic",
+      "country": null,
+      "region": null,
+      "theme": [
+        "science",
+        "rights",
+        "health"
+      ],
+      "category": "research fellowship",
+      "description": "Four fellowships for PhD and postdoctoral researchers in low- and middle-income countries. The research looks at how violence against women and violence against children are linked.",
+      "eligibility": [
+        "A national of a low- or middle-income country",
+        "Enrolled full-time, in person, at a university in one of those countries",
+        "Your PhD or postdoctoral research covers both kinds of violence",
+        "PhD students need an approved research proposal"
+      ],
+      "deadline": "2027-01-15",
+      "application_link": "https://www.svri.org/svri-early-career-research-fellowships/",
+      "funding_amount": "$17,000 (PhD) or $20,500 (postdoctoral)",
+      "tips": [
+        "You need two references, transcripts, and a letter from your university.",
+        "The call lists the amount once, and its FAQ says it is per year. Ask svri@svri.org which is right."
+      ],
+      "tags": [
+        "gender-based violence",
+        "phd",
+        "postdoctoral",
+        "research"
+      ],
+      "source": "https://www.svri.org/svri-early-career-research-fellowships/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "researcher"
+        ],
+        "where": [
+          "Africa",
+          "Afghanistan",
+          "Bangladesh",
+          "Bolivia",
+          "Brazil",
+          "Cambodia",
+          "Colombia",
+          "Ecuador",
+          "El Salvador",
+          "Guatemala",
+          "Haiti",
+          "Honduras",
+          "India",
+          "Indonesia",
+          "Iraq",
+          "Jordan",
+          "Kyrgyzstan",
+          "Lebanon",
+          "Mexico",
+          "Myanmar",
+          "Nepal",
+          "Nicaragua",
+          "Pakistan",
+          "Papua New Guinea",
+          "Peru",
+          "Philippines",
+          "Sri Lanka",
+          "Tajikistan",
+          "Thailand",
+          "Timor-Leste",
+          "Ukraine",
+          "Uzbekistan",
+          "Vietnam",
+          "Yemen"
+        ],
+        "not_where": [
+          "Seychelles"
+        ],
+        "research": true
+      }
+    },
+    {
+      "id": "national-endowment-for-democracy-grants",
+      "title": "National Endowment for Democracy Grants",
+      "type": "grant",
+      "organization": "National Endowment for Democracy",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights",
+        "media",
+        "community"
+      ],
+      "category": "democracy grant",
+      "description": "Grants for independent groups that defend human rights, free media, honest elections and strong civil society, in more than 100 countries.",
+      "eligibility": [
+        "Civic groups, associations, independent media and other nonprofits",
+        "Unregistered groups can apply, and explain why",
+        "Not for individuals, governments or public universities",
+        "Not for work in the United States or other established democracies"
+      ],
+      "deadline": "2027-01-27",
+      "application_link": "https://www.ned.org/apply-for-grant/en/",
+      "funding_amount": null,
+      "tips": [
+        "If you miss 27 January, the next deadline is 28 May 2027.",
+        "For questions about work in Africa, write to africaproposals@ned.org."
+      ],
+      "tags": [
+        "democracy",
+        "human rights",
+        "civic education",
+        "independent media"
+      ],
+      "source": "https://www.ned.org/apply-for-grant/en/",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Worldwide"
+        ],
+        "not_where": [
+          "United States"
+        ]
+      }
+    },
+    {
+      "id": "who-internship-programme",
+      "title": "World Health Organization Internships",
+      "type": "internship",
+      "organization": "World Health Organization (WHO)",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "health",
+        "leadership"
+      ],
+      "category": "internship",
+      "description": "Work with WHO for 6 to 24 weeks, at its headquarters or in a regional or country office. New places are posted all year, each with its own deadline.",
+      "eligibility": [
+        "At least 20 years old",
+        "3 years of university study before you start",
+        "Studying now, or finished within the past 18 months",
+        "A public health, medical or social subject, or one such as communications or management",
+        "Fluent in a working language of the office"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://www.who.int/careers/internship-programme",
+      "funding_amount": "Living allowance if you need it",
+      "tips": [
+        "Pay for your own travel. WHO covers insurance during the internship."
+      ],
+      "tags": [
+        "internship",
+        "public health",
+        "united nations"
+      ],
+      "source": "https://www.who.int/careers/internship-programme",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Worldwide"
+        ]
+      }
+    },
+    {
+      "id": "unicef-internship-programme",
+      "title": "UNICEF Internships",
+      "type": "internship",
+      "organization": "UNICEF",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "community",
+        "rights",
+        "education"
+      ],
+      "category": "internship",
+      "description": "Work with UNICEF for 6 to 26 weeks, full-time or part-time. New places are posted all year, each with its own deadline.",
+      "eligibility": [
+        "At least 18 years old",
+        "Studying for a degree, or graduated within the past 2 years",
+        "Good English, French or Spanish",
+        "No close relatives at UNICEF"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://www.unicef.org/careers/internships",
+      "funding_amount": "Monthly stipend, and sometimes help with travel and visa costs",
+      "tips": [
+        "Change your profile for each place, to match what it asks for."
+      ],
+      "tags": [
+        "internship",
+        "children",
+        "united nations",
+        "humanitarian"
+      ],
+      "source": "https://www.unicef.org/careers/internships",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Worldwide"
+        ]
+      }
+    },
+    {
+      "id": "african-union-internship-programme",
+      "title": "African Union Internships",
+      "type": "internship",
+      "organization": "African Union Commission",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "leadership",
+        "community"
+      ],
+      "category": "internship",
+      "description": "Work full-time at the African Union for 3 months, and sometimes for 3 more. Places depend on what each department needs.",
+      "eligibility": [
+        "A citizen of an African Union country",
+        "Aged 22 to 32",
+        "In the final year of a first degree, doing a postgraduate degree, or a graduate",
+        "Fluent in Arabic, English, French, Portuguese or Kiswahili"
+      ],
+      "deadline": null,
+      "application_link": "https://au.int/en/internships",
+      "funding_amount": "Unpaid. You cover your own travel and living costs",
+      "tips": [
+        "Have your certificates, passport or ID, CV, motivation letter and a letter from your university ready before you start the form."
+      ],
+      "tags": [
+        "internship",
+        "policy",
+        "pan-african"
+      ],
+      "source": "https://au.int/en/internships",
+      "added_by": "assistant",
+      "added_at": "2026-12-25",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Africa"
+        ],
+        "only": [
+          "under-35"
         ]
       }
     }

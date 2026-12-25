@@ -110,6 +110,7 @@ export function extractOrganization(
 
 export function inferType(title: string, desc: string): string {
   const t = `${title} ${desc}`.toLowerCase();
+  if (/\binternships?\b/i.test(title)) return "internship";
   if (/\bfellowship\b|\bscholars\b|\bscholarship\b|\bfellows\b|\bdoctoral\b|\bbursar(?:y|ies)\b/.test(t)) return "fellowship";
   if (/\bsummit\b|\bconference\b|\bdelegation\b|\bsymposium\b/.test(t)) return "event";
   if (/\bseminar\b|\bworkshop\b|\bwebinar\b|\btraining\b|\bcourse\b|\binstitute\b/.test(t)) return "seminar";

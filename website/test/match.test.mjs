@@ -49,6 +49,12 @@ test("a grant that takes a team says so, and says when someone can only join it"
   const order = (a, b) => assert.equal(ids([listing("rest", b), listing("best", a)], you())[0], "best"); order({}, { team: "any" }); order({ team: "abroad" }, { team: "abroad", lead: ["Germany"] });
 });
 
+test("work in another country, and a partner needed only from outside, are said", () => {
+  const uganda = listing("x", { who: ["nonprofit"], where: ["Uganda", "Africa"], team: "local", work: "Uganda" }), say = (place) => reason(matches([uganda], you({ who: "nonprofit", place }), today)[0], copy);
+  assert.equal(say("Uganda"), "For nonprofits in Uganda."); assert.equal(say("Kenya"), `For nonprofits in Africa. ${copy.fitsWork.replace("{place}", "Uganda")} ${copy.fitsTeam.local}`);
+  assert.deepEqual(ids([uganda, listing("home", { who: ["nonprofit"], where: ["Africa"] })], you({ who: "nonprofit" })), ["home", "x"], "work at home comes first");
+});
+
 test("a place has the groups it belongs to", () => {
   assert.equal(GROUPS["European Union"].length, 27); for (const [place, group, is] of [["Germany", "European Union", true], ["Norway", "European Union", false], ["England", "European Union", false], ["Kenya", "Sub-Saharan Africa", true], ["Egypt", "Sub-Saharan Africa", false], ["Sudan", "Sub-Saharan Africa", true]]) assert.equal(groupsOf(place).includes(group), is, `${place}, ${group}`);
   assert.equal(GROUPS.Africa.length - GROUPS["Sub-Saharan Africa"].length, 5); assert.equal(reason(matches([listing("x", { where: ["European Union"] })], you({ place: "Germany" }), today)[0], copy), "For individuals in the European Union.");
