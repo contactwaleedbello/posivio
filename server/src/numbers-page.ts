@@ -1,20 +1,12 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import type { Request, RequestHandler } from "express";
+import type { RequestHandler } from "express";
 import type { PosivioAuthProvider } from "./auth.js";
+import { limiter } from "./limiter.js";
 import { ASSISTANTS, FROM_PAGES, type Numbers } from "./numbers.js";
 
 export const NAMES: Record<string, string> = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", "claude-code": "Claude Code", cursor: "Cursor", other: "Other" };
 const RELEASES = "https://api.github.com/repos/contactwaleedbello/posivio/releases?per_page=100";
 const MIN_PASSWORD = 12;
-const WINDOW_MS = 10 * 60 * 1000;
-
-/** Gives each address so many tries in 10 minutes. Addresses stay in memory and are dropped after that. */
-function limiter(max: number) {
-  let tries = new Map<string, number>();
-  setInterval(() => (tries = new Map()), WINDOW_MS).unref();
-  const spent = (req: Request) => tries.get(req.ip ?? "") ?? 0;
-  return { over: (req: Request) => spent(req) >= max, spend: (req: Request) => void tries.set(req.ip ?? "", spent(req) + 1) };
-}
 
 /** Takes one word from one of our own pages. It always answers the same, so it tells nobody what was counted. */
 export function countFromPages(numbers: Numbers, origin: string): RequestHandler {
@@ -112,6 +104,8 @@ ${table("Website", [
   of("Opened an assistant", "open") + each("open", ASSISTANTS),
   of("Searches", "search"),
   of("Searches with no full match", "search-none"),
+  of("Used a CV", "read-cv"),
+  of("Used a website", "read-site"),
   of("Finished the five questions", "matched"),
   of("Went on to a listing's own page", "official"),
 ].join(""))}

@@ -1,8 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { loadDataset, saveDataset } from "./merge.js";
-import { fillGaps, ukReader, usReader, type Reader } from "./fit.js";
+import { fillGaps, ukFacts, usFacts, type OfficialFacts } from "./records.js";
 import { stripHtml } from "./normalize.js";
-import { fundingAmount } from "./sources/grantsgov.js";
 import type { Opportunity } from "./types.js";
 import { today } from "./types.js";
 
@@ -12,73 +11,12 @@ import { today } from "./types.js";
 // read the page. Who can apply, where, and the subject are taken from the page too, but only to
 // fill gaps. They are never compared.
 
-export interface OfficialFacts {
-  title: string;
-  deadline: string | null;
-  funding: string | null;
-  opened: string | null;
-  // Why this record cannot confirm the listing, if it cannot.
-  unsure?: string;
-  // Announced, but not open yet. Its dates are estimates.
-  forecast?: boolean;
-  reader: Reader;
-}
-
 const UK = "find-government-grants.service.gov.uk";
 const US = "www.grants.gov";
 const US_PAGE = `https://${US}/search-results-detail/`;
 const US_API = "https://api.grants.gov";
 // A feed that lists US grants from Grants.gov under their official names.
 const US_FEED = "https://grantsfornonprofits.org/feed.xml";
-
-const isMoney = (s: unknown): s is string => typeof s === "string" && /\d/.test(s);
-
-// The UK site stores "until the end of 31 March" as 1 April 00:00 and shows visitors 31 March, 11:59pm.
-export function ukClosingDay(stored: string | null | undefined): string | null {
-  const m = stored?.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
-  if (!m) return null;
-  return m[2] === "00:00" ? new Date(Date.parse(m[1]) - 864e5).toISOString().slice(0, 10) : m[1];
-}
-
-// The page keeps its text as a tree of nodes.
-const plain = (node: any): string => (node?.value ?? (node?.content ?? []).map(plain).join(" "));
-
-export function ukFacts(html: string): OfficialFacts {
-  const data = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
-  const f = data && JSON.parse(data[1])?.props?.pageProps?.grantDetail?.fields;
-  if (!f?.grantName) throw new Error("the page has no grant data");
-  const min = f.grantMinimumAwardDisplay;
-  const max = f.grantMaximumAwardDisplay;
-  const deadline = ukClosingDay(f.grantApplicationCloseDate);
-  return {
-    title: f.grantName,
-    deadline,
-    funding: isMoney(max) ? (isMoney(min) ? `${min} to ${max}` : `Up to ${max}`) : max === "Various" ? max : null,
-    opened: f.grantApplicationOpenDate?.slice(0, 10) ?? null,
-    unsure: deadline ? undefined : "no closing date",
-    reader: ukReader(f, `${f.grantShortDescription ?? ""} ${plain(f.grantEligibilityTab)}`),
-  };
-}
-
-function usDay(s: string | null | undefined): string | null {
-  const at = Date.parse(`${s?.match(/^[A-Z][a-z]{2} \d{1,2}, \d{4}/)?.[0]} UTC`);
-  return Number.isNaN(at) ? null : new Date(at).toISOString().slice(0, 10);
-}
-
-export function usFacts(record: any): OfficialFacts {
-  const s = record?.synopsis;
-  if (!record?.opportunityTitle) throw new Error("the record has no title");
-  const deadline = usDay(s?.responseDate);
-  return {
-    title: record.opportunityTitle,
-    deadline,
-    funding: fundingAmount(s?.awardCeiling, s?.estimatedFunding),
-    opened: usDay(s?.postingDate),
-    unsure: !s ? "a forecast, not open yet" : !deadline ? "no closing date" : /deadlines? var(?:y|ies)|earlier than/i.test(s.responseDateDesc ?? "") ? "the deadline varies" : undefined,
-    forecast: !s,
-    reader: usReader(record),
-  };
-}
 
 const wordsIn = (t: string) => t.toLowerCase().replace(/&[a-z]+;/g, " ").split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 1);
 

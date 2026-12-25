@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { buildOpportunity, splitSentences } from "./build/normalize.js";
-import { applyFacts, moveToRecord, pickRecord, sameAmount, sameGrant, ukClosingDay, ukFacts, usFacts } from "./build/check.js";
-import { fillGaps, forResearchers, topicsIn, ukWhere, usReader } from "./build/fit.js";
+import { applyFacts, moveToRecord, pickRecord, sameAmount, sameGrant } from "./build/check.js";
+import { fillGaps, forResearchers, fromAbroad, topicsIn, ukClosingDay, ukFacts, ukWhere, usFacts, usReader } from "./build/records.js";
 import { nameKey } from "./build/merge.js";
 
 const ukPage = (fields) => `<script id="__NEXT_DATA__" type="application/json">${JSON.stringify({ props: { pageProps: { grantDetail: { fields } } } })}</script>`;
@@ -60,7 +60,7 @@ test("Grants.gov: dates, amounts, forecasts and deadlines that vary", () => {
   const synopsis = { responseDate: "Feb 25, 2027 12:00:00 AM EST", postingDate: "Dec 14, 2026 12:00:00 AM EST", awardCeiling: "150000" };
   const { reader, ...facts } = usFacts({ opportunityTitle: "A", synopsis });
   assert.deepEqual(facts, { title: "A", deadline: "2027-02-25", funding: "Up to $150,000", opened: "2026-12-14", unsure: undefined, forecast: false });
-  assert.deepEqual(reader, { who: [], where: [], topics: [], eligibility: [] });
+  assert.deepEqual(reader, { who: [], where: [], topics: [], eligibility: [], research: false });
   assert.match(usFacts({ opportunityTitle: "A", synopsis: { ...synopsis, responseDateDesc: "Application deadlines vary by U.S. embassy" } }).unsure, /varies/);
   assert.match(usFacts({ opportunityTitle: "A", forecast: {} }).unsure, /forecast/);
 });
@@ -76,6 +76,61 @@ test("a sentence is not cut after an abbreviation", () => {
 });
 
 const us = (applicantTypes, more = {}) => usReader({ opportunityTitle: "Clean rivers", synopsis: { applicantTypes: applicantTypes.map((id) => ({ id })), ...more } });
+
+// Each notice is copied from a real record on Grants.gov.
+test("applicants from other countries: yes only when the notice says yes", () => {
+  const verdicts = {
+    yes: [
+      "Faith-based or Community-based Organizations;Regional Organizations;Non-domestic (non-U.S.) Entities (Foreign Institutions);Non-domestic (non-U.S.) components of U.S. Organizations;Foreign components, as defined in the NIH Grants Policy Statement.",
+      "Foreign Organizations/International Collaborations:Non-domestic (non-U.S.) Entities (Foreign Organizations) are eligible to apply.",
+      "Eligible applicants may be institutions of higher education, nonprofits, commercial organizations, international or foreign organizations or governments.",
+      "Foreign Institutions of Higher Education, Foreign-Based Non-Governmental Organizations (NGOs)",
+    ],
+    no: [
+      "Non-domestic (non-U.S.) Entities (Foreign Organizations); Regional Organizations. Non-domestic (non-U.S.) Entities (Foreign Organizations) are not eligible to apply.",
+      "Non-domestic (non-U.S.) Entities (Foreign Organizations). Non-domestic (non-U.S.) Entities (Foreign Organizations) are not eligible to apply Non-domestic (non-U.S.) components of U.S. Organizations are eligible",
+      "Individuals, foreign entities, and sole proprietorship organizations are not eligible to compete for, or receive, awards made under this announcement.",
+      "Foreign entities will not be considered.",
+      "This program does not provide funding to foreign entities or for projects conducted outside the United States.",
+      "Ineligible organizations (e.g., industry, DoD laboratories, FFRDCs, and foreign entities) may collaborate on the research but may not receive MURI funds directly.",
+    ],
+    unclear: [
+      "-Foreign organizations: For cooperative projects involving U.S. and foreign organizations, support will only be provided for the U.S. portion.",
+      "Some NRAs may be issued jointly with a non-U.S. organization, e.g., those concerning guest observing programs.",
+    ],
+    undefined: ["Tribal organizations; Faith-based or Community-based Organizations; U.S. Territory or Possession.", ""],
+  };
+  for (const [verdict, notices] of Object.entries(verdicts)) for (const notice of notices) assert.equal(String(fromAbroad(notice)), verdict, notice);
+});
+
+test("US records: an embassy funds its own country, and a set phrase says who when the boxes don't", () => {
+  const ids = (...list) => list.map((id) => ({ id })), read = (synopsis) => usReader({ opportunityTitle: "A", synopsis });
+  const embassy = { agencyCode: "DOS-MAR", agencyDetails: { agencyName: "U.S. Mission to Morocco" } };
+  assert.deepEqual(read({ ...embassy, applicantTypes: ids("12", "21") }).where, ["Morocco"]);
+  assert.deepEqual(read({ ...embassy, applicantTypes: ids("25"), applicantEligibilityDesc: "The following organizations are eligible to apply: &bull; Not-for-profit organizations, including think tanks &bull; Individuals &bull; Governmental institutions" }).who, ["person", "nonprofit", "public"]);
+  for (const agencyName of ["U.S. Mission to the United Nations", "Bureau Of Educational and Cultural Affairs"]) assert.deepEqual(read({ agencyCode: "DOS-X", agencyDetails: { agencyName }, applicantTypes: ids("12") }).where, []);
+  const nsf = read({ agencyCode: "NSF", applicantTypes: ids("99"), applicantEligibilityDesc: "*Who May Submit Proposals: Proposals may only be submitted by the following: -Institutions of Higher Education (IHEs) - Two- and four-year IHEs (including community colleges) accredited in, and having a campus located in the US, acting on behalf of their faculty members. -Non-profit, non-academic organizations: Independent museums" });
+  assert.deepEqual([nsf.who, nsf.where], [["researcher", "nonprofit"], ["United States"]]);
+  assert.deepEqual(read({ agencyCode: "HHS", applicantTypes: ids("25"), applicantEligibilityDesc: "Individuals; Not-for-profit organizations" }).who, []);
+});
+
+test("research, fellowships for Americans, and subjects ticked by the dozen", () => {
+  const ids = (...list) => list.map((id) => ({ id })), read = (synopsis, opportunityTitle = "Clinics") => usReader({ opportunityTitle, synopsis: { agencyCode: "HHS-NIH", applicantTypes: ids("12"), synopsisDesc: "", ...synopsis } });
+  assert.equal(read({}).research, true);
+  assert.equal(read({ agencyCode: "HHS-CDC" }, "Research on clean water").research, true);
+  assert.equal(read({ agencyCode: "DOC" }, "National Estuarine Research Reserve System Land").research, false);
+  assert.equal(read({ agencyCode: "HHS-CDC" }).research, false);
+  const abroad = { applicantEligibilityDesc: "Non-domestic (non-U.S.) Entities (Foreign Organizations)" };
+  assert.deepEqual(read(abroad).where, ["Worldwide"]);
+  assert.deepEqual(read(abroad, "Ruth L. Kirschstein National Research Service Award").where, ["United States"]);
+  const many = read({ fundingActivityCategories: ids("AG", "AR", "ED", "ENV", "HL", "HU"), synopsisDesc: "Pays for school gardens and healthy food for farmers." }).topics;
+  assert.ok(many.length <= 3 && many.includes("food") && !many.includes("arts"), many.join());
+});
+
+test("US records: 2099 is not a deadline, and coded characters become text", () => {
+  const { deadline, unsure, title } = usFacts({ opportunityTitle: "U.S. &ndash; Morocco &amp;amp; friends&rsquo; fund", synopsis: { responseDate: "Jan 01, 2099 12:00:00 AM EST" } });
+  assert.deepEqual([deadline, unsure, title], [null, "no closing date", "U.S. – Morocco & friends’ fund"]);
+});
 
 test("UK places: regions are in England, and four nations are the UK", () => {
   assert.deepEqual(ukWhere(["National", "England"]), ["United Kingdom"]);
@@ -108,7 +163,7 @@ test("“any type of applicant” does not tell a person that they can apply", (
   const r = us(["99", "12"]);
   assert.deepEqual([r.who, r.where], [[], []]);
   assert.match(r.eligibility[0], /unless the official notice/);
-  assert.deepEqual(us(["25"]), { who: [], where: [], topics: topicsIn("Clean rivers", ""), eligibility: [] });
+  assert.deepEqual(us(["25"]), { who: [], where: [], topics: topicsIn("Clean rivers", ""), eligibility: [], research: false });
 });
 
 test("topics: the strongest first, and no passing mentions", () => {

@@ -91,8 +91,16 @@ The hosted server serves these pages next to the connector, so `fly deploy` upda
 
 On the Search page, five questions find the listings that fit someone. The matching runs in their
 browser ([`website/scripts/match.js`](website/scripts/match.js)), and their answers never leave it.
-The connector uses the same rules. After a change to `match.js` or `website/lib/fit.mjs`, copy it to
+A CV or a website can suggest the first three answers. A CV (PDF, Word, OpenDocument or text) is read
+in the browser by [`website/scripts/cv.js`](website/scripts/cv.js), and goes nowhere. The server reads a
+website once, returns only the suggestions, and keeps nothing: see [`server/src/site.ts`](server/src/site.ts).
+PDFs are read with Mozilla's [PDF.js](https://github.com/mozilla/pdf.js) (Apache License 2.0).
+
+The connector uses the same rules. After a change to `match.js`, `guess.js` or `website/lib/fit.mjs`, copy it to
 `server/src/`: the server's tests say which file.
+
+Both also offer the government grants that the server reads each day. The Search page asks for them
+at `/more.json`, which is the same for everyone.
 
 The server counts visits, copies, searches and answers as daily totals, and shows them on the
 homepage and at `/numbers/`: see [Numbers](docs/install.md#numbers).
@@ -100,12 +108,23 @@ homepage and at `/numbers/`: see [Numbers](docs/install.md#numbers).
 ## Data & contributing
 
 The dataset lives in [`data/opportunities.json`](data/opportunities.json). It grows two
-ways:
+ways, and the hosted server adds a third:
 
 - **Community** — edit the JSON and open a pull request (see [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 - **Collector** — an ingestion pipeline in [`collector/`](collector/) that pulls from
   Grants.gov (US federal grants, keyless API), FundsforNGOs (global + Africa), and —
   optionally — any page via LLM extraction. See [`collector/README.md`](collector/README.md).
+- **Government lists** — once a day the hosted server reads every open grant on
+  [Grants.gov](https://www.grants.gov) (United States),
+  [Find a grant](https://find-government-grants.service.gov.uk) (United Kingdom) and the
+  [EU Funding & Tenders Portal](https://ec.europa.eu/info/funding-tenders/opportunities/portal/) (European
+  Union). It keeps those whose own record says who can apply, from where and by when, and leaves out those
+  for people who already hold a grant. See [`server/src/government.ts`](server/src/government.ts). EU records
+  don't say who can apply, so [`server/src/europe.ts`](server/src/europe.ts) holds what each rulebook says. No person has checked them,
+  and each one says so. Find a grant is public sector information licensed under the
+  [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+  EU calls are © European Union, reused under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/):
+  titles and texts are shortened, and who can apply is summed up from the rulebooks.
 
 > ⚠️ **Note:** the bundled seed data is illustrative. Deadlines and eligibility
 > criteria change; always verify on the official application portal before relying

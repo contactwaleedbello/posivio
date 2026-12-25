@@ -11,6 +11,8 @@ export const FROM_PAGES: ReadonlySet<string> = new Set([
   ...ASSISTANTS.map((id) => `open:${id}`),
   "search",
   "search-none", // no listing matched every word
+  "read-cv", // answers were suggested from a CV, which stays in the browser
+  "read-site", // or from a website
   "matched", // someone finished the five questions. Their answers are never sent
   "official", // someone went on to the funder's page or the listing
 ]);

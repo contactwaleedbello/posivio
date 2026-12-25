@@ -1,4 +1,5 @@
-// Five questions for people who don't know what to search for, and the listings that fit. site.js runs both. Nothing here is sent anywhere.
+// Five questions for people who don't know what to search for, and the listings that fit. A CV or a website can suggest the first answers.
+// site.js runs all of it. Only the address of a website is sent anywhere, to our own server.
 import { copy, fill } from "../lib/copy.mjs";
 import { PLACES } from "../lib/fit.mjs";
 import { Pet } from "./how";
@@ -25,7 +26,7 @@ export const Match = () => (
       <div className="q" data-q="">
         <h2 className="big" id="ask-title" tabIndex={-1}>{copy.ask}</h2>
         <p>{copy.askText}</p>
-        <button className="button" type="button" data-next>{copy.askStart}</button>
+        <p className="go"><button className="button" type="button" data-next>{copy.askStart}</button><button className="plain" type="button" data-use>{copy.askUse}</button></p>
       </div>
       {QUESTIONS.map(([name, question, answers, one], i) => (
         <div className="q" data-q={name} data-one={one} key={name} role="group" aria-labelledby={`q-${name}`} aria-describedby={`n-${name}`} hidden>
@@ -38,6 +39,23 @@ export const Match = () => (
           </p>
         </div>
       ))}
+      <div className="q" data-q="cv" role="group" aria-labelledby="q-cv" hidden>
+        <h2 className="big" id="q-cv" tabIndex={-1}>{copy.cv}</h2>
+        <p>{copy.cvText}</p>
+        <p className="go"><button className="button" type="button" data-pick>{copy.cvPick}</button><input type="file" accept=".pdf,.docx,.odt,.txt" aria-label={copy.cvPick} hidden /></p>
+        <form className="site" noValidate>
+          <label htmlFor="site">{copy.site}</label>
+          <input id="site" type="text" inputMode="url" autoComplete="url" autoCapitalize="none" spellCheck={false} maxLength={250} placeholder={copy.siteExample} />
+          <button className="button" type="submit">{copy.siteRead}</button>
+        </form>
+        <p role="status" />
+        <p className="turn"><button className="plain" type="button" data-home>{copy.askBack}</button></p>
+      </div>
+      <div className="q" data-q="found" role="group" aria-labelledby="q-found" aria-describedby="found" hidden>
+        <h2 className="big" id="q-found" tabIndex={-1}>{copy.found}</h2>
+        <p id="found" />
+        <p className="turn"><button className="plain" type="button" data-wrong>{copy.foundNo}</button><button className="button" type="button" data-right>{copy.foundYes}</button></p>
+      </div>
       <button className="close" type="button" aria-label={copy.askClose} hidden><span aria-hidden="true">×</span></button>
     </section>
     <section className="start" id="you" aria-labelledby="for-you" hidden>

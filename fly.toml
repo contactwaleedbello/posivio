@@ -16,6 +16,8 @@ primary_region = "iad"
   PUBLIC_URL = "https://posivio.fly.dev"
   # Daily totals and sign-ins are saved here, so a deploy keeps both.
   STATE_DIR = "/data"
+  # Reads the open grants on Grants.gov, Find a grant and the EU Funding Portal once a day.
+  GOVERNMENT_LISTS = "on"
 
 # A 1 GB disk, about $0.15/month. Create it once, before the first deploy that needs it:
 #   fly volumes create posivio_data --region iad --size 1 -a posivio

@@ -27,6 +27,8 @@ export const WORDS = {
   "C-04": "A listing fits when nothing in it rules the applicant out. Read the funder's full rules before you apply.",
   "C-05": "Posivio looked through the {n} open listings it has. Other funders have more.",
   "C-06": "Posivio does not know the place “{requested}”. Use a country's full name, or England, Scotland, Wales or Northern Ireland.",
+  "C-08": "Read from the official page by our system on {readDate}. Nobody at Posivio has checked it. Read who can apply on that page first.",
+  "C-09": "Posivio looked through {n} open listings: {own} of its own, and {government} read on {readDate} from Grants.gov (United States), Find a grant (United Kingdom) and the EU Funding Portal (European Union). Other funders have more.",
   "C-07": "None of Posivio's {n} open listings is open to {who} in {country}. Other funders have more.",
 } as const;
 
@@ -38,6 +40,9 @@ export const REASONS = {
   fitsWho: "For {who}. Check where it's open.",
   fitsPlace: "In {place}. Check who can apply.",
   fitsUnknown: "Check who can apply.",
+  fitsResearch: "Mostly for research projects.",
+  fitsTeam: { any: "You'll need a partner.", abroad: "You'll need partners in other countries.", host: "You'll need a host institution in Europe." },
+  fitsJoin: "You can join a team, but not lead it.",
   fitsSoon: "Not open yet.",
   forWho: { person: "individuals", student: "students", researcher: "researchers", nonprofit: "nonprofits", business: "businesses", public: "public bodies" },
   forWomen: { person: "women", student: "women", researcher: "women", nonprofit: "women-led nonprofits", business: "women-led businesses", public: "women" },

@@ -1,5 +1,5 @@
 // Runs after `next build`. The pages are plain HTML that works alone, so this takes out the 180 KB of framework scripts that Next.js adds.
-import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const out = path.resolve(import.meta.dirname, "..", "out");
@@ -16,4 +16,10 @@ for (const name of readdirSync(out, { recursive: true })) {
   writeFileSync(file, html);
   pages++;
 }
+// What reads a CV. The Search page asks for it only when someone chooses a file. Mozilla's PDF reader is used unchanged; its "legacy" build runs in older browsers.
+const site = path.resolve(import.meta.dirname, ".."), read = path.join(out, "read"), pdf = path.join(site, "node_modules", "pdfjs-dist");
+mkdirSync(read);
+for (const name of ["cv.js", "guess.js"]) cpSync(path.join(site, "scripts", name), path.join(read, name));
+for (const name of ["pdf", "pdf.worker"]) cpSync(path.join(pdf, "legacy", "build", `${name}.min.mjs`), path.join(read, `${name}.mjs`));
+cpSync(path.join(pdf, "LICENSE"), path.join(read, "pdf-license.txt"));
 console.log(`${pages} finished pages in website/out/`);

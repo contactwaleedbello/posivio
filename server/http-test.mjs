@@ -90,6 +90,8 @@ mkdirSync(path.join(SITE_TMP, "browse"), { recursive: true });
 writeFileSync(path.join(SITE_TMP, "index.html"), "<h1>Home</h1>");
 writeFileSync(path.join(SITE_TMP, "browse", "index.html"), "<h1>Browse</h1>");
 writeFileSync(path.join(SITE_TMP, "404.html"), "<h1>Missing</h1>");
+mkdirSync(path.join(SITE_TMP, "read"));
+for (const name of ["cv.js", "pdf.worker.mjs"]) writeFileSync(path.join(SITE_TMP, "read", name), "export {};");
 
 function freePort() {
   return new Promise((resolve, reject) => {
@@ -189,7 +191,11 @@ try {
   assert.equal(await home.text(), "<h1>Home</h1>");
   assert.match(home.headers.get("content-type"), /^text\/html; charset=utf-8$/);
   assert.equal(home.headers.get("content-encoding"), "gzip");
-  assert.match(home.headers.get("content-security-policy"), /default-src 'none'.*connect-src 'self'/); // the pages may report to /count, and to nowhere else
+  assert.equal(home.headers.get("content-security-policy"), "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self'; worker-src 'self'; connect-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"); // the pages may use this server, and nowhere else
+  for (const name of ["cv.js", "pdf.worker.mjs"]) assert.match((await visit(`/read/${name}`, "*/*")).headers.get("content-type"), /^text\/javascript/, `a browser runs ${name} only if it is sent as a script`);
+  const ask = (body, origin) => fetch(`${base}/read-site`, { method: "POST", headers: { origin }, body });
+  assert.deepEqual([(await ask("http://127.0.0.1/", base)).status, (await ask("example.org", "https://example.org")).status, (await visit("/read-site")).status], [400, 400, 404], "only our own pages may name a website, and only a public one");
+  const more = await visit("/more.json", "*/*"); assert.deepEqual([more.status, await more.json()], [200, []], "a server that reads no government lists has none"); assert.match(more.headers.get("content-type"), /json/);
   const again = await fetch(`${base}/`, { headers: { Accept: "text/html", "Cache-Control": "max-age=0", "If-None-Match": home.headers.get("etag") } });
   assert.equal(again.status, 304, "an unchanged page is not sent twice");
   const plain = await fetch(`${base}/`, { headers: { Accept: "text/html", "Accept-Encoding": "identity" } });

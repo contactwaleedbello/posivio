@@ -29,7 +29,7 @@ const visit = () => {
   if (!n.last) report("new"); else if (!n.back) report("returned");
 };
 visit();
-for (const a of $$("[data-official]")) a.addEventListener("click", () => report("official"));
+addEventListener("click", (e) => { if (e.target.closest?.("[data-official]")) report("official"); });
 const choice = $("#counting");
 if (choice) {
   const button = $("button", choice), show = () => { const off = note()?.off; $("p", choice).textContent = refused ? words.notCountedAsked : off ? words.notCounted : words.counted; button.textContent = off ? words.startCounting : words.stopCounting; button.hidden = refused; };
@@ -95,6 +95,23 @@ for (const a of $$("[data-carry]")) a.addEventListener("click", () => copyFrom($
 const named = () => location.hash.length > 1 && show(location.hash.slice(1));
 addEventListener("hashchange", named); named();
 
+// Open government grants, which the server reads each day. The page asks for them once someone searches or answers the questions.
+// Everyone gets the same file, so asking says nothing about them. Without it, the page still has Posivio's own listings.
+const grantRow = (g) => {
+  const make = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+  const { title, link, on, amount, text, ...facts } = g, li = make("li", "", "row"), about = make("div", ""), a = make("a", title);
+  const day = make("p", new Date(g.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep")), n = Math.round((Date.parse(g.until) - Date.parse(today)) / 864e5);
+  a.href = link; a.dataset.official = "";
+  about.append(a, make("p", [g.funder, on].filter(Boolean).join(" · "), "quiet"));
+  day.append(make("span", n === 0 ? words.closesToday : n === 1 ? words.oneDay : fill(words.days, { n }), "quiet"));
+  li.append(about, make("p", amount ?? words.noAmount, amount ? "" : "quiet"), day);
+  Object.assign(li.dataset, facts, { on, checked: "1", text: `${text} ${title} ${g.funder ?? ""}` }); li.hidden = true;
+  return li;
+};
+let asked;
+const addGrants = async () => { const res = await fetch("/more.json"); if (res.ok) $("#results").append(...(await res.json()).filter((g) => !past(g.until)).map(grantRow)); };
+const government = () => (asked ??= addGrants().catch(() => {}));
+
 // Five questions, and the listings that fit. The answers stay in this browser, under one name, until someone clears them.
 const ask = $("#ask");
 if (ask) {
@@ -106,18 +123,18 @@ if (ask) {
   const reword = () => { const theirs = ["nonprofit", "business", "public"].includes(chosen("who")[0]); for (const b of of("only")) b.textContent = theirs ? b.dataset.theirs : b.dataset.mine; };
   // Puts kept answers back on the buttons. What the questions no longer offer is dropped.
   const put = (you) => {
-    for (const [question, values] of Object.entries({ who: [you.who], topics: you.topics, want: [you.want], only: you.only })) for (const b of of(question)) press(b, Array.isArray(values) && b.value.split("|").every((v) => values.includes(v)));
+    for (const [question, values] of Object.entries({ who: [you.who], topics: you.topics, want: [you.want], only: you.only })) for (const b of of(question)) press(b, Array.isArray(values) && b.value.split("|").some((v) => values.includes(v)));
     place.value = you.place ?? ""; if (place.selectedIndex < 0) place.value = "";
     reword();
   };
-  const listings = $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
+  const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
     const d = row.dataset, some = (v) => v?.split("|") ?? [];
-    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked };
+    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead) };
   });
 
   const card = (m) => {
     const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
-    li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = m.l.funder ?? "";
+    li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = [m.l.funder, m.l.row.dataset.on].filter(Boolean).join(" · ");
     li.append($("a", m.l.row).cloneNode(true), org, why, amount, day);
     return li;
   };
@@ -126,22 +143,29 @@ if (ask) {
 
   // "": nobody has answered. "asking": a question is open. "known": the listings that fit.
   const state = (to) => { main.dataset.you = to; list.hidden = to !== "known"; close.hidden = to !== "asking"; };
-  const know = () => {
-    told.textContent = ""; written.hidden = true;
-    found = matches(listings, { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
-    shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses); state("known");
+  let turn = 0;
+  const know = async () => {
+    const mine = ++turn;
+    told.textContent = ""; written.hidden = true; cards.replaceChildren(); list.classList.add("wait"); state("known");
+    await Promise.race([government(), new Promise((ok) => setTimeout(ok, 1500))]); // on a slow line, our own listings will do
+    if (mine !== turn) return;
+    list.classList.remove("wait");
+    found = matches(listings(), { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
+    shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses);
   };
   const step = (i) => {
+    turn++; government();
     questions.forEach((q, n) => { q.hidden = n !== i; }); state(i ? "asking" : "");
     // A question with one answer moves on by itself, so its button is needed only when someone has come back to it.
     for (const q of questions) if (q.dataset.one) $("[data-next]", q).hidden = !$$(".chip", q).some(pressed);
     $("h2", questions[i]).focus({ preventScroll: true }); ask.scrollIntoView({ block: "nearest", behavior: calm.matches ? "auto" : "smooth" });
   };
-  const open = () => questions.findIndex((q) => !q.hidden);
+  const open = () => questions.findIndex((q) => !q.hidden), at = (name) => questions.findIndex((q) => q.dataset.q === name), LAST = at("only");
+  let sure = []; // the answers that someone's CV or website gave, once they have said "That's me"
   const next = () => {
-    if (open() < questions.length - 1) return step(open() + 1);
+    for (let i = open() + 1; i <= LAST; i++) if (!sure.includes(questions[i].dataset.q)) return step(i);
     try { localStorage.setItem(YOU, JSON.stringify(answers())); } catch { /* they last until the page closes */ }
-    know(); once("matched"); $("h2", list).focus();
+    sure = []; know(); once("matched"); $("h2", list).focus();
   };
   // The character eats each answer.
   const taste = (text) => { const wide = Math.max(64, Math.min(180, text.length * 7.6 + 26)), box = $(".food rect", ask); $(".food text", ask).textContent = text; box.setAttribute("width", wide); box.setAttribute("x", 80 - wide / 2); feed(); };
@@ -150,12 +174,40 @@ if (ask) {
     if (one) for (const other of $$(".chip", q)) press(other, false);
     press(b, on); if (on) taste(b.textContent); reword(); if (one) next();
   });
+  // A CV or a website suggests who, where and what for. A CV is read here, and a website on our server, because a browser may not read other sites.
+  const using = questions[at("cv")], pick = $("input[type=file]", using), site = $("#site"), says = $("[role=status]", using); let reading = 0;
+  const suggest = async (read, food, word) => {
+    const mine = ++reading, was = turn, still = () => mine === reading && was === turn; // someone may have moved on
+    says.textContent = words.reading; taste(food);
+    let found; try { found = await read(); } catch (e) { if (still()) says.textContent = words[e.message] ?? words.cvFailed; return; }
+    if (!still()) return;
+    if ([found.who, found.place, found.topics.length].filter(Boolean).length < 2) { says.textContent = words.tooLittle; return; }
+    put(found); const mineAre = about(); if (!mineAre) return;
+    $("#found").textContent = mineAre[0].toUpperCase() + mineAre.slice(1); once(word); step(at("found"));
+  };
+  $("[data-use]", ask).addEventListener("click", () => { says.textContent = ""; step(at("cv")); });
+  $("[data-pick]", using).addEventListener("click", () => pick.click());
+  pick.addEventListener("change", () => {
+    const [file] = pick.files; pick.value = ""; if (!file) return;
+    suggest(async () => { const { wordsIn, guess } = await import("/read/cv.js"); return guess(await wordsIn(file)); }, "CV", "read-cv");
+  });
+  site.form.addEventListener("submit", (e) => {
+    e.preventDefault(); const typed = site.value.trim(); if (!typed) return site.focus();
+    suggest(async () => {
+      const res = await fetch("/read-site", { method: "POST", body: typed }).catch(() => ({ status: 0 }));
+      if (res.status !== 200) throw new Error(res.status === 400 ? "siteOdd" : res.status === 429 ? "siteBusy" : "siteFailed");
+      return res.json();
+    }, typed.replace(/^https?:\/\/(www\.)?/, "").slice(0, 20), "read-site");
+  });
+  $("[data-home]", ask).addEventListener("click", () => step(0));
+  $("[data-right]", ask).addEventListener("click", () => { const { who, place, topics } = answers(); sure = [who && "who", place && "place", topics.length && "topics"].filter(Boolean); step(0); next(); });
+  $("[data-wrong]", ask).addEventListener("click", () => { sure = []; step(1); });
   place.addEventListener("change", () => { if (place.value) taste(place.value); });
   for (const b of $$("[data-next]", ask)) b.addEventListener("click", next);
   for (const b of $$("[data-back]", ask)) b.addEventListener("click", () => step(open() - 1));
   const kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
-  const forget = () => { try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
-  close.addEventListener("click", () => { const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
+  const forget = () => { sure = []; try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
+  close.addEventListener("click", () => { sure = []; const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
   // The answers go into the request that the person copies. Where they paste it is up to them.
   const about = () => {
     const labels = (question) => of(question).filter(pressed).map((b) => b.textContent).join(", "), [who, topics, want, only] = ["who", "topics", "want", "only"].map(labels);
@@ -170,7 +222,7 @@ if (ask) {
     catch { written.textContent = text; written.hidden = false; told.textContent = words.copyFailed; getSelection().selectAllChildren(written); }
   });
   moreFits.addEventListener("click", () => { const at = shown; showMore(6); $("a", cards.children[at]).focus(); });
-  $("#change").addEventListener("click", () => step(1));
+  $("#change").addEventListener("click", () => { sure = []; step(1); });
   $("#forget").addEventListener("click", forget);
   const you = kept(); if (you) { put(you); know(); } else state("");
 }
@@ -178,12 +230,14 @@ if (ask) {
 // Search: results appear while someone types. Before that, the page shows only a few listings.
 const results = $("#results");
 if (results) {
-  const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = $$("li", results), count = $("#count"), more = $("#more"), STEP = 10;
+  const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = [], count = $("#count"), more = $("#more"), STEP = 10;
   const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-  const text = new Map(rows.map((r) => [r, plain(r.dataset.text)])), title = new Map(rows.map((r) => [r, plain(`${r.dataset.type} ${$("a", r).textContent}`)])), order = new Map(rows.map((r, i) => [r, i]));
+  const text = new Map(), title = new Map(), order = new Map();
+  // Posivio's own listings come first. There are many more government grants.
+  const enter = (r) => { if (past(r.dataset.until)) r.dataset.closed = "1"; text.set(r, plain(r.dataset.text)); title.set(r, plain(`${r.dataset.type} ${$("a", r).textContent}`)); order.set(r, rows.push(r) + (r.dataset.on ? 1e6 : 0)); };
+  $$("li", results).forEach(enter);
   const small = new Set("a an and any are at by can do find for from i in is me my of on or that the to want what who with".split(" "));
-  for (const r of rows) if (past(r.dataset.until)) r.dataset.closed = "1";
-  let shown = STEP, timer, matched = 0, counted, settled;
+  let every = false, shown = STEP, timer, matched = 0, counted, settled;
   // A search counts once it has settled, not at each letter.
   const settle = () => { clearTimeout(settled); const term = plain(q.value); if (term.length < 4 || term === counted) return; counted = term; report("search"); if (!matched) report("search-none"); };
   // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant", and "Nigerian" finds "Nigeria".
@@ -192,6 +246,7 @@ if (results) {
     const term = q.value.trim(), typed = plain(term).split(" ").filter(Boolean), kept = typed.filter((w) => !small.has(w)), terms = kept.length ? kept : typed;
     const start = term.length < 2; // one letter matches too much to be useful
     main.dataset.view = start ? "start" : "results"; clear.hidden = !q.value;
+    if (!start && !every) { every = true; government().then(() => { $$("li", results).filter((r) => !text.has(r)).forEach(enter); draw(); }); }
     if (start) { count.textContent = ""; more.hidden = true; return; }
     const hits = new Map(rows.map((r) => [r, terms.filter((w) => has(text.get(r), w)).length])), live = rows.filter((r) => !r.dataset.closed), best = Math.max(0, ...live.map((r) => hits.get(r)));
     const whole = rows.filter((r) => terms.length && hits.get(r) === terms.length), open = whole.filter((r) => !r.dataset.closed);

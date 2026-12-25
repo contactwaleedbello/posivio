@@ -18,6 +18,12 @@ const shut = (o, day = today) => (o.deadline && o.deadline < day) || o.status ==
 const live = (day) => listings.filter((o) => !shut(o, day)).length;
 
 let copy, fill; // the words on the site
+// A running site has its own government grants, which change each day, so these checks leave them out. grants() has made-up ones.
+const launch = async () => {
+  const b = await chromium.launch(), make = b.newContext.bind(b);
+  if (process.env.SITE) b.newContext = async (options) => { const c = await make(options); await c.route("**/more.json", (route) => route.fulfill({ json: [] })); return c; };
+  return b;
+};
 const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
@@ -31,14 +37,17 @@ async function numbers() {
   Object.assign(counted, { "/": await cards(month), "/?first": await cards(first), "/numbers/": await details(month), "/numbers/?first": await details(first) });
 }
 const sent = []; // the words that pages reported to /count
+// What our server says about a website that someone names. server/site-test.mjs tests the reading itself.
+const named = [], TRUST = { who: "nonprofit", place: "Kenya", topics: ["health"] }, SITES = { "majitrust.org": [200, TRUST], "slow.org": [200, TRUST, 600], "vague.org": [200, { who: "", place: "Kenya", topics: [] }], "words": [400], "again.org": [429] };
 // Serves out/ the way a static host does: compressed, with 404.html for an address that does not exist.
 const server = http.createServer((q, s) => {
   if (q.method === "POST" && q.url === "/count") { let word = ""; q.on("data", (d) => (word += d)).on("end", () => { sent.push(word); s.writeHead(204).end(); }); return; }
+  if (q.method === "POST" && q.url === "/read-site") { let typed = ""; q.on("data", (d) => (typed += d)).on("end", () => { named.push(typed); const [status, found, wait = 0] = SITES[typed] ?? [422]; setTimeout(() => { s.writeHead(status, { "content-type": "application/json" }).end(found && JSON.stringify(found)); }, wait); }); return; }
   let file = normalize(join(out, decodeURIComponent(q.url.split(/[?#]/)[0]))), code = 200;
   if (file.endsWith("/")) file += "index.html";
   if (!file.startsWith(out) || !existsSync(file) || !/\.\w+$/.test(file)) { file = join(out, "404.html"); code = 404; }
   const body = zlib.gzipSync(readFileSync(file, "utf8").replace(SLOT, () => counted[q.url] ?? SLOT));
-  s.writeHead(code, { "content-type": "text/html; charset=utf-8", "content-encoding": "gzip" }); s.end(body);
+  s.writeHead(code, { "content-type": `text/${/\.m?js$/.test(file) ? "javascript" : "html"}; charset=utf-8`, "content-encoding": "gzip" }); s.end(body);
 });
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
@@ -49,6 +58,78 @@ const YOU = "posivio-you", kenya = { who: "nonprofit", place: "Kenya", topics: [
 // Some pages look different once someone has begun, or finished, the five questions.
 const prepare = { "for you": (p) => p.addInitScript(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify(kenya)]) };
 const act = { "asking where": async (p) => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="nonprofit"]'); }, asking: async (p) => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="nonprofit"]'); await p.selectOption("#ask select", "Kenya"); await p.click('#ask [data-q="place"] [data-next]'); await p.click('#ask [value="health"]'); } };
+
+// Government grants, as the server sends them. The other checks run without them, so they also show that the page works when the list does not come.
+const grant = (title, more) => ({ title, link: `https://www.grants.gov/search-results-detail/${title.length}`, funder: "Agency of Rivers", on: "Grants.gov", amount: "Up to $50,000", until: after(40), type: "grant", text: "grant worldwide health", who: "nonprofit", where: "Worldwide", topics: "health", ...more });
+const GRANTS = [grant("Glacier Clinics Fund", { where: "Kenya" }), grant("Glacier Trials (R01)", { who: "researcher|nonprofit", research: true, amount: undefined }), grant("Glacier Health for Ohio", { where: "United States", text: "grant United States US USA America health" }), grant("Glacier grant that closed", { until: after(-1) }), grant("Health partners for Africa", { funder: "EU Erasmus+", on: "EU Funding Portal", amount: "Up to €450,000", where: "European Union|Sub-Saharan Africa", team: "abroad", lead: "European Union", text: "grant Europe EU Africa health" }), ...Array.from({ length: 12 }, (_, i) => grant(`Education round ${"I".repeat(i + 1)}`, { text: "grant worldwide education", topics: "education", who: "researcher" }))];
+const withGrants = (p, wait = 0) => p.route("**/more.json", async (route) => { if (wait) await new Promise((ok) => setTimeout(ok, wait)); return route.fulfill({ json: GRANTS }).catch(() => {}); });
+if (!process.env.SITE) { pages["for you, with grants"] = "/browse/"; pages["results with grants"] = "/browse/?q=glacier"; prepare["results with grants"] = (p) => withGrants(p); prepare["for you, with grants"] = async (p) => { await withGrants(p); await prepare["for you"](p); }; }
+
+async function grants(b) {
+  const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); let asked = 0; p.on("request", (r) => { asked += r.url().endsWith("/more.json"); }); p.on("pageerror", (e) => problems.push(`grants: ${e}`));
+  const settles = (what, fn, arg) => p.waitForFunction(fn, arg, { timeout: 3000 }).then(() => expect(true)).catch(() => expect(false, `grants: ${what}`)), titles = (s) => p.locator(`${s}:visible a`).allTextContents();
+  await withGrants(p); await p.goto(at("/browse/")); await p.waitForTimeout(200); expect(asked === 0, "grants: the page does not ask for them before they are needed");
+  await p.fill("#q", "glacier"); await settles("a search finds them, and not the one that closed", (n) => document.querySelector("#count").textContent === n, fill(copy.countOpen, { n: 3 }));
+  expect((await titles("#results li")).join() === "Glacier Clinics Fund,Glacier Trials (R01),Glacier Health for Ohio", "grants: in the order they came");
+  const first = p.locator("#results li:visible").first(); expect((await first.locator("a").getAttribute("href")).startsWith("https://www.grants.gov/") && (await first.textContent()).includes(`Agency of Rivers · Grants.gov`) && (await first.textContent()).includes(fill(copy.days, { n: 40 })), "grants: each says where it was read, and leads there");
+  await p.fill("#q", "education"); await settles("Posivio's own listings come first", (n) => { const from = [...document.querySelectorAll("#results li")].slice(0, parseInt(document.querySelector("#count").textContent)).map((r) => +!!r.dataset.on); return from.length > n && from.includes(1) && from.join() === from.toSorted().join(); }, 12); expect(asked === 1 && (await p.locator("#results li[data-on]").count()) === GRANTS.length - 1, "grants: they are asked for once, and a closed one is dropped");
+  await p.evaluate(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify({ ...kenya, only: [] })]); await p.goto(at("/browse/")); await settles("someone it knows sees one that is for them, with its reason", (why) => [...document.querySelectorAll("#you .card")].some((e) => e.textContent.includes("Glacier Clinics Fund") && e.textContent.includes("Agency of Rivers · Grants.gov") && e.querySelector(".why").textContent === why), "For nonprofits in Kenya.");
+  while (await p.isVisible("#you-more")) await p.click("#you-more"); const all = await p.locator("#you .card").allTextContents(); expect(all.some((t) => t.includes("Glacier Trials") && t.includes(copy.fitsResearch) && t.includes(copy.noAmount)) && !all.some((t) => /Ohio|closed|Education round/.test(t)), "grants: a research grant says so, and one for another country stays away");
+  expect(all.some((t) => t.includes("Health partners for Africa") && t.includes(`EU Erasmus+ · EU Funding Portal`) && t.includes(`For nonprofits in Sub-Saharan Africa. ${copy.fitsJoin}`)), "grants: someone who can only join a team is told so");
+  await p.evaluate(([name, you]) => localStorage.setItem(name, you), [YOU, JSON.stringify({ ...kenya, place: "Germany", only: [] })]); await p.goto(at("/browse/")); await settles("someone who can lead a team is told that it takes partners", (why) => [...document.querySelectorAll("#you .card .why")].some((e) => e.textContent === why), `For nonprofits in the European Union. ${copy.fitsTeam.abroad}`);
+  await c.close();
+  for (const [what, wait, sees] of [["a slow list", 700, true], ["a list that never comes", 60000, false]]) { // nothing may jump, and nobody may be kept waiting
+    const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); await withGrants(p, wait); await p.addInitScript(([name, you]) => { localStorage.setItem(name, you); window.moved = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.moved += e.value; }).observe({ type: "layout-shift", buffered: true }); }, [YOU, JSON.stringify(kenya)]);
+    await p.goto(at("/browse/")); await p.waitForSelector("#you .card", { timeout: 4000 }).catch(() => {}); await p.waitForTimeout(150); const r = await p.evaluate(() => ({ cards: document.querySelectorAll("#you .card").length, grant: /Glacier Clinics/.test(document.querySelector("#you").textContent), moved: window.moved }));
+    expect(r.cards === 3 && r.grant === sees && r.moved < 0.05, `grants: ${what}: ${JSON.stringify(r)}`); await c.close();
+  }
+}
+
+// A CV or a website, which suggests the first answers. The people are made up.
+const CV = "Amina Yusuf\nNurse\nAccra, Ghana\n+233 24 000 0000\n\nWork Experience\nClinic nurse, 2020 - present. Cares for patients with malaria.\n\nEducation\nBSc Nursing\n", DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const zip = (files) => { // enough of a zip for a Word file
+  const parts = [], list = []; let at = 0;
+  for (const [name, text] of files) { const n = Buffer.from(name), data = zlib.deflateRawSync(text), h = Buffer.alloc(30), c = Buffer.alloc(46); h.writeUInt32LE(0x04034b50); h.writeUInt16LE(8, 8); h.writeUInt32LE(data.length, 18); h.writeUInt16LE(n.length, 26); c.writeUInt32LE(0x02014b50); c.writeUInt16LE(8, 10); c.writeUInt32LE(data.length, 20); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42); parts.push(h, n, data); list.push(c, n); at += 30 + n.length + data.length; }
+  const all = Buffer.concat(list), end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50); end.writeUInt16LE(files.length, 10); end.writeUInt32LE(all.length, 12); end.writeUInt32LE(at, 16); return Buffer.concat([...parts, all, end]);
+};
+const word = (body, header = "") => zip([["word/document.xml", body.split("\n").map((l) => `<w:p><w:r><w:t>${l.slice(0, 3)}</w:t></w:r><w:r><w:t xml:space="preserve">${l.slice(3)}</w:t></w:r></w:p>`).join("")], ["word/header1.xml", `<w:p><w:t>${header}</w:t></w:p>`]]);
+const text = (words) => ({ name: "cv.txt", mimeType: "text/plain", buffer: Buffer.from(words) });
+Object.assign(pages, { "use a CV": "/browse/", "is this you": "/browse/", "cannot read": "/browse/" });
+const use = async (p) => { await p.click("#ask [data-use]"); }, feedCv = (p, file) => p.setInputFiles("#ask input[type=file]", file);
+Object.assign(act, { "use a CV": use, "is this you": async (p) => { await use(p); await feedCv(p, text(CV)); await p.waitForSelector("#found:visible"); }, "cannot read": async (p) => { await use(p); await feedCv(p, { name: "cv.rtf", mimeType: "text/rtf", buffer: Buffer.from("{}") }); await p.waitForFunction((t) => document.querySelector("#ask [role=status]").textContent === t, copy.cvFailed); } });
+
+async function suggesting(b) {
+  const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(), asked = []; p.on("request", (r) => asked.push(r)); p.on("pageerror", (e) => problems.push(`suggesting: ${e}`));
+  if (process.env.SITE) await c.route("**/read-site", async (route) => { const typed = route.request().postData(); named.push(typed); const [status, found, wait = 0] = SITES[typed] ?? [422]; await new Promise((ok) => setTimeout(ok, wait)); return route.fulfill({ status, json: found }); });
+  const is = (what, fn, arg) => p.waitForFunction(fn, arg, { timeout: 8000 }).then(() => expect(true)).catch(() => expect(false, `suggesting: ${what}`)), says = (what, t) => is(what, (t) => document.querySelector("#ask [role=status]").checkVisibility() && document.querySelector("#ask [role=status]").textContent === t, t);
+  const found = (what, t) => is(what, (t) => document.querySelector("#found").checkVisibility() && document.querySelector("#found").textContent === t && document.activeElement.id === "q-found", t), open = (what, name) => is(what, (name) => { const q = [...document.querySelectorAll("#ask .q")].filter((e) => e.checkVisibility()); return q.length === 1 && q[0].dataset.q === name; }, name);
+  const start = async () => { await p.goto(at("/browse/")); await p.evaluate(() => localStorage.clear()); await p.reload(); await use(p); await open("the CV screen is alone", "cv"); }, kept = () => p.evaluate((name) => localStorage.getItem(name), YOU), nurse = "Just me, in Ghana. For: Health.";
+
+  const maker = await b.newPage(); await maker.setContent(`<pre>${CV}</pre>`); const pdf = await maker.pdf(); await maker.setContent(`<div style="width: 300px; height: 300px; background: green"></div>`); const scan = await maker.pdf(); await maker.close();
+  for (const [kind, file] of [["text", text(CV)], ["Word", { name: "cv.docx", mimeType: DOCX, buffer: word(CV) }], ["Word, with its name in the header", { name: "cv.docx", mimeType: DOCX, buffer: word(CV.split("\n").slice(4).join("\n"), "Amina Yusuf, Accra, Ghana") }], ["PDF", { name: "CV.PDF", mimeType: "application/pdf", buffer: pdf }]]) {
+    await start(); asked.length = 0; await feedCv(p, file); await found(`a ${kind} file suggests the answers`, nurse);
+    expect(asked.every((r) => r.method() === "GET" && /\/(?:read\/(?:cv|guess)\.js|read\/pdf(?:\.worker)?\.mjs|more\.json)$/.test(r.url())) && asked.some((r) => r.url().endsWith("pdf.mjs")) === (kind === "PDF"), `suggesting: a ${kind} file goes nowhere, and only a PDF needs its reader: ${asked.map((r) => r.method() + r.url())}`);
+    expect((await kept()) === null, "suggesting: nothing is kept before someone says yes");
+  }
+  await p.click("[data-right]"); await open("only what is still unknown is asked", "want"); await p.click('#ask [value="money"]'); await open("then who it is for", "only"); await p.click('#ask [data-q="only"] [data-next]'); await is("then the listings that fit", () => document.querySelectorAll("#you:not(.wait) .card").length === 3);
+  expect((await kept()) === JSON.stringify({ who: "person", place: "Ghana", topics: ["health"], want: "money", only: [] }), `suggesting: the answers are kept, and nothing else of the CV: ${await kept()} ${await p.evaluate(() => Object.keys(localStorage))}`);
+  await p.click("#change"); await open("changing the answers asks from the start", "who"); await p.click('#ask [data-q="who"] [data-next]'); await open("and asks each one", "place");
+
+  await start(); await feedCv(p, text(CV)); await found("again", nurse); await p.click("[data-wrong]"); await open("a wrong guess can be changed", "who"); await is("and the suggestion is already chosen", () => document.querySelector('#ask [value="person"]').ariaPressed === "true"); await p.click('#ask [value="student"]'); await is("with each answer filled in", () => document.querySelector("#ask select").checkVisibility() && document.querySelector("#ask select").value === "Ghana");
+  await start(); await feedCv(p, text("Amina Yusuf\nWork experience\nClinic nurse. Cares for patients with malaria.\nEducation\nBSc Nursing")); await found("a place that is not clear is left out", "Just me. For: Health."); await p.click("[data-right]"); await open("and asked", "place");
+
+  await start(); const broken = pdf.subarray(0, 900);
+  for (const [what, file, t] of [["another kind of file", { name: "cv.rtf", mimeType: "text/rtf", buffer: Buffer.from("{\\rtf1}") }, copy.cvFailed], ["a broken PDF", { name: "cv.pdf", mimeType: "application/pdf", buffer: broken }, copy.cvFailed], ["a broken Word file", { name: "cv.docx", mimeType: DOCX, buffer: word(CV).subarray(0, 200) }, copy.cvFailed], ["a scan with no words", { name: "cv.pdf", mimeType: "application/pdf", buffer: scan }, copy.tooLittle], ["an empty file", text(""), copy.tooLittle], ["a file that says too little", text("Hello"), copy.tooLittle]]) { await feedCv(p, file); await says(`${what} gets a plain answer`, t); await open(`${what} leaves the screen as it is`, "cv"); }
+  await feedCv(p, text(CV)); await found("and a good file still works after those", nurse);
+
+  await start(); named.length = 0;
+  for (const [typed, t] of [["words", copy.siteOdd], ["again.org", copy.siteBusy], ["gone.org", copy.siteFailed], ["vague.org", copy.tooLittle]]) { await p.fill("#site", typed); await p.keyboard.press("Enter"); await says(`"${typed}" gets a plain answer`, t); }
+  await p.fill("#site", "  "); await p.click("#ask .site button"); await is("no address asks for one", () => document.activeElement.id === "site"); await p.fill("#site", " majitrust.org "); await p.click("#ask .site button"); await found("a website suggests the answers", "My nonprofit, in Kenya. For: Health."); expect(named.join() === "words,again.org,gone.org,vague.org,majitrust.org", `suggesting: the server gets the address and nothing else: ${named}`);
+  await start(); await p.fill("#site", "slow.org"); await p.keyboard.press("Enter"); await says("a slow site says that it is being read", copy.reading); await p.click("#ask .close"); await p.waitForTimeout(900); await open("an answer that comes after someone has left changes nothing", ""); expect((await kept()) === null && (await p.evaluate(() => document.querySelectorAll("#ask [aria-pressed=true]").length)) === 0, "suggesting: and fills nothing in");
+  await p.click("#ask [data-use]"); await says("the screen is fresh when it opens again", "").catch(() => {}); await p.fill("#site", "slow.org"); await p.keyboard.press("Enter"); await feedCv(p, text(CV)); await found("the last one given wins", nurse); await p.waitForTimeout(800); await found("and stays", nurse);
+  await start(); await p.fill("#site", "slow.org"); await p.keyboard.press("Enter"); await feedCv(p, text("Hello")); await p.waitForTimeout(900); await says("even when the last one says too little", copy.tooLittle); await open("the first does not come back", "cv");
+  await c.setOffline(true); await start().catch(() => {}); await c.setOffline(false); await start(); await c.route("**/read/**", (route) => route.abort()); await feedCv(p, text(CV)); await says("when the reader cannot load, it says so", copy.cvFailed); await c.close();
+}
 
 // Every file, without a browser.
 function files() {
@@ -116,7 +197,7 @@ async function view(b, { scheme, width, name, big }) {
 
 // A visitor: each line is one thing they do and what must be true after it.
 async function visit(width) {
-  const b = await chromium.launch(); // its own browser, because pages in one browser share a clipboard
+  const b = await launch(); // its own browser, because pages in one browser share a clipboard
   const c = await b.newContext({ viewport: { width, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] }), p = await c.newPage(), away = [];
   await c.route((url) => !["127.0.0.1", new URL(at("/")).hostname].includes(url.hostname), (route) => { away.push(route.request().url()); return route.abort(); }); // nothing here reaches an assistant
   p.on("pageerror", (e) => problems.push(`visitor ${width}: ${e}`));
@@ -158,9 +239,10 @@ async function visit(width) {
   await press("only", "women"); await next("only");
   const fits = async (what) => { await is(`${what}: three cards, each with a reason, all open to nonprofits in Kenya`, () => { const cards = [...document.querySelectorAll("#you .card")].filter((e) => e.checkVisibility()), here = ["Kenya", "Africa", "Commonwealth", "Worldwide"]; return cards.length === 3 && see(".card") === 3 && see("#ask") === 0 && cards.every((c) => { const row = document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset; return !row.closed && c.querySelector(".why").textContent.length > 5 && (!row.who || row.who.split("|").includes("nonprofit")) && (!row.where || row.where.split("|").some((w) => here.includes(w))); }); }); };
   await fits("the listings that fit"); await is("the reader is taken to them", () => document.activeElement.id === "for-you"); expect(JSON.stringify(await stored()) === JSON.stringify(kenya), `visitor ${width}: the browser keeps the answers: ${JSON.stringify(await stored())}`);
-  await is("no card names a rule its listing does not have", (words) => [...document.querySelectorAll("#you .card")].every((c) => { const row = document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset, why = c.querySelector(".why").textContent; return why.includes(words[0]) === !!row.only?.includes("women") && (row.where !== "Kenya" || why.includes("Kenya")) && (row.where || !/ in |anywhere/.test(why)); }), [copy.forWomen.nonprofit]);
+  await is("no card names a rule its listing does not have", (words) => [...document.querySelectorAll("#you .card")].every((c) => { const row = document.querySelector(`#results a[href="${c.querySelector("a").getAttribute("href")}"]`).closest("li").dataset, why = c.querySelector(".why").textContent; return why.includes(words[0]) === !!row.only?.includes("women") && why.includes(words[1]) === !!row.research && (row.where !== "Kenya" || why.includes("Kenya")) && (row.where || !/ in |anywhere/.test(why)); }), [copy.forWomen.nonprofit, copy.fitsResearch]);
   const seen = await p.locator("#you .card").allTextContents(); await p.reload(); await fits("after a reload"); expect((await p.locator("#you .card").allTextContents()).join() === seen.join(), `visitor ${width}: a reload shows the same listings`);
   if (await p.isVisible("#you-more")) { await p.click("#you-more"); await is("more adds listings and focuses the first of them", () => { const cards = [...document.querySelectorAll("#you .card")]; return cards.length > 3 && cards.length <= 9 && cards[3].contains(document.activeElement); }); }
+  while (await p.isVisible("#you-more")) await p.click("#you-more"); await is("a grant that is mostly for research says so", (text) => [...document.querySelectorAll("#you .card")].some((c) => c.textContent.includes(text)), copy.fitsResearch);
   await p.click("#beyond button"); await is("the request to search the web is copied, with the answers in it", async (want) => (await navigator.clipboard.readText()) === want[0] && document.querySelector("#beyond [role=status]").textContent === want[1] && see("#beyond pre") === 0, [`${copy.request}\n\nAbout me: My nonprofit, in Kenya. For: Health, Arts and media. Looking for: Money. Women lead it.`, copy.beyondCopied]);
   await p.evaluate(() => { window.real = navigator.clipboard.writeText; navigator.clipboard.writeText = () => Promise.reject(new Error("no")); }); await p.click("#beyond button"); await is("when it cannot copy, it shows the request and selects it", ([request, failed]) => see("#beyond pre") === 1 && getSelection().toString().trim().startsWith(request.slice(0, 40)) && document.querySelector("#beyond [role=status]").textContent === failed, [copy.request, copy.copyFailed]); await p.evaluate(() => { navigator.clipboard.writeText = window.real; });
   await find("education"); await is("a search hides them", () => see(".card") === 0 && see("#ask") === 0); await p.click("#clear"); await is("and clearing it brings them back", () => see("#you") === 1 && see("#ask") === 0);
@@ -255,6 +337,7 @@ async function counting(b) {
   await adds("going on to the listing's own page", ["official"], () => Promise.all([c.waitForEvent("page"), p.click("[data-official]")]));
   await p.bringToFront(); await p.goto(at("/browse/"));
   const finish = async () => { await p.click('#ask [data-q=""] [data-next]'); await p.click('#ask [value="student"]'); await p.selectOption("#ask select", "Ghana"); await p.click('#ask [data-q="place"] [data-next]'); await p.click('#ask [value="health"]'); await p.click('#ask [data-q="topics"] [data-next]'); await p.click('#ask [value="study"]'); await p.click('#ask [value="women"]'); };
+  await adds("using a CV", ["read-cv"], async () => { await use(p); await feedCv(p, text(CV)); await p.waitForSelector("#found:visible"); }); await adds("using it again", [], async () => { await p.click("#ask .close"); await use(p); await feedCv(p, text(CV)); await p.waitForSelector("#found:visible"); }); await p.click("#ask .close");
   await adds("answering the questions", [], finish); await adds("finishing them", ["matched"], () => p.click('#ask [data-q="only"] [data-next]')); await adds("finishing them again", [], async () => { await p.click("#forget"); await finish(); await p.click('#ask [data-q="only"] [data-next]'); });
   await adds("copying the request", [], () => p.click("#beyond button"));
   await adds("coming back the next day", ["visit", "returned"], async () => { await day(1); await p.goto(at("/")); });
@@ -328,10 +411,10 @@ async function weigh(b) {
 (async () => {
   ({ copy, fill } = await import("./lib/copy.mjs")); await numbers();
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
-  const count = files(), b = await chromium.launch(), weight = await weigh(b);
+  const count = files(), b = await launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));
   jobs.push(...names.flatMap((name) => [1280, 640].map((width) => ({ scheme: "light", width, name, big: true })))); // the reader has doubled their text size
-  const work = [() => visit(1280), () => visit(390), () => later(b), () => counting(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
+  const work = [...(process.env.SITE ? [] : [() => grants(b)]), () => suggesting(b), () => visit(1280), () => visit(390), () => later(b), () => counting(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, async () => { for (let job; (job = work.shift()); ) await job().catch((e) => problems.push(`stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`)); }));
   await b.close(); server.close();
   console.log(`${count} files, ${views} views, ${stops} tab stops, ${steps} actions. ${weight}`);

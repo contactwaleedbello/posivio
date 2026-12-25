@@ -28,6 +28,9 @@ export interface Fit {
   where?: string[]; // "Worldwide", "Africa", or countries
   not_where?: string[];
   only?: ("women" | "under-35")[];
+  research?: true; // it pays for research only
+  team?: "any" | "abroad" | "host"; // nobody can apply alone: it takes partners, partners in other countries, or a host institution in Europe
+  lead?: string[]; // when some may only join a team: the kinds of applicant, or the places, that may lead it
 }
 
 export interface Opportunity {
@@ -75,6 +78,7 @@ export function deadlineLabel(o: Opportunity): string {
 }
 
 export function scopeLabel(o: Opportunity): string {
+  if (o.scope === "unknown" && o.added_by === "government") return "some countries";
   return o.scope === "unknown" ? "unknown — check the listing for who can apply" : o.scope;
 }
 

@@ -1,4 +1,4 @@
-import { topicsIn } from "./fit.js";
+import { topicsIn } from "./records.js";
 import type { Fit, Opportunity } from "./types.js";
 import { slugify, today } from "./types.js";
 
