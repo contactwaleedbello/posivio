@@ -1,7 +1,7 @@
 // Opens the built site in a real browser, tests every kind of page, then uses it as a visitor would.
 //   npm run build && AXE=/path/to/axe-core/axe.min.js node check.cjs [folder for pictures]
 //   SITE=https://posivio.fly.dev … node check.cjs tests a running site instead. Build the same version first.
-// Needs playwright and axe-core. The numbers in brackets are the requirements in project/product/product.json.
+// Needs playwright and axe-core.
 const { chromium } = require("playwright");
 const { readFileSync, readdirSync, existsSync } = require("node:fs");
 const { join, normalize } = require("node:path");
@@ -13,12 +13,11 @@ const LINK = "https://posivio.fly.dev/mcp", BUDGET = 200_000;
 const json = (file) => JSON.parse(readFileSync(join(__dirname, "..", file), "utf8"));
 // The site shows the sign that a code such as "&ndash;" stands for.
 const listings = json("data/opportunities.json").opportunities.map((o) => ({ ...o, title: o.title.replaceAll("&ndash;", "–") }));
-const words = Object.fromEntries(["project/product/experience.json", "project/product/added-words.json"].flatMap((file) => json(file).copy.map((c) => [c.id, c.text])));
 const today = new Date().toISOString().slice(0, 10), after = (days) => new Date(Date.parse(today) + days * 864e5).toISOString().slice(0, 10);
 const shut = (o, day = today) => (o.deadline && o.deadline < day) || o.status === "closed";
-const latest = listings.map((o) => o.official_check?.date).filter(Boolean).sort().at(-1);
-const matched = (day) => listings.filter((o) => o.official_check?.date === latest && !shut(o, day));
+const live = (day) => listings.filter((o) => !shut(o, day)).length;
 
+let copy, fill; // the words on the site
 const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
@@ -33,12 +32,12 @@ const server = http.createServer((q, s) => {
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", install: "/install/", browse: "/browse/", results: "/browse/?q=education", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/" };
+const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
 
 // Every file, without a browser.
 function files() {
   const all = readdirSync(out, { recursive: true }).filter((f) => f.endsWith(".html")), feeds = /fundsforngos|funds for ngos|opportunity ?desk|opportunities ?for ?africans|scholars4dev|terra ?viva|grantsfornonprofits|\[read more\]|read more »|appeared (first )?on/i, titles = new Map();
-  expect(listings.every((o) => existsSync(join(out, "opportunity", o.id, "index.html"))) && readdirSync(join(out, "opportunity")).length === listings.length, "a page for every listing and no other (AC-10c)");
+  expect(listings.every((o) => existsSync(join(out, "opportunity", o.id, "index.html"))) && readdirSync(join(out, "opportunity")).length === listings.length, "a page for every listing and no other");
   for (const f of all) {
     const html = readFileSync(join(out, f), "utf8"), body = html.slice(html.indexOf("<body"));
     const text = body.replace(/<script[\s\S]*?<\/script>/g, "").replace(/ href="[^"]*"/g, "");
@@ -46,15 +45,18 @@ function files() {
     if (/\{\w+\}|undefined|\[object|NaN/.test(text)) problems.push(`${f}: unfinished text ${text.match(/.{20}(\{\w+\}|undefined|\[object|NaN).{20}/)?.[0]}`);
     if (/&amp;#?\w+;/.test(text)) problems.push(`${f}: shows a code instead of a sign: ${text.match(/.{0,30}&amp;#?\w+;/)[0]}`);
     const title = html.match(/<title>(.*?)<\/title>/)?.[1]; if (!title || (titles.has(title) && !f.startsWith("404"))) problems.push(`${f}: no title of its own: ${title}`); titles.set(title, f);
-    if (feeds.test(text)) problems.push(`${f}: names a collection source (AC-18a): ${text.match(new RegExp(`.{30}(${feeds.source}).{20}`, "i"))?.[0]}`);
-    if (/<(script|link|img)[^>]*(src|href)=/.test(html)) problems.push(`${f}: loads another file (AC-09a)`);
-    if (!/always confirm on the funder/.test(text)) problems.push(`${f}: no reminder to confirm (AC-05c)`);
+    if (feeds.test(text)) problems.push(`${f}: names a collection source: ${text.match(new RegExp(`.{30}(${feeds.source}).{20}`, "i"))?.[0]}`);
+    if (/<(script|link|img)[^>]*(src|href)=/.test(html)) problems.push(`${f}: loads another file`);
+    if (!text.includes(copy.footer.replace("'", "&#x27;"))) problems.push(`${f}: no reminder to check the funder's page`);
+    if (/<(?:h\d|p|li|a|dt|dd|span)[^>]*><\/(?:h\d|li|a|dt|dd|span)>/.test(text)) problems.push(`${f}: an empty piece of text`);
     for (const [, link] of body.matchAll(/ href="(\/[^"]*)"/g)) { const [path, hash] = link.replace(/\?[^#]*/, "").split("#"); const target = join(out, path, "index.html"); if (!existsSync(target)) problems.push(`${f}: broken link ${link}`); else if (hash && !readFileSync(target, "utf8").includes(`id="${hash}"`)) problems.push(`${f}: nothing at ${link}`); }
   }
-  // The words added in stage 09.
-  const browse = readFileSync(join(out, "browse/index.html"), "utf8").replace(/<script[\s\S]*?<\/script>/g, ""), times = (t) => browse.split(t).length - 1, totals = listings.filter((o) => /\(estimated\)$/.test(o.funding_amount ?? ""));
-  expect(times(words["N-02"]) === totals.length && totals.every((o) => { const html = readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8"); return html.includes(words["N-02"]) && !html.includes(words["K-146"]); }), "an estimated total for a whole programme says so, and no other amount does");
-  expect(listings.filter((o) => o.scope === "unknown" && !o.region).every((o) => readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8").includes(`>${words["N-01"]}<`)), "a listing whose scope is not known says so");
+  for (const o of listings) { // what each page says about its facts
+    const html = readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8").replaceAll("&#x27;", "'"), feed = o.added_by === "collector" && /\/feed(\.xml|\/)?$/.test(o.source), says = (t) => html.includes(t);
+    if (says(copy.unchecked) === !!(o.official_check || o.review)) problems.push(`${o.id}: wrong about whether it was checked`);
+    if (says(copy.upcoming) !== (o.status === "upcoming")) problems.push(`${o.id}: wrong about whether it has opened`);
+    if (says(copy.publicListing) !== feed || says(copy.openListing) !== feed || says(copy.openOfficial) === feed) problems.push(`${o.id}: wrong about where its link goes`);
+  }
   return all.length;
 }
 
@@ -63,25 +65,27 @@ async function view(b, { scheme, width, name, big }) {
   const c = await b.newContext({ viewport: { width, height: 900 }, colorScheme: scheme }), p = await c.newPage(), id = `${name} ${width} ${scheme}${big ? " double text" : ""}`; views++;
   p.on("pageerror", (e) => problems.push(`${id}: ${e}`)); p.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.location().url + m.text()) && problems.push(`${id}: ${m.text()}`));
   await p.goto(at(pages[name]));
-  if (name === "install") await p.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.removeAttribute("name"); d.open = true; })); // test every assistant's steps
+  const windowed = /^\/#/.test(pages[name]); if (windowed) await p.waitForFunction(() => { const w = document.querySelector("dialog[open]"); return w && getComputedStyle(w).opacity === "1"; });
   if (big) await p.addStyleTag({ content: "html { font-size: 200%; }" }); await p.addScriptTag({ content: axe });
   const r = await p.evaluate(() => axe.run(document, { runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] }));
   for (const v of r.violations) problems.push(`${id}: ${v.id} x${v.nodes.length} ${v.nodes[0].target} ${v.nodes[0].any?.[0]?.message ?? ""}`);
   for (const x of await p.evaluate((dark) => {
     const bad = [], vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
-    if (document.documentElement.scrollWidth > innerWidth) bad.push(`scrolls sideways: ${document.documentElement.scrollWidth} (AC-07b)`);
+    if (document.documentElement.scrollWidth > innerWidth) bad.push(`scrolls sideways: ${document.documentElement.scrollWidth}`);
     for (const e of document.querySelectorAll("body *")) {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
-      if (vis(e) && r.right > innerWidth + 1 && !e.closest("pre, .skip, thead")) bad.push(`sticks out: ${e.className || e.tagName}`);
+      if (vis(e) && r.right > innerWidth + 1 && !e.closest(".skip, .hush")) bad.push(`sticks out: ${e.className || e.tagName}`);
       if (vis(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(s.fontSize) < 14) bad.push(`text under 14px: ${e.className}`);
       if (/Times/.test(s.fontFamily.split(",")[0])) bad.push(`wrong font: ${e.className || e.tagName}`);
     }
-    for (const e of document.querySelectorAll("a, button, input")) if (vis(e) && e.getBoundingClientRect().height < 23.9 && !(e.tagName === "A" && e.parentElement.matches("p, li")) && !e.matches(".card-link")) bad.push(`target too small: ${e.textContent.trim().slice(0, 30)}`);
-    if (getComputedStyle(document.body).backgroundColor !== (dark ? "rgb(15, 20, 18)" : "rgb(255, 255, 255)")) bad.push("wrong theme (AC-12a)");
-    if ([...document.querySelectorAll(".button-filled")].filter(vis).length > 1) bad.push("more than one filled button");
+    for (const e of document.querySelectorAll("a, button, input")) if (vis(e) && e.getBoundingClientRect().height < 23.9 && !(e.tagName === "A" && e.parentElement.matches("p, li, .row div, .footer, .head"))) bad.push(`target too small: ${e.textContent.trim().slice(0, 30)}`);
+    if (getComputedStyle(document.body).backgroundColor !== (dark ? "rgb(15, 20, 18)" : "rgb(255, 255, 255)")) bad.push("wrong theme");
+    const w = document.querySelector("dialog[open]"), filled = [...(w ?? document).querySelectorAll(".filled")].filter(vis).length;
+    if (filled > 1 || (w && filled !== 1)) bad.push(`${filled} filled buttons`);
+    if (w) { const r = w.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight || w.scrollWidth > w.clientWidth) bad.push("the window does not fit"); }
     return [...new Set(bad)];
   }, scheme === "dark")) problems.push(`${id}: ${x}`);
-  if (!big && scheme === "light" && (width === 1280 || width === 390)) { // every control can be reached and shows the ring (AC-07c)
+  if (!big && !windowed && scheme === "light" && (width === 1280 || width === 390)) { // every control can be reached and shows the ring
     await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
     const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility()).length);
     for (let i = 0; i < n; i++) {
@@ -95,56 +99,68 @@ async function view(b, { scheme, width, name, big }) {
 }
 
 // A visitor: each line is one thing they do and what must be true after it.
-async function visit(b, width) {
-  const c = await b.newContext({ viewport: { width, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] }), p = await c.newPage();
+async function visit(width) {
+  const b = await chromium.launch(); // its own browser, because pages in one browser share a clipboard
+  const c = await b.newContext({ viewport: { width, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] }), p = await c.newPage(), away = [];
+  await c.route((url) => !["127.0.0.1", new URL(at("/")).hostname].includes(url.hostname), (route) => { away.push(route.request().url()); return route.abort(); }); // nothing here reaches an assistant
   p.on("pageerror", (e) => problems.push(`visitor ${width}: ${e}`));
-  await p.addInitScript(() => { window.see = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).length; window.said = () => ` ${document.querySelector("#count").textContent} `; });
-  const is = async (what, fn, arg) => { let ok = false; try { ok = await p.evaluate(fn, arg); } catch (e) { what += ` (${e.message.split("\n")[0]})`; } expect(ok, `visitor ${width}: ${what}`); };
-  const find = async (t) => { await p.fill("#q", t); await p.keyboard.press("Enter"); };
+  await p.addInitScript(() => { window.see = (s) => [...document.querySelectorAll(s)].filter((e) => e.checkVisibility()).length; window.said = () => document.querySelector("#count").textContent; });
+  const is = async (what, fn, arg) => { let ok = false, why = ""; for (let i = 0; i < 6 && !ok; i++) { if (i) await p.waitForTimeout(80); try { ok = await p.evaluate(fn, arg); } catch (e) { why = ` (${e.message.split("\n")[0]})`; } } expect(ok, `visitor ${width}: ${what}${why}`); };
+  const find = async (t) => { await p.fill("#q", t); await p.keyboard.press("Enter"); }, rows = "#results li", count = (n) => (n === 1 ? copy.countOne : fill(copy.countOpen, { n }));
+  const holds = (o, t) => [o.type, o.title, o.organization, o.description, o.country, o.region, o.category, { global: "global", africa: "africa" }[o.scope], ...o.theme, ...o.eligibility].some((v) => new RegExp(`(^|[^\\p{L}\\p{N}])${t}`, "iu").test(v ?? ""));
 
-  await p.goto(at("/browse/"));
-  await is("arrival shows the search, three new opportunities and nothing else", () => see(".start .card") === 3 && see("main h2") === 1 && see("main select, main [type=checkbox], main .chip, main table") === 0);
-  await is("the line under the search counts the listings that match an official page", (n) => new RegExp(`\\b${n} open listings match`).test(document.querySelector(".hero-search .small").textContent), matched().length);
-  await is("each new card matches an official page and says when", (titles) => [...document.querySelectorAll(".start .card")].filter((e) => e.checkVisibility()).every((x) => titles.includes(x.querySelector(".card-link").textContent) && /^Matches the official page, \d+\s\w+\s\d{4}$/.test(x.querySelector(".status").textContent)), matched().map((o) => o.title));
-  await is("the solid marker is on the listings with a check, and on no other", (titles) => JSON.stringify([...document.querySelectorAll(".results tbody tr")].filter((r) => r.querySelector(".marker-checked")).map((r) => r.querySelector(".row-title").textContent).sort()) === JSON.stringify(titles), listings.filter((o) => o.official_check || o.review).map((o) => o.title).sort());
-  await p.click(".searchbar button"); await is("an empty search explains itself", () => see("#hint") === 1 && document.activeElement.id === "q" && see(".start .card") === 3);
-  const holds = (o, t) => [o.type, o.scope === "country" ? o.country : o.scope, o.title, o.organization, o.description, o.country, o.region, o.category, ...o.theme, ...o.eligibility].some((v) => new RegExp(`(^|[^\\p{L}\\p{N}])${t}`, "iu").test(v ?? ""));
-  await find("Education"); await is("a search shows every open match and counts it (AC-01a)", (n) => see(".start") === 0 && said().includes(` ${n} `) && location.search === "?q=Education", listings.filter((o) => !shut(o) && holds(o, "education")).length);
-  await p.click(".results-bar [data-show-passed]"); await is("passed deadlines come in when asked for, last, and say so (AC-15b)", (n) => { const r = [...document.querySelectorAll(".results tbody tr")].slice(0, n), first = r.findIndex((x) => x.dataset.closed); return said().includes(` ${n} `) && first > 0 && r.slice(first).every((x) => x.dataset.closed && /Closed/.test(x.textContent)); }, listings.filter((o) => holds(o, "education")).length);
-  for (const [t, type] of [["fellowships", "fellowship"], ["grants", "grant"], ["Seminars", "seminar"], ["events", "event"]]) { await find(t); await is(`"${t}" finds every open ${type}`, ([type, n]) => [...document.querySelectorAll(".results tbody tr")].slice(0, +said().match(/of (\d+)/)[1]).filter((r) => r.dataset.type === type).length === n, [type, listings.filter((o) => o.type === type && !shut(o)).length]); }
-  await find("ngo"); await is("a search matches the start of words only", () => [...document.querySelectorAll(".results tbody tr")].slice(0, +said().match(/of (\d+)/)[1]).every((r) => /\bngo/.test(r.dataset.text)));
-  await find("grants"); await p.click("#more button"); await is("more adds 30 and focuses the first of them", () => see(".results tbody tr") === 60 && [...document.querySelectorAll(".results tbody tr")].indexOf(document.activeElement.closest("tr")) === 30);
-  await p.click(".results tbody tr >> nth=2 >> .row-title"); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", () => document.querySelector("#q").value === "grants" && see(".results tbody tr") >= 30);
-  await p.goto(at("/browse/")); await p.click(".section-head a"); await is("the link opens every open listing", (n) => said().includes(` ${n} `) && see(".results tbody tr") === 30 && scrollY === 0, listings.filter((o) => !shut(o)).length);
-  await p.click(".results-bar [data-show-passed]"); await is("and the whole register when asked for", (n) => said().includes(` ${n} `), listings.length);
-  await find("volcano"); await is("no match names the search, shows no table and offers a way on (AC-01d)", (text) => see("#empty") === 1 && see(".results table") === 0 && see("#empty .chip") === 6 && document.querySelector("#empty-text").textContent === text, words["K-11"].replace("{term}", "volcano"));
-  await find('<img src=x onerror="window.hit=1">'); await is("typed text is shown as text", () => !window.hit && !document.querySelector("#empty img") && see("#empty") === 1);
-  await find("volcano"); await p.click("#empty .chip >> nth=3"); await is("a theme link searches", () => document.querySelector("#q").value === "women" && said().includes("women"));
-  await p.goBack(); await is("Back returns to the search before", () => document.querySelector("#q").value === "volcano" && see("#empty") === 1);
-  await find(old.title); await is("a match hidden by its deadline is offered, and the page does not say that nothing matches", (text) => see("#empty-hidden") === 1 && document.querySelector("#empty-text").textContent === text, words["N-03"].replace("{term}", old.title)); await p.click("#empty [data-show-passed]"); await is("and shown when asked for", () => see(".results tbody tr") > 0);
+  // Browse.
+  await p.goto(at("/browse/")); await is("arrival shows the first 30 of every listing that has not closed", ([rows, n]) => see(rows) === 30 && said() === n, [rows, count(live())]);
+  await find("Education"); await is("a search shows every match and counts it", ([n, at]) => said() === n && location.search === at, [count(listings.filter((o) => !shut(o) && holds(o, "education")).length), "?q=Education"]);
+  await p.click("#closed"); await is("closed listings come in when asked for, last, and say so", ([rows, n]) => { const r = [...document.querySelectorAll(rows)].slice(0, n), first = r.findIndex((x) => x.dataset.closed); return first > 0 && r.slice(first).length > 0 && r.slice(first).every((x) => x.dataset.closed && /Closed/.test(x.textContent)) && see("#closed") === 0 && document.activeElement.id === "count"; }, [rows, listings.filter((o) => holds(o, "education")).length]);
+  for (const [t, type] of [["fellowships", "fellowship"], ["grants", "grant"], ["Seminars", "seminar"], ["events", "event"]]) { await find(t); await is(`"${t}" finds every ${type}`, ([rows, type, n]) => [...document.querySelectorAll(rows)].slice(0, parseInt(said())).filter((r) => r.dataset.type === type).length === n, [rows, type, listings.filter((o) => o.type === type && !shut(o)).length]); }
+  await find("ngo"); await is("a search matches the start of words only", (rows) => parseInt(said()) > 0 && [...document.querySelectorAll(rows)].slice(0, parseInt(said())).every((r) => /\bngo/.test(r.dataset.text)), rows);
+  await find("grants"); await p.click("#more"); await is("more adds 30 and focuses the first of them", (rows) => see(rows) === 60 && [...document.querySelectorAll(rows)].indexOf(document.activeElement.closest("li")) === 30, rows);
+  await p.click(`${rows} >> nth=2 >> a`); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", (rows) => document.querySelector("#q").value === "grants" && see(rows) >= 30, rows);
+  await find("volcano"); await is("no match names the search and says what to try", ([rows, text]) => said() === text && see(rows) === 0 && see("#more") === 0 && see("#closed") === 0, [rows, fill(copy.countNothing, { term: "volcano" })]);
+  await p.goBack(); await is("Back returns to the search before", (rows) => document.querySelector("#q").value === "grants" && see(rows) === 30, rows);
+  await find('<img src=x onerror="window.hit=1">'); await is("typed text is shown as text", () => !window.hit && !document.querySelector("#count img") && /<img/.test(said()));
+  await find(old.title); await is("a search that only a closed listing matches shows it and says so", ([rows, text]) => said() === text && see(rows) > 0, [rows, fill(copy.countNone, { term: old.title })]);
+  await find("  "); await is("an empty search shows everything again", (n) => said() === n && location.search === "", count(live()));
 
-  await p.goto(at("/")); await p.click(".copy-row .button"); await is("the link is copied and the page says so", async (link) => (await navigator.clipboard.readText()) === link && document.querySelector(".copy-row .button").textContent === "Copied to clipboard", LINK);
-  await p.waitForFunction(() => document.querySelector(".copy-row .button").textContent === "Copy link", null, { timeout: 4000 }).catch(() => problems.push("the copy button does not return to its label"));
-  await p.evaluate(() => { navigator.clipboard.writeText = () => Promise.reject(new Error("blocked")); }); await p.click(".copy-row .button"); await is("a blocked copy selects the link and explains", (link) => see(".copy-block .message") === 1 && getSelection().toString() === link, LINK);
-  await p.keyboard.press("ControlOrMeta+c"); await is("copying by hand clears the message", () => see(".copy-block .message") === 0);
-  await p.click('.copy-block a[href="#how"]'); await is("See how it works lands on that heading", () => document.activeElement.id === "how");
-  await p.click(".door button"); await is("an empty homepage search explains itself", () => see("#door-hint") === 1 && document.activeElement.id === "door");
-  await p.fill("#door", "women"); await p.keyboard.press("Enter"); await p.waitForURL(/browse/); await is("the homepage search opens results", () => see(".results tbody tr") > 0 && said().includes("women"));
-  for (const id of ["claude", "chatgpt", "gemini", "claude-code", "cursor"]) { await p.goto(at("/")); await p.click(`.tiles a[href="/install/#${id}"]`); await p.waitForURL(/install/); await is(`the ${id} tile opens its steps only`, (id) => document.getElementById(id).open && document.querySelectorAll("details[open]").length === 1, id); }
-  await p.click("#claude-code summary"); await p.click("#claude-code .button"); await is("the command is copied whole", async (link) => (await navigator.clipboard.readText()) === `claude mcp add --transport http posivio ${link}`, LINK);
-  if (process.env.SITE) { await p.goto(at("/mcp")); await is("the connector link opens the install steps in a browser", () => location.pathname === "/install/" && !!document.querySelector(".copy-row .button")); } // only the real server does this
-  const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404 (AC-04e)"); await is("and leads back to the register", () => /does not exist/.test(document.querySelector("h1").textContent) && see('main a[href="/browse/"]') === 1);
-  await c.close();
+  // Home: the link, then the logos.
+  const main = ".hero [data-copy]", home = () => p.goto(at("/")), label = (s, text) => p.waitForFunction(([s, text]) => document.querySelector(s).textContent === text, [s, text], { timeout: 4000 }).catch(() => problems.push(`visitor ${width}: ${s} never says ${text}`));
+  await home(); await is("the logos come directly after the hero", () => { const [hero, next] = document.querySelectorAll("main > section"); return hero.matches(".hero") && next.querySelectorAll(".logos svg").length === 5; });
+  await p.click(main); await label(main, copy.copied); await is("the link is copied", async (link) => (await navigator.clipboard.readText()) === link, LINK); await label(main, copy.copyLink);
+  await p.evaluate(() => { navigator.clipboard.real = navigator.clipboard.writeText; navigator.clipboard.writeText = () => Promise.reject(new Error("blocked")); }); await p.click(main); await is("a blocked copy selects the link and explains", ([link, text]) => document.querySelector(".hero [role=status]").textContent === text && getSelection().toString() === link, [LINK, copy.copyFailed]);
+  const goes = { claude: "https://claude.ai/customize/connectors", chatgpt: "https://chatgpt.com/plugins", gemini: "https://gemini.google.com/", cursor: "cursor://anysphere.cursor-deeplink/mcp/install" };
+  for (const id of ["claude", "chatgpt", "gemini", "claude-code", "cursor"]) {
+    const logo = `[data-window="${id}"]`, box = `#${id}`, command = `claude mcp add --transport http posivio ${LINK}`; await home();
+    const name = (await p.textContent(logo)).trim(); await p.click(logo);
+    await is(`the ${id} logo opens one window, named for it, with the link`, ([box, name, text]) => { const w = document.querySelector(box); return w.open && document.querySelectorAll("dialog[open]").length === 1 && w.querySelector("h2").textContent === `Add to ${name}` && w.querySelector("code").textContent === text && document.activeElement === w.querySelector(".filled"); }, [box, name, id === "claude-code" ? command : LINK]);
+    await p.click(`${box} [data-copy]`); await label(`${box} [data-copy]`, copy.copied); await is(`the ${id} window copies it`, async (text) => (await navigator.clipboard.readText()) === text, id === "claude-code" ? command : LINK);
+    const seen = new Set(); for (let i = 0; i < 6; i++) { await p.keyboard.press("Tab"); const f = await p.evaluate((box) => { const e = document.activeElement; return { page: e === document.body, inside: !!e.closest(box), ring: getComputedStyle(e).outlineWidth === "3px", what: e.outerHTML.slice(0, 40) }; }, box); if (!f.page) { stops++; seen.add(f.what); expect(f.inside && f.ring, `visitor ${width}: Tab in the ${id} window reaches ${f.what}`); } }
+    expect(seen.size >= 3, `visitor ${width}: Tab reaches every control in the ${id} window: ${seen.size}`);
+    await p.keyboard.press("Escape"); await is(`Escape closes the ${id} window and returns to its logo`, (logo) => !document.querySelector("dialog[open]") && document.activeElement === document.querySelector(logo), logo);
+    if (!goes[id]) continue;
+    const url = new URL(await p.getAttribute(`${box} a.filled`, "href")); expect(url.href.startsWith(goes[id]) && url.search.length > 0 === ["claude", "cursor"].includes(id), `${id} opens ${url.href}`);
+    if (id === "claude") expect(url.searchParams.get("modal") === "add-custom-connector" && url.searchParams.get("connectorName") === "Posivio" && url.searchParams.get("connectorUrl") === LINK, "Claude opens with the link filled in");
+    if (id === "cursor") { expect(url.searchParams.get("name") === "posivio" && Buffer.from(url.searchParams.get("config"), "base64").toString() === JSON.stringify({ url: LINK }), "Cursor opens with the link filled in"); continue; }
+    await p.evaluate(() => navigator.clipboard.writeText("something else")); await p.keyboard.press("Space"); await is(`Space opens the ${id} window`, (box) => document.querySelector(box).open, box);
+    const [tab] = await Promise.all([c.waitForEvent("page"), p.click(`${box} a.filled`)]); await p.waitForTimeout(100); expect(away.some((x) => x.startsWith(goes[id])), `visitor ${width}: the button opens ${id} in a new tab`); await tab.close(); await p.bringToFront();
+    if (id !== "claude") await is(`the link goes with the visitor to ${id}`, async (link) => (await navigator.clipboard.readText()) === link, LINK);
+    await p.click(`${box} [data-close]`); await is(`the close button closes the ${id} window`, () => !document.querySelector("dialog[open]"));
+  }
+  await p.goto(at("/#gemini")); await is("an address can open a window", () => document.querySelector("#gemini").open); await p.mouse.click(5, 5); await is("a click beside the window closes it and clears the address", () => !document.querySelector("dialog[open]") && location.hash === "");
+  await p.click('[data-window="gemini"]'); await p.click("#gemini h2"); await is("a click inside keeps it open", () => document.querySelector("#gemini").open); await p.keyboard.press("Escape");
+  await p.click('.head a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to every listing", (n) => said() === n, count(live()));
+  if (process.env.SITE) for (const [from, open] of [["/mcp", null], ["/install/#chatgpt", "chatgpt"]]) { await p.goto(at(from)); await is(`${from} opens the homepage`, (open) => location.pathname === "/" && (document.querySelector("dialog[open]")?.id ?? null) === open, open); } // only the real server does this
+  const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404"); await is("and leads back to Browse", (text) => document.querySelector("h1").textContent === text && see('main a[href="/browse/"]') === 1, copy.missing);
+  await b.close();
 }
 
-// The first screen of the homepage, at the size a phone's browser leaves for a page (AC-17a, AC-17b). Phones 320 wide still have to scroll a little.
+// The first screen of the homepage, at the size a phone's browser leaves for a page.
 async function firstScreen(b) {
-  for (const [width, height] of [[360, 560], [360, 640], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
+  for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
     const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
-    const r = await p.evaluate(() => { const box = (s) => document.querySelector(s).getBoundingClientRect(); return { link: box(".copy-row code").bottom, button: box(".copy-row .button").bottom, intro: box(".lede").top, copy: box(".copy-block").top }; });
-    expect(r.link <= height && r.button <= height, `the link and its button are on the first screen at ${width} by ${height}: the button ends at ${Math.round(r.button)}`);
-    expect(width > 720 ? r.intro < r.copy : r.intro > r.copy, `the introduction is ${width > 720 ? "above" : "below"} the copy box at ${width}`);
-    await p.goto(at("/install/")); expect(await p.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return top("h1") < top(".lede") && top(".lede") < top(".copy-block"); }), `Install keeps its introduction above the copy box at ${width}`);
+    const r = await p.evaluate(() => { const end = (s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom); return { button: end(".hero [data-copy]"), logos: end(".logos") }; });
+    expect(r.button <= height, `the copy button is on the first screen at ${width} by ${height}: it ends at ${r.button}`);
+    if (height > 660) expect(r.logos <= height, `the logos are on the first screen at ${width} by ${height}: they end at ${r.logos}`);
     await c.close();
   }
 }
@@ -152,29 +168,26 @@ async function firstScreen(b) {
 // The same build, opened on a later day.
 async function later(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(), go = async (day, address) => { await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(at(address)); };
-  const soon = listings.find((o) => o.deadline === listings.filter((x) => !shut(x) && x.deadline && x.deadline > today).map((x) => x.deadline).sort()[0]);
-  const read = () => p.evaluate(() => ({ when: document.querySelector(".panel .date + .meta").textContent, state: [...document.querySelectorAll(".panel dl > div")][2].querySelector("dd").innerText.replace(/\s+/g, " "), calendar: document.querySelector(".panel [data-until]")?.checkVisibility() ?? false }));
+  const soon = listings.filter((o) => !shut(o) && o.deadline > today).sort((x, y) => x.deadline.localeCompare(y.deadline))[0];
   const dayAfter = (n) => new Date(Date.parse(soon.deadline) + n * 864e5).toISOString().slice(0, 10), address = `/opportunity/${soon.id}/`;
-  await go(dayAfter(-1), address); let r = await read(); expect(r.when === "1 day left" && r.calendar, `the day before a deadline: ${JSON.stringify(r)}`);
-  await go(soon.deadline, address); r = await read(); expect(r.when === "Closes today" && /^(Open|Upcoming)/.test(r.state), `the day of a deadline: ${JSON.stringify(r)}`);
-  await go(dayAfter(1), address); r = await read(); expect(r.when === "Closed — this deadline has passed" && r.state === "Closed The deadline has passed" && !r.calendar, `the day after a deadline (AC-15a): ${JSON.stringify(r)}`);
+  for (const [n, note, calendar] of [[-1, copy.oneDay, true], [0, copy.closesToday, true], [1, copy.closed, false]]) { await go(dayAfter(n), address); const r = await p.evaluate(() => [document.querySelector("dl [data-day]").textContent, document.querySelector("a[data-until]").checkVisibility()]); expect(r[0] === note && r[1] === calendar, `${n} days after a deadline: ${r}`); }
   for (const days of [10, 25]) {
-    const day = after(days); await go(day, "/browse/");
-    const s = await p.evaluate(() => ({ cards: [...document.querySelectorAll(".start .card")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until), line: document.querySelector("[data-matched-on]").textContent, all: document.querySelector("[data-all]").textContent }));
-    expect(s.cards.length === 3 && s.cards.every((d) => d >= day), `in ${days} days the new cards are still open: ${s.cards}`);
-    expect(s.line.includes(` ${matched(day).length} open listings`) && s.all.includes(` ${listings.filter((o) => !shut(o, day)).length} `), `in ${days} days the counts are right: ${s.line} ${s.all}`);
+    const day = after(days), n = live(day); await go(day, "/");
+    const r = await p.evaluate(() => ({ rows: [...document.querySelectorAll("[data-show] li")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until), counts: [...document.querySelectorAll("[data-count]")].map((e) => +e.textContent) }));
+    expect(r.rows.length === 3 && r.rows.every((d) => d >= day) && r.counts.every((x) => x === n), `in ${days} days the homepage is still right: ${JSON.stringify(r)}, not ${n}`);
+    await go(day, "/browse/"); expect((await p.textContent("#count")) === fill(copy.countOpen, { n }), `in ${days} days Browse counts ${n}`);
   }
   await c.close();
 }
 
 async function withoutScripts(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await c.newPage(), shows = (s) => p.locator(s).first().isVisible();
-  await p.goto(at("/browse/")); expect((await p.locator(".results tbody tr").count()) === listings.length && (await p.locator(".results tbody tr").last().isVisible()) && (await shows("noscript .message")) && !(await shows(".searchbar")) && !(await shows("[data-day]")), "without scripts every listing is there, with no search and no day counts");
-  await p.goto(at(pages.record)); expect((await shows(".panel .date")) && !(await shows("[data-day]")) && !(await shows("[data-state]")), "without scripts a record shows its date and no count");
+  await p.goto(at("/browse/")); expect((await p.locator("#results li").count()) === listings.length && (await p.locator("#results li").last().isVisible()) && !(await shows(".search")) && !(await shows("#count")) && !(await shows("[data-day]")), "without scripts every listing is there, with no search and no day counts");
+  await p.goto(at("/")); expect((await shows(".hero code")) && !(await shows("[data-copy]")) && !(await shows("dialog")) && (await p.getAttribute('[data-window="chatgpt"]', "href")) === "https://chatgpt.com/plugins", "without scripts the link can be selected and a logo leads to its assistant");
   await c.close();
 }
 
-// What Browse costs to open (AC-09a, AC-09b).
+// What Browse costs to open.
 async function weigh(b) {
   const c = await b.newContext(), p = await c.newPage(), asked = []; p.on("request", (r) => !/favicon/.test(r.url()) && asked.push(r.url()));
   const page = await p.goto(at("/browse/"), { waitUntil: "networkidle" }), bytes = (await page.request().sizes()).responseBodySize;
@@ -183,11 +196,12 @@ async function weigh(b) {
 }
 
 (async () => {
+  ({ copy, fill } = await import("./lib/copy.mjs"));
   await new Promise((ok) => server.listen(0, "127.0.0.1", ok));
   const count = files(), b = await chromium.launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));
   jobs.push(...names.flatMap((name) => [1280, 640].map((width) => ({ scheme: "light", width, name, big: true })))); // the reader has doubled their text size
-  const work = [() => visit(b, 1280), () => visit(b, 390), () => later(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
+  const work = [() => visit(1280), () => visit(390), () => later(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, async () => { for (let job; (job = work.shift()); ) await job().catch((e) => problems.push(`stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`)); }));
   await b.close(); server.close();
   console.log(`${count} files, ${views} views, ${stops} tab stops, ${steps} actions. ${weight}`);

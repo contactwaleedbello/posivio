@@ -13,7 +13,7 @@ export const formatDate = (day) =>
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
-const place = ["global", "africa", "thematic", "country", "unknown"]; // also the order called Recommended
+const place = ["global", "africa", "thematic", "country", "unknown"];
 const wrongWith = (o) =>
   !isText(o.id) || !/^[a-z0-9-]+$/.test(o.id) ? "an id that cannot be used in a web address"
   : !isText(o.title) ? "no title"
@@ -66,25 +66,14 @@ export function checkOf(o) {
   return { by: "nobody" };
 }
 
-// The order called Recommended: global, Africa, thematic, country, unknown, then the closest deadline.
+// Global first, then Africa, thematic, country and unknown. Within each, the closest deadline.
 const end = (o) => o.deadline ?? "9999-12-31";
 const recommended = (a, b) => place.indexOf(a.scope) - place.indexOf(b.scope) || end(a).localeCompare(end(b)) || a.title.localeCompare(b.title);
 export const open = all.filter((o) => !isClosed(o)).sort(recommended);
 export const inOrder = [...open, ...all.filter(isClosed).sort(recommended)];
 
-// The line under the search counts the listings that matched on the day of the latest check.
-export const matched = (o) => checkOf(o).by === "system";
-export const latestCheck = all.filter(matched).map((o) => o.official_check.date).sort().at(-1);
-
-// New: matched, with an amount, opened last, and no funder twice. A few spare ones follow, so a card can be replaced once its deadline passes.
-const SPARE = 9;
-export const newest = open
-  .filter((o) => matched(o) && isDay(o.official_check.opened) && o.official_check.opened <= today && o.funding_amount)
-  .sort((a, b) => b.official_check.opened.localeCompare(a.official_check.opened))
-  .filter((o, i, list) => list.findIndex((x) => x.organization === o.organization) === i)
-  .slice(0, SPARE);
-
-export const sameType = (o) => open.filter((x) => x.type === o.type && x !== o && x.deadline).slice(0, SPARE);
+// For the homepage: worldwide, with an amount and a deadline ahead. It shows 3, and the rest fill in as deadlines pass.
+export const picks = open.filter((o) => o.scope === "global" && isDay(o.deadline) && isText(o.funding_amount)).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 12);
 
 /** The words a search looks in. */
 export const searchText = (o, ...labels) =>

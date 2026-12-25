@@ -63,12 +63,12 @@ Double-click the `.mcpb` file, or add it via Claude Desktop → Settings → Ext
 
 See [`docs/install.md`](docs/install.md) for per-platform instructions.
 
-### Website (home, install, browse)
+### Website (home, browse)
 
-`website/` is a static Next.js export: a homepage, install steps for each AI client, a
-searchable register and a page for every listing. Each finished page is one file that
-loads nothing else. Its styles come from `project/design/system/`, its words from there
-and from `project/product/`, and its counts from the dataset, so build it
+`website/` is a static Next.js export: a homepage where each assistant's logo opens its
+install step, a searchable register and a page for every listing. Each finished page is
+one file that loads nothing else. All its words are in `website/lib/copy.mjs`, its colours
+come from `project/design/system/tokens.css` and its counts from the dataset, so build it
 again whenever any of those change.
 
 ```bash

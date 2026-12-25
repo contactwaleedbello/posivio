@@ -7,17 +7,16 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, test } from "node:test";
+import { copy, fill } from "../lib/copy.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url)), json = (file) => JSON.parse(readFileSync(join(repo, file), "utf8"));
-const words = Object.fromEntries(["project/product/experience.json", "project/design/system/copy.json", "project/product/added-words.json"].flatMap((file) => json(file).copy.map((c) => [c.id, c.text])));
-const say = (id, values = {}) => words[id].replace(/\{(\w+)\}/g, (_, name) => values[name]);
 const plain = (html) => html.replace(/<(style|script)[\s\S]*?<\/\1>/g, " ").replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ");
 
 async function build(change, use) {
   const dir = mkdtempSync(join(tmpdir(), "posivio-site-"));
   try {
-    for (const part of ["data", "server/src", "project/product", "project/design/system", "website"]) cpSync(join(repo, part), join(dir, part), { recursive: true, verbatimSymlinks: true, filter: (f) => !/website\/(out|\.next)$/.test(f) });
-    const file = join(dir, "data/opportunities.json"), data = JSON.parse(readFileSync(file, "utf8")), text = change(data, dir);
+    for (const part of ["data", "project/design/system", "website"]) cpSync(join(repo, part), join(dir, part), { recursive: true, verbatimSymlinks: true, filter: (f) => !/website\/(out|\.next)$/.test(f) });
+    const file = join(dir, "data/opportunities.json"), data = JSON.parse(readFileSync(file, "utf8")), text = change(data);
     writeFileSync(file, typeof text === "string" ? text : JSON.stringify(data));
     const result = await new Promise((done) => execFile("npm", ["run", "build"], { cwd: join(dir, "website"), maxBuffer: 1e8 }, (error, out, err) => done({ failed: !!error, log: out + err })));
     return use({ ...result, read: (page) => readFileSync(join(dir, "website/out", page, "index.html"), "utf8"), has: (page) => existsSync(join(dir, "website/out", page)) });
@@ -34,7 +33,6 @@ describe("the build", { concurrency: 3 }, () => {
     ["has an id that is not safe in an address", (d) => { d.opportunities[3].id = "../up"; }, /an id that cannot be used/],
     ["has the same id twice", (d) => { d.opportunities[3].id = d.opportunities[4].id; }, /two listings with the id/],
     ["has a type nobody has named", (d) => { d.opportunities[3].type = "prize"; }, /a type the site does not know/],
-    ["comes with no countable tools", (d, dir) => { writeFileSync(join(dir, "server/src/read-tools.ts"), ""); }, /toolCount could not be counted/],
   ]) test(`stops with a clear reason when the data ${what}`, () => build(change, (r) => { assert.ok(r.failed, "the build passed"); assert.match(r.log, reason); }));
 
   test("shows unusual listings honestly", () => {
@@ -42,7 +40,7 @@ describe("the build", { concurrency: 3 }, () => {
     const review = { reviewer: "A", date: today, source: "https://example.org/", fields: ["funding_amount", "deadline", "eligibility"] };
     const extra = {
       checked: { review }, "odd-check": { review: { ...review, source: "x" } }, rolling: { deadline: null, rolling: true }, damaged: { deadline: "soon", funding_amount: { a: 1 } },
-      "closed-early": { status: "closed" }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
+      "closed-early": { status: "closed" }, upcoming: { status: "upcoming" }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
       codes: { title: 'Odd &ndash; <img src=x onerror="hit()"> &amp; co', description: `Kept. [Read More] The post ${"A long title ".repeat(20)}first appeared on Example Feed.` }, private: { added_by: "local-mcp-user" },
     };
     return build((d) => {
@@ -51,17 +49,17 @@ describe("the build", { concurrency: 3 }, () => {
       d.opportunities.push(...Object.entries(extra).map(([id, more]) => ({ ...blank, id: `x-${id}`, title: `Example ${id}`, ...more })));
     }, (r) => {
       assert.ok(!r.failed, r.log.slice(-900));
-      const record = (id) => plain(r.read(`opportunity/x-${id}`)), browse = r.read("browse"), row = (id) => plain(browse.split("<tr ").find((x) => x.includes(`href="/opportunity/x-${id}/"`)).replace(/^[^>]*>/, ""));
-      const day = new Date(today).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
+      const record = (id) => plain(r.read(`opportunity/x-${id}`)), browse = r.read("browse"), row = (id) => plain(browse.split('<li class="row"').find((x) => x.includes(`href="/opportunity/x-${id}/"`)).replace(/^[^>]*>/, ""));
+      const date = new Date(today).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
       for (const [id, inRow, inRecord = inRow] of [
-        ["checked", [say("K-158", { checkedDate: day })], [say("K-19", { checkedDate: day }).split(". ")[0]]], ["odd-check", [words["K-16"]]], ["rolling", [words["K-154"], words["K-155"]], [words["K-154"], words["K-180"]]], ["damaged", [words["K-156"]]],
-        ["closed-early", [words["K-175"]], [words["K-173"], words["K-175"]]], ["unclear", [words["N-01"], words["K-157"]]], ["region", ["Two regions"]], ["total", [words["N-02"]]], ["codes", ['Odd – <img src=x onerror="hit()"> & co', "Kept."]],
+        ["checked", [fill(copy.checked, { date })], [fill(copy.checkedByPerson, { date })]], ["odd-check", [], [copy.unchecked]], ["rolling", [copy.rolling]], ["damaged", [copy.unclear]], ["closed-early", [copy.closed]],
+        ["upcoming", [], [copy.upcoming]], ["region", [], ["Where Two regions"]], ["total", ["~$9,000 in total (estimated)"]], ["codes", ['Odd – <img src=x onerror="hit()"> & co'], ["Kept."]],
       ]) { for (const want of inRow) assert.ok(row(id).includes(want), `the ${id} row lacks "${want}": ${row(id)}`); for (const want of inRecord) assert.ok(record(id).includes(want), `the ${id} page lacks "${want}"`); }
-      assert.ok(!row("total").includes(words["K-146"]) && row("closed-early").includes(words["K-146"]), "only an estimated total has its own caption");
-      assert.ok(!row("region").includes(words["N-01"]), "a listing that names its region has a clear scope");
+      for (const id of ["odd-check", "rolling", "damaged"]) assert.ok(!/Checked|matched the official/.test(row(id) + record(id)), `${id} must not look checked`);
+      assert.ok(!record("unclear").includes(` ${copy.where} `) && !record("checked").includes(copy.upcoming), "a page says only what its listing says");
       for (const text of [row("codes"), record("codes")]) assert.ok(!/Read More|Example Feed/.test(text), "a collection source is named");
-      const total = json("data/opportunities.json").opportunities.length + Object.keys(extra).length - 1; // every new listing but the private one
-      assert.ok(plain(r.read("")).includes(`It already knows ${total} opportunities.`), "the homepage must count the listings");
+      const total = json("data/opportunities.json").opportunities.filter((o) => o.status !== "closed" && !(o.deadline && o.deadline < today)).length + Object.keys(extra).length - 2; // all but the private one and the closed one
+      assert.ok(plain(r.read("")).includes(copy.lede.join(total)), `the homepage must count the ${total} listings that have not closed`);
       assert.ok(!browse.includes("<img src=x"), "a title was read as code");
       assert.ok(!browse.includes("Example private") && !r.has("opportunity/x-private"), "a private listing was published");
     });

@@ -112,12 +112,12 @@ app.post("/mcp", bearerAuth, async (req, res) => {
   }
 });
 
-// Someone who opens the link in a browser gets the steps to install it. Only browsers ask for
+// Someone who opens the link in a browser gets the homepage, which shows how to add it. Only browsers ask for
 // "text/html" by name: a connector asks for "text/event-stream" here, and needs the 405 below.
 app.get("/mcp", (req, res, next) => {
   res.vary("Accept");
   if (!hasWebsite || !/\btext\/html\b/i.test(req.headers.accept ?? "")) return next();
-  res.set("Cache-Control", "no-store").redirect(302, "/install/");
+  res.set("Cache-Control", "no-store").redirect(302, "/");
 });
 
 app.all("/mcp", (_req, res) => {
@@ -127,7 +127,11 @@ app.all("/mcp", (_req, res) => {
 // --- Website -----------------------------------------------------------------
 // Comes last, so it can never take an address that the connector uses. Without a
 // built website (`npm run build` in website/) the server still runs, as an API only.
-if (hasWebsite) app.use(serveWebsite(websitePath));
+if (hasWebsite) {
+  // The install steps moved to the homepage. A browser keeps "#chatgpt", which opens that assistant's window there.
+  app.get("/install", (_req, res) => res.redirect(301, "/"));
+  app.use(serveWebsite(websitePath));
+}
 
 app.get("/", (_req, res) => {
   res.json({

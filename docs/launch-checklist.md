@@ -10,9 +10,9 @@ Each later change needs a new deploy. One deploy updates the website, the connec
 
 ## 2. Try the install steps
 
-The install page tells people how to add Posivio to each assistant. Nobody has followed these steps on a real account. Do this before launch, because a wrong step here loses the visitor.
+On the homepage, each logo opens a window that says how to add Posivio to that assistant. Nobody has followed these steps on a real account. Do this before launch, because a wrong step here loses the visitor.
 
-For each assistant, follow the steps on the install page exactly as written. Then ask: **"Find leadership fellowships and tell me when they close."**
+For each assistant, click its logo and do exactly what the window says. Then ask: **"Find leadership fellowships and tell me when they close."**
 
 It works if:
 
@@ -22,10 +22,10 @@ It works if:
 
 | Assistant | What to check | Result | Steps that did not match the screen |
 |---|---|---|---|
-| ChatGPT | Which plans allow it today, and the name of the settings section | | |
-| Gemini | That Connected Apps accepts the link | | |
-| Cursor | That it asks you to sign in after the restart | | |
-| Claude (web or desktop app) | That the connector shows 3 tools | On 25 December 2026, a Claude Code session answered through the owner's Claude account. Still to try: a normal chat, and adding it for the first time | |
+| ChatGPT | That the button opens the Plugins page, that + shows "Add custom MCP server", and which plans allow it | | |
+| Gemini | That Settings has Connected Apps, and that it accepts the link | | |
+| Cursor | That the button opens Cursor with the link filled in | | |
+| Claude | That the button opens Claude with the link filled in, and that the connector shows 3 tools | On 25 December 2026, a Claude Code session answered through the owner's Claude account. Still to try: a normal chat, and adding it for the first time | |
 | Claude Code | That `/mcp` signs in | | |
 | Claude Desktop extension | That it installs and shows 6 tools. Use the new file from step 3 | | |
 
