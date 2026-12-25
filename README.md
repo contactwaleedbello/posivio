@@ -63,10 +63,10 @@ Double-click the `.mcpb` file, or add it via Claude Desktop → Settings → Ext
 
 See [`docs/install.md`](docs/install.md) for per-platform instructions.
 
-### Website (home, browse)
+### Website (home, search)
 
 `website/` is a static Next.js export: a homepage where each assistant's logo opens its
-install step, a searchable register and a page for every listing. Each finished page is
+install step, a search page and a page for every listing. Each finished page is
 one file that loads nothing else. All its words are in `website/lib/copy.mjs`, its colours
 come from `project/design/system/tokens.css` and its counts from the dataset, so build it
 again whenever any of those change.

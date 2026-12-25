@@ -32,7 +32,7 @@ const server = http.createServer((q, s) => {
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
 
 // Every file, without a browser.
 function files() {
@@ -86,11 +86,11 @@ async function view(b, { scheme, width, name, big }) {
     return [...new Set(bad)];
   }, scheme === "dark")) problems.push(`${id}: ${x}`);
   if (!big && !windowed && scheme === "light" && (width === 1280 || width === 390)) { // every control can be reached and shows the ring
-    await p.evaluate(() => { document.activeElement.blur(); scrollTo(0, 0); });
+    await p.evaluate(() => { document.body.tabIndex = -1; document.body.focus(); document.body.removeAttribute("tabindex"); scrollTo(0, 0); });
     const n = await p.evaluate(() => [...document.querySelectorAll('a[href], button, input, summary, [tabindex="0"]')].filter((e) => e.checkVisibility()).length);
     for (let i = 0; i < n; i++) {
       await p.keyboard.press("Tab"); stops++;
-      const f = await p.evaluate(() => { const e = document.activeElement, s = getComputedStyle(e), r = e.getBoundingClientRect(); return { n: e.textContent.trim().slice(0, 30) || e.type, ok: s.outlineStyle === "solid" && parseFloat(s.outlineWidth) === 3 && r.width > 1 && r.bottom > 0 && r.top < innerHeight }; });
+      const f = await p.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), s = getComputedStyle(e, e.closest(".card") ? "::after" : null); return { n: e.textContent.trim().slice(0, 30) || e.type, ok: s.outlineStyle === "solid" && parseFloat(s.outlineWidth) === 3 && r.width > 1 && r.bottom > 0 && r.top < innerHeight }; });
       if (!f.ok) problems.push(`${id}: no visible ring on ${f.n}`);
     }
   }
@@ -109,19 +109,25 @@ async function visit(width) {
   const find = async (t) => { await p.fill("#q", t); await p.keyboard.press("Enter"); }, rows = "#results li", count = (n) => (n === 1 ? copy.countOne : fill(copy.countOpen, { n }));
   const holds = (o, t) => [o.type, o.title, o.organization, o.description, o.country, o.region, o.category, { global: "global", africa: "africa" }[o.scope], ...o.theme, ...o.eligibility].some((v) => new RegExp(`(^|[^\\p{L}\\p{N}])${t}`, "iu").test(v ?? ""));
 
-  // Browse.
-  await p.goto(at("/browse/")); await is("arrival shows the first 30 of every listing that has not closed", ([rows, n]) => see(rows) === 30 && said() === n, [rows, count(live())]);
-  await find("Education"); await is("a search shows every match and counts it", ([n, at]) => said() === n && location.search === at, [count(listings.filter((o) => !shut(o) && holds(o, "education")).length), "?q=Education"]);
-  await p.click("#closed"); await is("closed listings come in when asked for, last, and say so", ([rows, n]) => { const r = [...document.querySelectorAll(rows)].slice(0, n), first = r.findIndex((x) => x.dataset.closed); return first > 0 && r.slice(first).length > 0 && r.slice(first).every((x) => x.dataset.closed && /Closed/.test(x.textContent)) && see("#closed") === 0 && document.activeElement.id === "count"; }, [rows, listings.filter((o) => holds(o, "education")).length]);
+  // Search. Results appear while someone types, so typing is all these do.
+  const matching = (t) => listings.filter((o) => !shut(o) && holds(o, t)).length, start = () => see(".card") === 3 && see("#results li") === 0 && said() === "" && see("#more") === 0;
+  await p.goto(at("/browse/")); await is("arrival shows a search and three new listings, and no list", start); await is("the cards are open, from three funders, and matched their official page", (good) => { const c = [...document.querySelectorAll(".card")].filter((e) => e.checkVisibility()); return c.every((e) => good.includes(e.querySelector("a").textContent)) && new Set(c.map((e) => e.querySelector("p").textContent)).size === 3; }, listings.filter((o) => o.official_check && !shut(o)).map((o) => o.title));
+  if (width > 1000) await is("the search is ready to type in", () => document.activeElement.id === "q");
+  await p.click("#q"); await p.keyboard.type("e"); await p.waitForTimeout(200); await is("one letter changes nothing", start);
+  await p.keyboard.type("ducation", { delay: 15 }); await is("typing shows every match and counts it", ([n, rows]) => said() === n && location.search === "?q=education" && see(".card") === 0 && see(rows) === 10 && document.activeElement.id === "q", [count(matching("education")), rows]);
+  await p.goBack(); await is("Back returns to the start", start); await p.goForward(); await is("and Forward to the search", (n) => said() === n, count(matching("education")));
+  await p.click("#clear"); await is("the clear button empties it and is ready to type in", () => document.activeElement.id === "q" && see("#clear") === 0 && location.search === ""); await is("and shows the cards again", start);
   for (const [t, type] of [["fellowships", "fellowship"], ["grants", "grant"], ["Seminars", "seminar"], ["events", "event"]]) { await find(t); await is(`"${t}" finds every ${type}`, ([rows, type, n]) => [...document.querySelectorAll(rows)].slice(0, parseInt(said())).filter((r) => r.dataset.type === type).length === n, [rows, type, listings.filter((o) => o.type === type && !shut(o)).length]); }
   await find("ngo"); await is("a search matches the start of words only", (rows) => parseInt(said()) > 0 && [...document.querySelectorAll(rows)].slice(0, parseInt(said())).every((r) => /\bngo/.test(r.dataset.text)), rows);
-  await find("grants"); await p.click("#more"); await is("more adds 30 and focuses the first of them", (rows) => see(rows) === 60 && [...document.querySelectorAll(rows)].indexOf(document.activeElement.closest("li")) === 30, rows);
-  await p.click(`${rows} >> nth=2 >> a`); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", (rows) => document.querySelector("#q").value === "grants" && see(rows) >= 30, rows);
-  await find("volcano"); await is("no match names the search and says what to try", ([rows, text]) => said() === text && see(rows) === 0 && see("#more") === 0 && see("#closed") === 0, [rows, fill(copy.countNothing, { term: "volcano" })]);
-  await p.goBack(); await is("Back returns to the search before", (rows) => document.querySelector("#q").value === "grants" && see(rows) === 30, rows);
+  for (const [t, country] of [["UK", "United Kingdom"], ["USA", "United States"], ["Nigerian", "Nigeria"]]) { await find(t); await is(`"${t}" finds every listing for ${country}`, ([rows, titles]) => { const r = [...document.querySelectorAll(rows)].slice(0, parseInt(said())).map((x) => x.querySelector("a").textContent); return titles.length > 0 && titles.every((x) => r.includes(x)); }, [rows, listings.filter((o) => o.country === country && !shut(o)).map((o) => o.title)]); }
+  await find("grants for education in the UK"); const small = await p.textContent("#count"); await find("grants education UK"); await is("small words do not narrow a search", (was) => said() === was, small);
+  await find("grants"); await p.click("#more"); await is("more adds 10 and focuses the first of them", (rows) => see(rows) === 20 && [...document.querySelectorAll(rows)].indexOf(document.activeElement.closest("li")) === 10, rows);
+  await p.click(`${rows} >> nth=2 >> a`); await p.waitForURL(/opportunity/); await p.goBack(); await is("Back from a listing returns to the same search", (rows) => document.querySelector("#q").value === "grants" && see(rows) >= 10, rows);
+  const none = "volcano"; await find(none); await is("no match names the search and says what to try", ([rows, text]) => said() === text && see(rows) === 0 && see("#more") === 0 && see(".card") === 0, [rows, fill(copy.countNothing, { term: none })]);
+  await find("women volcano"); await is("a search that nothing fully matches offers the closest and says so", ([rows, text]) => said() === text && see(rows) > 0 && /\bwomen/.test(document.querySelector(rows).dataset.text), [rows, fill(copy.countClosest, { term: "women volcano" })]);
   await find('<img src=x onerror="window.hit=1">'); await is("typed text is shown as text", () => !window.hit && !document.querySelector("#count img") && /<img/.test(said()));
-  await find(old.title); await is("a search that only a closed listing matches shows it and says so", ([rows, text]) => said() === text && see(rows) > 0, [rows, fill(copy.countNone, { term: old.title })]);
-  await find("  "); await is("an empty search shows everything again", (n) => said() === n && location.search === "", count(live()));
+  await find(old.title); await is("a search that only a closed listing matches shows it and says so", ([rows, text]) => said() === text && see(rows) > 0 && [...document.querySelectorAll(rows)].filter((r) => r.checkVisibility()).every((r) => /Closed/.test(r.textContent)), [rows, fill(copy.countNone, { term: old.title })]);
+  await find("  "); await is("an empty search returns to the start", start);
 
   // Home: the link, then the logos.
   const main = ".hero [data-copy]", home = () => p.goto(at("/")), label = (s, text) => p.waitForFunction(([s, text]) => document.querySelector(s).textContent === text, [s, text], { timeout: 4000 }).catch(() => problems.push(`visitor ${width}: ${s} never says ${text}`));
@@ -148,9 +154,9 @@ async function visit(width) {
   }
   await p.goto(at("/#gemini")); await is("an address can open a window", () => document.querySelector("#gemini").open); await p.mouse.click(5, 5); await is("a click beside the window closes it and clears the address", () => !document.querySelector("dialog[open]") && location.hash === "");
   await p.click('[data-window="gemini"]'); await p.click("#gemini h2"); await is("a click inside keeps it open", () => document.querySelector("#gemini").open); await p.keyboard.press("Escape");
-  await p.click('.head a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to every listing", (n) => said() === n, count(live()));
+  await p.click('.head a[href="/browse/"]'); await p.waitForURL(/browse/); await is("the homepage leads to the search", start);
   if (process.env.SITE) for (const [from, open] of [["/mcp", null], ["/install/#chatgpt", "chatgpt"]]) { await p.goto(at(from)); await is(`${from} opens the homepage`, (open) => location.pathname === "/" && (document.querySelector("dialog[open]")?.id ?? null) === open, open); } // only the real server does this
-  const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404"); await is("and leads back to Browse", (text) => document.querySelector("h1").textContent === text && see('main a[href="/browse/"]') === 1, copy.missing);
+  const [answer] = await Promise.all([p.waitForResponse(/no-such/), p.goto(at("/opportunity/no-such-listing/"))]); expect(answer.status() === 404, "an unknown listing is a 404"); await is("and leads back to the search", (text) => document.querySelector("h1").textContent === text && see('main a[href="/browse/"]') === 1, copy.missing);
   await b.close();
 }
 
@@ -175,7 +181,8 @@ async function later(b) {
     const day = after(days), n = live(day); await go(day, "/");
     const r = await p.evaluate(() => ({ rows: [...document.querySelectorAll("[data-show] li")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until), counts: [...document.querySelectorAll("[data-count]")].map((e) => +e.textContent) }));
     expect(r.rows.length === 3 && r.rows.every((d) => d >= day) && r.counts.every((x) => x === n), `in ${days} days the homepage is still right: ${JSON.stringify(r)}, not ${n}`);
-    await go(day, "/browse/"); expect((await p.textContent("#count")) === fill(copy.countOpen, { n }), `in ${days} days Browse counts ${n}`);
+    await go(day, "/browse/"); const cards = await p.evaluate(() => [...document.querySelectorAll(".card")].filter((e) => e.checkVisibility()).map((e) => e.dataset.until ?? "9999")); expect(cards.length === 3 && cards.every((d) => d >= day), `in ${days} days the cards are still open: ${cards}`);
+    const grants = listings.filter((o) => !shut(o, day) && o.type === "seminar").length; await go(day, "/browse/?q=seminar"); expect((await p.evaluate(() => [...document.querySelectorAll("#results li")].filter((r) => r.dataset.type === "seminar" && !r.dataset.closed && !r.hidden).length)) === Math.min(grants, 10), `in ${days} days a search leaves out what has closed`);
   }
   await c.close();
 }

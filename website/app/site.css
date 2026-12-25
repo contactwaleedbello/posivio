@@ -81,11 +81,28 @@ dialog > .button + .quiet { margin-top: 16px; }
 .row p { font-variant-numeric: tabular-nums; }
 .row p .quiet, dd .quiet { display: block; }
 
-/* Browse */
-.search { display: flex; gap: 8px; margin-block: 32px 48px; }
-.search input { flex: 1; min-width: 0; min-height: 56px; padding: 8px 20px; font-size: 1.125rem; background: var(--bg); border: 1px solid var(--rule); border-radius: 10px; appearance: none; }
+/* Search */
+.search { position: relative; margin-block: 32px 56px; }
+.search svg { position: absolute; left: 22px; top: 50%; width: 22px; height: 22px; margin-top: -11px; color: var(--muted); pointer-events: none; }
+.search input { width: 100%; min-height: 64px; padding: 8px 60px 8px 58px; font-size: 1.25rem; background: var(--bg); border: 1px solid var(--rule); border-radius: 16px; appearance: none; transition: border-color 0.15s, box-shadow 0.15s; }
+.search input:hover { border-color: var(--ink); }
+.search input:focus-visible { outline-offset: -1px; }
+.search input::-webkit-search-cancel-button { display: none; }
+.search .close { top: 12px; }
 .search input::placeholder { color: var(--muted); opacity: 1; }
 #more { margin-top: 24px; }
+[data-view="start"] .results, [data-view="results"] .start { display: none; }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
+.card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 24px; background: var(--bg-2); border-radius: 16px; }
+.card a { font-weight: 600; color: var(--ink); text-decoration: none; }
+.card a::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.card a:focus-visible { outline: none; }
+.card a:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 2px; }
+.card:hover a { text-decoration: underline; }
+.card p { font-variant-numeric: tabular-nums; }
+.card a + p { margin-bottom: auto; }
+.card a + p + p { margin-top: 20px; }
+.card .quiet { display: block; }
 
 /* One listing */
 article { max-width: 700px; }
@@ -109,10 +126,16 @@ article li + li { margin-top: 8px; }
   .hero .button { flex: 1 0 100%; }
   .row { grid-template-columns: minmax(0, 1fr) auto; }
   .row div { grid-column: 1 / -1; }
+  .cards { grid-template-columns: 1fr; }
+  .search { margin-block: 24px 40px; }
+  .search input { min-height: 56px; padding-left: 50px; font-size: 1.125rem; }
+  .search svg { left: 18px; }
+  .search .close { top: 8px; right: 8px; }
   .row > p:last-child { text-align: right; }
 }
 @media (max-width: 440px) { dialog { padding-inline: 20px; } dialog .copy code { padding-inline: 10px; letter-spacing: -0.03em; } dialog .copy .button { padding-inline: 12px; } }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: arrive 0.18s ease-out; } @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } }
 /* Without scripts nothing can search or copy, so the page shows the link and every listing. */
-@media (scripting: none) { .search, [data-browse] .head, .copy .button, [data-day] { display: none !important; } }
+@media (scripting: none) { [data-view="start"] .results { display: block; } }
+@media (scripting: none) { .search, #count, .copy .button, [data-day] { display: none !important; } }
 @media (forced-colors: active) { dialog, .copy code { border: 1px solid CanvasText; } }

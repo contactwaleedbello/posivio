@@ -1,23 +1,29 @@
-import { Row } from "../../components/listing";
+import { Card, Row } from "../../components/listing";
 import { Header, Main } from "../../components/parts";
-import { copy, fill } from "../../lib/copy.mjs";
-import { inOrder, open } from "../../lib/register";
+import { copy } from "../../lib/copy.mjs";
+import { inOrder, newest, open } from "../../lib/register";
 
-export const metadata = { title: copy.browseTitle, description: copy.lede.join(open.length) };
+export const metadata = { title: copy.searchTitle, description: copy.lede.join(open.length) };
 
-export default function BrowsePage() {
+export default function SearchPage() {
   return (
     <>
-      <Header browsing />
-      <Main data-browse>
-        <h1>{copy.browseHeading}</h1>
+      <Header searching />
+      <Main data-view="start" suppressHydrationWarning>
+        {/* Choose what to show before anything is drawn: a few new listings, or results. */}
+        <script data-site="" dangerouslySetInnerHTML={{ __html: 'if (location.search) document.currentScript.parentElement.dataset.view = "results";' }} />
+        <h1>{copy.searchHeading}</h1>
         <form className="search" role="search" action="/browse/">
-          <input id="q" name="q" type="search" aria-label={copy.searchLabel} placeholder={copy.searchHint} />
-          <button className="button filled">{copy.search}</button>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m16 16 5 5" /></svg>
+          <input id="q" name="q" type="search" enterKeyHint="search" autoComplete="off" aria-label={copy.searchLabel} placeholder={copy.searchHint} />
+          <button className="close" id="clear" type="button" aria-label={copy.clear} hidden><span aria-hidden="true">×</span></button>
         </form>
-        <div className="head"><p id="count" role="status" tabIndex={-1}>{fill(copy.countOpen, { n: open.length })}</p><button className="plain" id="closed" type="button" hidden /></div>
-        <ul className="rows" role="list" id="results">{inOrder.map((o) => <Row key={o.id} o={o} search />)}</ul>
-        <button className="button" id="more" type="button" hidden>{copy.more}</button>
+        <p id="count" role="status" />
+        <section className="start"><h2>{copy.fresh}</h2><ul className="cards" role="list" data-show="3">{newest.map((o, i) => <Card key={o.id} o={o} hidden={i > 2} />)}</ul></section>
+        <div className="results">
+          <ul className="rows" role="list" id="results">{inOrder.map((o) => <Row key={o.id} o={o} search />)}</ul>
+          <button className="button" id="more" type="button" hidden>{copy.more}</button>
+        </div>
       </Main>
     </>
   );

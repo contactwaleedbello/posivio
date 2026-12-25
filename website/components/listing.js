@@ -21,6 +21,19 @@ export function deadlineOf(o) {
   return { value, day: o.deadline, note: days === 0 ? copy.closesToday : days === 1 ? copy.oneDay : fill(copy.days, { n: days }) };
 }
 
+/** One of the few that the search page shows before a search. */
+export function Card({ o, hidden }) {
+  const deadline = deadlineOf(o);
+  return (
+    <li className="card" data-until={o.deadline ?? undefined} hidden={hidden}>
+      <a href={`/opportunity/${o.id}/`}>{o.title}</a>
+      <p className="quiet">{o.organization}</p>
+      <p>{amountOf(o).value}</p>
+      <p>{deadline.value}{deadline.note && <span className="quiet" data-day={deadline.day}>{deadline.note}</span>}</p>
+    </li>
+  );
+}
+
 export function Row({ o, search, hidden }) {
   const amount = amountOf(o), deadline = deadlineOf(o), { date } = checkOf(o);
   const find = search && { "data-type": o.type, "data-closed": isClosed(o) ? "1" : undefined, "data-text": searchText(o, TYPES[o.type], o.scope !== "unknown" && placeOf(o)) };

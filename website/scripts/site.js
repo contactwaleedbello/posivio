@@ -38,34 +38,45 @@ for (const a of $$("[data-carry]")) a.addEventListener("click", () => copyFrom($
 const named = () => location.hash.length > 1 && show(location.hash.slice(1));
 addEventListener("hashchange", named); named();
 
-// Browse: every open listing, narrowed by a search.
+// Search: results appear while someone types. Before that, the page shows only a few new listings.
 const results = $("#results");
 if (results) {
-  const q = $("#q"), rows = $$("li", results), count = $("#count"), more = $("#more"), toggle = $("#closed"), STEP = 30;
+  const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = $$("li", results), count = $("#count"), more = $("#more"), STEP = 10;
   const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
   const text = new Map(rows.map((r) => [r, plain(r.dataset.text)])), title = new Map(rows.map((r) => [r, plain(`${r.dataset.type} ${$("a", r).textContent}`)])), order = new Map(rows.map((r, i) => [r, i]));
+  const small = new Set("a an and any are at by can do find for from i in is me my of on or that the to want what who with".split(" "));
   for (const r of rows) if (past(r.dataset.until)) r.dataset.closed = "1";
-  let shown = STEP, withClosed = false;
+  let shown = STEP, timer;
+  // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant", and "Nigerian" finds "Nigeria".
+  const has = (t, w) => t.includes(` ${w}`) || (w.length > 3 && w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)) || (w.length > 5 && w.endsWith("an") && t.includes(` ${w.slice(0, -1)}`));
   const draw = () => {
-    // Each word typed must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant".
-    const term = q.value.trim(), terms = plain(term).split(" ").filter(Boolean);
-    const found = (t) => terms.every((w) => t.includes(` ${w}`) || (w.length > 3 && w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)));
-    const match = rows.filter((r) => found(text.get(r)) && (terms.length || !term)), open = match.filter((r) => !r.dataset.closed), closed = match.length - open.length;
-    const list = withClosed || !open.length ? match : open; // when everything that matches has closed, show it and say so
-    // Closed listings last. Then a match in the title before one in the small print.
-    const weight = new Map(list.map((r) => [r, (r.dataset.closed ? 1e6 : 0) + (found(title.get(r)) ? 0 : 1e4) + order.get(r)]));
-    list.sort((a, b) => weight.get(a) - weight.get(b));
+    const term = q.value.trim(), typed = plain(term).split(" ").filter(Boolean), kept = typed.filter((w) => !small.has(w)), terms = kept.length ? kept : typed;
+    const start = term.length < 2; // one letter matches too much to be useful
+    main.dataset.view = start ? "start" : "results"; clear.hidden = !q.value;
+    if (start) { count.textContent = ""; more.hidden = true; return; }
+    const hits = new Map(rows.map((r) => [r, terms.filter((w) => has(text.get(r), w)).length])), live = rows.filter((r) => !r.dataset.closed), best = Math.max(0, ...live.map((r) => hits.get(r)));
+    const whole = rows.filter((r) => terms.length && hits.get(r) === terms.length), open = whole.filter((r) => !r.dataset.closed);
+    // Every word first. Then listings that have closed, and say so. Then whatever matches the most words.
+    const list = open.length ? open : whole.length ? whole : best ? live.filter((r) => hits.get(r) === best) : [];
+    // A match in the title comes before one in the small print.
+    const weight = new Map(list.map((r) => [r, order.get(r) - 1e4 * terms.filter((w) => has(title.get(r), w)).length])); list.sort((a, b) => weight.get(a) - weight.get(b));
     for (const r of rows) r.hidden = true;
     list.forEach((r, i) => { r.hidden = i >= shown; }); results.prepend(...list);
-    count.textContent = fill(open.length === 1 ? words.countOne : open.length ? words.countOpen : match.length ? words.countNone : words.countNothing, { n: open.length, term });
-    toggle.hidden = !closed || list.length > open.length; toggle.textContent = fill(words.showClosed, { n: closed });
+    count.textContent = fill(open.length === 1 ? words.countOne : open.length ? words.countOpen : whole.length ? words.countNone : best ? words.countClosest : words.countNothing, { n: open.length, term });
     more.hidden = shown >= list.length;
   };
-  // The address holds the search, so it can be shared and Back works.
-  const read = () => { q.value = new URLSearchParams(location.search).get("q") ?? ""; shown = STEP; withClosed = false; draw(); };
-  q.form.addEventListener("submit", (e) => { e.preventDefault(); const term = q.value.trim(); history.pushState(null, "", term ? `?${new URLSearchParams({ q: term })}` : location.pathname); shown = STEP; withClosed = false; draw(); });
-  toggle.addEventListener("click", () => { withClosed = true; draw(); count.focus(); });
+  // The address holds the search, so it can be shared, and Back works.
+  const read = () => { q.value = new URLSearchParams(location.search).get("q") ?? ""; shown = STEP; draw(); };
+  const search = () => {
+    clearTimeout(timer); shown = STEP; draw();
+    const term = q.value.trim(), next = term.length < 2 ? location.pathname : `?${new URLSearchParams({ q: term })}`, was = new URLSearchParams(location.search).get("q");
+    if (next !== (location.search || location.pathname)) history[was ? "replaceState" : "pushState"](null, "", next);
+  };
+  q.addEventListener("input", () => { clear.hidden = !q.value; clearTimeout(timer); timer = setTimeout(search, 120); });
+  q.form.addEventListener("submit", (e) => { e.preventDefault(); search(); if (matchMedia("(pointer: coarse)").matches) q.blur(); }); // puts a phone's keyboard away
+  clear.addEventListener("click", () => { q.value = ""; search(); q.focus(); });
   more.addEventListener("click", () => { const next = shown; shown += STEP; draw(); $$("li", results)[next]?.querySelector("a").focus(); });
   addEventListener("popstate", read);
   read();
+  if (!q.value && matchMedia("(pointer: fine)").matches) q.focus();
 }

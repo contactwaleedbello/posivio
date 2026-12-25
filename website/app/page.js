@@ -21,7 +21,7 @@ export default function HomePage() {
         </section>
         <WorksWith />
         <section>
-          <div className="head"><h2>{copy.comingUp}</h2><a href="/browse/">{copy.browseAll[0]}<Count /></a></div>
+          <div className="head"><h2>{copy.comingUp}</h2><a href="/browse/">{copy.searchAll}<Count /></a></div>
           <ul className="rows" role="list" data-show="3">{picks.map((o, i) => <Row key={o.id} o={o} hidden={i > 2} />)}</ul>
         </section>
       </Main>

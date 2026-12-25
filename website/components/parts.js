@@ -1,9 +1,9 @@
 import { ENDPOINT, REPO, copy } from "../lib/copy.mjs";
 
-export const Header = ({ browsing }) => (
+export const Header = ({ searching }) => (
   <header className="wrap header">
     <a className="brand" href="/">{copy.brand}</a>
-    <nav aria-label="Main"><a href="/browse/" aria-current={browsing ? "page" : undefined}>{copy.browse}</a></nav>
+    <nav aria-label="Main"><a href="/browse/" aria-current={searching ? "page" : undefined}>{copy.search}</a></nav>
   </header>
 );
 

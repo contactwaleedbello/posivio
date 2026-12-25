@@ -75,9 +75,18 @@ export const inOrder = [...open, ...all.filter(isClosed).sort(recommended)];
 // For the homepage: worldwide, with an amount and a deadline ahead. It shows 3, and the rest fill in as deadlines pass.
 export const picks = open.filter((o) => o.scope === "global" && isDay(o.deadline) && isText(o.funding_amount)).sort((a, b) => a.deadline.localeCompare(b.deadline)).slice(0, 12);
 
+// The newest listings that matched their official page, one from each funder. The search page shows 3, and the rest fill in as deadlines pass.
+export const newest = open
+  .filter((o) => checkOf(o).by === "system" && isDay(o.official_check.opened) && o.official_check.opened <= today && isText(o.funding_amount))
+  .sort((a, b) => b.official_check.opened.localeCompare(a.official_check.opened))
+  .filter((o, i, list) => list.findIndex((x) => x.organization === o.organization) === i)
+  .slice(0, 12);
+
+// Other names that people type for a place.
+const ALSO = { "United Kingdom": "UK Britain", UK: "United Kingdom Britain", England: "UK", Scotland: "UK", Wales: "UK", "United States": "US USA America" };
 /** The words a search looks in. */
 export const searchText = (o, ...labels) =>
-  [...labels, o.title, o.organization, describe(o), o.country, o.region, o.category, ...o.theme, ...o.eligibility].filter(Boolean).join(" ").toLowerCase();
+  [...labels, ALSO[o.country], o.title, o.organization, describe(o), o.country, o.region, o.category, ...o.theme, ...o.eligibility].filter(Boolean).join(" ").toLowerCase();
 
 export function calendarUrl(o) {
   const next = new Date(Date.parse(o.deadline) + 86_400_000).toISOString().slice(0, 10);

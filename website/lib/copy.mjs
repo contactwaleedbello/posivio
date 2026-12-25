@@ -5,7 +5,6 @@ export const REPO = "https://github.com/contactwaleedbello/posivio";
 export const copy = {
   brand: "Posivio",
   skip: "Skip to content",
-  browse: "Browse",
   footer: "Check the funder's page before you apply.",
   source: "Source code",
 
@@ -15,7 +14,7 @@ export const copy = {
   lede: ["One free link gives it ", " grants, fellowships and more."],
   worksWith: "Works with",
   comingUp: "Coming up",
-  browseAll: ["Browse all ", ""],
+  searchAll: "Search all ",
 
   // Copy
   linkName: "Posivio link",
@@ -25,17 +24,19 @@ export const copy = {
   copied: "Copied",
   copyFailed: "Press Ctrl+C or ⌘C to copy.",
 
-  // Browse
-  browseTitle: "Browse funding · Posivio",
-  browseHeading: "Find funding",
+  // Search
+  searchTitle: "Find funding · Posivio",
+  searchHeading: "Find funding",
   searchLabel: "Search funding",
-  searchHint: "Health, Kenya, PhD",
+  searchHint: "Try health, Kenya or PhD",
+  clear: "Clear search",
+  fresh: "New",
   search: "Search",
   countOpen: "{n} listings",
   countOne: "1 listing",
   countNone: "Nothing open for “{term}”.",
+  countClosest: "Nothing matches all of “{term}”. These are the closest.",
   countNothing: "No matches for “{term}”. Try a single word, like health.",
-  showClosed: "Show {n} closed",
   more: "Show more",
 
   // Listings
