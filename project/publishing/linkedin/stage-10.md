@@ -1,6 +1,6 @@
 # Stage 10 — Final check
 
-**Status: checked on 2026-12-24 and 2026-12-25. Not yet approved by the owner, and not deployed.**
+**Status: approved by the owner on 2026-12-25.** Checked on 2026-12-24 and 2026-12-25. Not deployed.
 
 ## Objective
 Test the finished website and the connector against every written requirement, in a real browser and on the real server, before anyone is sent to them.
@@ -8,6 +8,10 @@ Test the finished website and the connector against every written requirement, i
 ## What was tested
 - **The launch version.** Branch `claude/clever-knuth-gb9wgx` combined with pull request 10, which puts the website on the same server as the connector. It was built and run here, not online.
 - **The live connector**, `https://posivio.fly.dev/mcp`, as it was on 2026-12-24. Reading only: every listing once, some wrong requests, and one burst of 20 searches.
+
+The approval covers the exact contents of this file. The code is not fixed in the same way: the version approved is the one in commit `7027cbe60d867bf0b31ef24869cfa0c7e0b113e8`. The approval does not merge, deploy or publish anything.
+
+The project's records describe no stage after this one, so none was started. What is left is in `docs/launch-checklist.md`.
 
 ## Decision the owner made
 **On phones, the "Copy link" button now comes before the introduction.** AC-17a and AC-17b say a visitor must see it without scrolling. It ended 661 pixels down, and an iPhone SE shows 553, a common Android phone 560 to 640. The owner chose on 2026-12-25 to move it up.
@@ -67,7 +71,7 @@ How the 49 were tested:
 - **C-03, size or authority as the first signal.** The headline leads with the number of listings, and Browse says how many match an official page. Nothing claims an authority the site does not have.
 - **C-04, warm or analytical.** Revision 2 of the design is warm in its headers and plain in its list.
 
-Both can be closed when the owner approves this stage.
+The owner closed both by approving this stage on 2026-12-25. `research/synthesis.md` still calls them unresolved, because it is part of what was approved in stage 03.
 
 ## Known gaps
 - **The install steps for ChatGPT, Gemini, Cursor and the Claude Desktop extension are untested on a real account.** The steps to do it are in `docs/launch-checklist.md`.
@@ -78,6 +82,10 @@ Both can be closed when the owner approves this stage.
 
 ## Gate report
 The original validation scripts are not in the repository. These are results of the tests above and a self-review.
+
+The four gate names in `state.json` are stand-ins: `requirements-check`, `site-browser-test`, `connector-test` and `live-data-comparison`. `requirements-check` is marked as passed because the owner accepted the 13 exceptions above. It does not mean that all 62 criteria pass.
+
+`state.json` stays at stage 10 with the status `in_progress`. The records do not say what a finished project should show there, so nothing was made up.
 
 ## LinkedIn draft
 
