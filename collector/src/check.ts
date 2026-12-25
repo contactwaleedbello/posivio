@@ -1,5 +1,7 @@
 import { pathToFileURL } from "node:url";
 import { loadDataset, saveDataset } from "./merge.js";
+import { fillGaps, ukReader, usReader, type Reader } from "./fit.js";
+import { stripHtml } from "./normalize.js";
 import { fundingAmount } from "./sources/grantsgov.js";
 import type { Opportunity } from "./types.js";
 import { today } from "./types.js";
@@ -7,7 +9,8 @@ import { today } from "./types.js";
 // Compares listings with the official page they link to, for the two government sites that
 // publish their facts as data. Our deadline and amount are set to the official ones, and the
 // date of the comparison is recorded in `official_check`. That is not a review: nobody has
-// read the page, and nothing here says who can apply.
+// read the page. Who can apply, where, and the subject are taken from the page too, but only to
+// fill gaps. They are never compared.
 
 export interface OfficialFacts {
   title: string;
@@ -16,10 +19,17 @@ export interface OfficialFacts {
   opened: string | null;
   // Why this record cannot confirm the listing, if it cannot.
   unsure?: string;
+  // Announced, but not open yet. Its dates are estimates.
+  forecast?: boolean;
+  reader: Reader;
 }
 
 const UK = "find-government-grants.service.gov.uk";
 const US = "www.grants.gov";
+const US_PAGE = `https://${US}/search-results-detail/`;
+const US_API = "https://api.grants.gov";
+// A feed that lists US grants from Grants.gov under their official names.
+const US_FEED = "https://grantsfornonprofits.org/feed.xml";
 
 const isMoney = (s: unknown): s is string => typeof s === "string" && /\d/.test(s);
 
@@ -29,6 +39,9 @@ export function ukClosingDay(stored: string | null | undefined): string | null {
   if (!m) return null;
   return m[2] === "00:00" ? new Date(Date.parse(m[1]) - 864e5).toISOString().slice(0, 10) : m[1];
 }
+
+// The page keeps its text as a tree of nodes.
+const plain = (node: any): string => (node?.value ?? (node?.content ?? []).map(plain).join(" "));
 
 export function ukFacts(html: string): OfficialFacts {
   const data = html.match(/<script id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/);
@@ -43,6 +56,7 @@ export function ukFacts(html: string): OfficialFacts {
     funding: isMoney(max) ? (isMoney(min) ? `${min} to ${max}` : `Up to ${max}`) : max === "Various" ? max : null,
     opened: f.grantApplicationOpenDate?.slice(0, 10) ?? null,
     unsure: deadline ? undefined : "no closing date",
+    reader: ukReader(f, `${f.grantShortDescription ?? ""} ${plain(f.grantEligibilityTab)}`),
   };
 }
 
@@ -61,6 +75,8 @@ export function usFacts(record: any): OfficialFacts {
     funding: fundingAmount(s?.awardCeiling, s?.estimatedFunding),
     opened: usDay(s?.postingDate),
     unsure: !s ? "a forecast, not open yet" : !deadline ? "no closing date" : /deadlines? var(?:y|ies)|earlier than/i.test(s.responseDateDesc ?? "") ? "the deadline varies" : undefined,
+    forecast: !s,
+    reader: usReader(record),
   };
 }
 
@@ -87,10 +103,13 @@ export type Outcome = { state: "matched" | "corrected" | "unsure"; note: string;
 
 export function applyFacts(o: Opportunity, facts: OfficialFacts, date: string): Outcome {
   const { official_check: _old, ...bare } = o;
-  const why = sameGrant(o.title, facts.title) ? facts.unsure : `the page is now about “${facts.title.trim()}”`;
-  if (why) return { state: "unsure", note: why, listing: bare };
+  const same = sameGrant(o.title, facts.title);
+  const why = same ? facts.unsure : `the page is now about “${facts.title.trim()}”`;
+  if (why && !same) return { state: "unsure", note: why, listing: bare };
+  const next = fillGaps(bare, facts.reader);
+  // A forecast's dates are estimates, so it has no deadline yet.
+  if (why) return { state: "unsure", note: why, listing: facts.forecast ? { ...next, status: "upcoming", deadline: null } : next };
   const changes: string[] = [];
-  const next: Opportunity = { ...bare };
   if (o.deadline !== facts.deadline) {
     changes.push(`deadline ${o.deadline} → ${facts.deadline}`);
     next.deadline = facts.deadline;
@@ -99,10 +118,30 @@ export function applyFacts(o: Opportunity, facts: OfficialFacts, date: string): 
     changes.push(`amount ${o.funding_amount} → ${facts.funding}`);
     next.funding_amount = facts.funding;
   }
-  if (next.deadline && next.deadline < date) next.status = "closed";
-  else if (o.status === "closed") next.status = "active";
+  next.status = next.deadline && next.deadline < date ? "closed" : facts.opened && facts.opened > date ? "upcoming" : "active";
   next.official_check = { date, source: o.application_link, fields: ["deadline", "funding_amount"], opened: facts.opened };
   return { state: changes.length ? "corrected" : "matched", note: changes.join("; "), listing: next };
+}
+
+async function askUs(call: string, body: unknown): Promise<any> {
+  const res = await fetch(`${US_API}/v1/api/${call}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return (await res.json())?.data;
+}
+
+const name = (t: string) => wordsIn(stripHtml(t)).join(" ");
+
+/** The one official record with exactly this title. With several, the one with our deadline. */
+export function pickRecord(o: Opportunity, hits: { id: string; title: string; closeDate?: string }[]): string | null {
+  const day = o.deadline?.replace(/^(\d+)-(\d+)-(\d+)$/, "$2/$3/$1");
+  const same = hits.filter((h) => name(h.title) === name(o.title));
+  return (same.length === 1 ? same[0] : same.find((h) => day && h.closeDate === day))?.id ?? null;
+}
+
+/** Moves a listing from the public feed to its official page, with the official description. */
+export function moveToRecord(o: Opportunity, id: string, record: any): Opportunity {
+  const s = record.synopsis ?? record.forecast ?? {};
+  return { ...o, application_link: US_PAGE + id, source: US_API, description: stripHtml(String(s.synopsisDesc ?? s.forecastDesc ?? "")).slice(0, 600) || o.description };
 }
 
 // null means the site answered that the page no longer exists. Any other failure throws.
@@ -110,14 +149,7 @@ export async function readOfficial(link: string): Promise<OfficialFacts | null> 
   const url = new URL(link);
   const signal = AbortSignal.timeout(20000);
   if (url.host === US) {
-    const res = await fetch("https://api.grants.gov/v1/api/fetchOpportunity", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ opportunityId: Number(url.pathname.split("/").pop()) }),
-      signal,
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return usFacts((await res.json())?.data);
+    return usFacts(await askUs("fetchOpportunity", { opportunityId: Number(url.pathname.split("/").pop()) }));
   }
   const res = await fetch(url, { redirect: "manual", signal });
   if (res.status === 404 || res.status === 410 || /page-not-found/.test(res.headers.get("location") ?? "")) return null;
@@ -128,6 +160,18 @@ export async function readOfficial(link: string): Promise<OfficialFacts | null> 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const all = loadDataset();
+  for (const [i, o] of all.entries()) {
+    if (o.source !== US_FEED || o.status === "closed") continue;
+    try {
+      const id = pickRecord(o, (await askUs("search2", { keyword: wordsIn(o.title).join(" ").slice(0, 120), oppStatuses: "forecasted|posted", rows: 25 }))?.oppHits ?? []);
+      if (!id || all.some((x) => x.application_link === US_PAGE + id)) continue;
+      all[i] = moveToRecord(o, id, await askUs("fetchOpportunity", { opportunityId: Number(id) }));
+      console.log(`official page found: ${o.title}`);
+    } catch (err) {
+      console.error(`failed: ${o.title} — ${err instanceof Error ? err.message : err}`);
+    }
+    await new Promise((r) => setTimeout(r, 200));
+  }
   const official = all.map((o, i) => ({ o, i })).filter(({ o }) => URL.canParse(o.application_link) && [UK, US].includes(new URL(o.application_link).host));
   const tally = { matched: 0, corrected: 0, unsure: 0, gone: 0, failed: 0 };
   let next = 0;

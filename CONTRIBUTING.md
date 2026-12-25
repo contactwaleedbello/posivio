@@ -37,7 +37,12 @@ entry looks like this:
   "source": "https://www.chevening.org",
   "added_by": null,
   "added_at": "2026-12-16",
-  "status": "active"
+  "status": "active",
+  "fit": {
+    "who": ["student", "person"],
+    "where": ["Worldwide"],
+    "not_where": ["United Kingdom"]
+  }
 }
 ```
 
@@ -51,6 +56,13 @@ entry looks like this:
   - `thematic` — focused on a theme (climate, health, women, tech, education, media).
   - `country` — only for applicants or projects in one country (set `country`).
   - `unknown` — the source does not say who can apply, or names a group of countries that no other value fits (put the group in `region`). Use this instead of guessing `global`.
+- **`theme`** starts with one to three of these words: `education`, `business`, `community`, `climate`, `health`, `arts`, `media`, `science`, `food`, `rights`, `leadership`. You can add others after them.
+- **`fit`** says who the listing is for, so that the website can match it to a visitor's answers. Leave out any part that the source does not state. The website then says "Check who can apply".
+  - `who` — any of `person`, `student`, `researcher`, `nonprofit`, `business`, `public` (a government or public body).
+  - `where` — `Worldwide`, a group (`Africa`, `Southern Africa`, `Commonwealth`, `Latin America and the Caribbean`), or country names as in [`website/lib/places.mjs`](website/lib/places.mjs). England, Scotland, Wales and Northern Ireland have their own names.
+  - `not_where` — countries that are left out.
+  - `only` — `women` or `under-35`, if nobody else can apply. Put the exact age in `eligibility`.
+- **`region`** is the state or city, if the listing is for a part of a country.
 - **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.
 - **`application_link`** must be the official portal (not a blog or news article).
 - **`source`** is where you found it (official site preferred).

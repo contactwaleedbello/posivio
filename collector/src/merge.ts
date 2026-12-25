@@ -31,18 +31,24 @@ export function saveDataset(opportunities: Opportunity[]): void {
   writeFileSync(DATA_PATH, JSON.stringify(dataset, null, 2) + "\n", "utf-8");
 }
 
+/** The same words in another order, or with another "the", name the same opportunity. Two feeds often carry it. */
+export const nameKey = (title: string): string =>
+  [...new Set(title.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w && !["a", "an", "and", "for", "in", "of", "the", "to"].includes(w)))].sort().join(" ");
+
 export function mergeOpportunities(newOnes: Opportunity[]): { added: number; skipped: number; total: number } {
   const existing = loadDataset();
   const ids = new Set(existing.map((o) => o.id));
+  const names = new Set(existing.map((o) => nameKey(o.title)));
   let added = 0;
   let skipped = 0;
   for (const o of newOnes) {
-    if (!o.id || ids.has(o.id)) {
+    if (!o.id || ids.has(o.id) || names.has(nameKey(o.title))) {
       skipped++;
       continue;
     }
     existing.push(o);
     ids.add(o.id);
+    names.add(nameKey(o.title));
     added++;
   }
   if (added > 0) saveDataset(existing);

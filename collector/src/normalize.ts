@@ -1,4 +1,5 @@
-import type { Opportunity } from "./types.js";
+import { topicsIn } from "./fit.js";
+import type { Fit, Opportunity } from "./types.js";
 import { slugify, today } from "./types.js";
 
 const MONTHS: Record<string, number> = {
@@ -168,6 +169,10 @@ export function buildOpportunity(input: RawOpportunity): Opportunity {
     ? { scope: normalizeScope(input.scope), country: input.country ?? null }
     : inferScopeAndCountry(input.title, description);
   const deadline = input.deadline === undefined ? extractDeadline(description) : input.deadline;
+  const fit: Fit = {
+    ...(/\bopen to nonprofits\b/i.test(description) && { who: ["nonprofit"] }),
+    ...(inferred.scope === "country" && inferred.country && { where: [inferred.country] }),
+  };
 
   return {
     id: slugify(input.title),
@@ -177,7 +182,7 @@ export function buildOpportunity(input: RawOpportunity): Opportunity {
     scope: inferred.scope,
     country: inferred.country,
     region: inferred.scope === "africa" ? "Africa" : null,
-    theme: input.theme ?? [],
+    theme: input.theme?.length ? input.theme : topicsIn(input.title, description),
     category: input.type ?? inferType(input.title, description),
     description,
     eligibility: input.eligibility ?? [],
@@ -190,5 +195,6 @@ export function buildOpportunity(input: RawOpportunity): Opportunity {
     added_by: "collector",
     added_at: today(),
     status: deadline && deadline < today() ? "closed" : "active",
+    ...(Object.keys(fit).length && { fit }),
   };
 }
