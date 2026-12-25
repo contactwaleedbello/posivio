@@ -2,7 +2,13 @@
 
 What is left before people are sent to Posivio, in order. Tick each line as you go.
 
-## 1. Try the install steps
+## 1. Put the new version online
+
+**Done on 25 December 2026.** The full browser test passed on the live site, and all 223 listings matched this repository.
+
+Each later change needs a new deploy. One deploy updates the website, the connector and the listings, and signs every connected assistant out. The steps are in [`install.md`](install.md), under "Deploy". If anyone has changed the live listings file, compare it with this repository first.
+
+## 2. Try the install steps
 
 The install page tells people how to add Posivio to each assistant. Nobody has followed these steps on a real account. Do this before launch, because a wrong step here loses the visitor.
 
@@ -19,15 +25,9 @@ It works if:
 | ChatGPT | Which plans allow it today, and the name of the settings section | | |
 | Gemini | That Connected Apps accepts the link | | |
 | Cursor | That it asks you to sign in after the restart | | |
-| Claude (web or desktop app) | That the connector shows 3 tools | | |
+| Claude (web or desktop app) | That the connector shows 3 tools | On 25 December 2026, a Claude Code session answered through the owner's Claude account. Still to try: a normal chat, and adding it for the first time | |
 | Claude Code | That `/mcp` signs in | | |
 | Claude Desktop extension | That it installs and shows 6 tools. Use the new file from step 3 | | |
-
-## 2. Put the new version online
-
-One deploy updates the website, the connector and the listings. The steps are in [`install.md`](install.md), under "Deploy". Merge [pull request 10](https://github.com/contactwaleedbello/posivio/pull/10) first: it puts the website on the server and adds those steps.
-
-The live listings were compared with this repository on 24 December 2026. The live server holds the same 223 listings, and the repository has the newer facts, so a deploy loses nothing that the connector shows. If anyone changes the live file after that day, compare again.
 
 ## 3. Publish a new Claude Desktop extension
 
@@ -37,6 +37,6 @@ The published file (v0.1.1) still has the old listings: 15 old deadlines and 3 a
 cd server && npm run package
 ```
 
-## 4. Check the live site
+## 4. Tell people
 
-Open the homepage, search for "education", open one listing and copy the link. To run the whole browser test against the live site, see [`install.md`](install.md).
+Do this after ChatGPT, Gemini and Claude have all worked, because the homepage names all three.
