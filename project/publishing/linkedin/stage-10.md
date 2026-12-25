@@ -1,6 +1,6 @@
 # Stage 10 — Final check
 
-**Status: checked on 2026-12-24. Not yet approved by the owner, and not deployed.**
+**Status: checked on 2026-12-24 and 2026-12-25. Not yet approved by the owner, and not deployed.**
 
 ## Objective
 Test the finished website and the connector against every written requirement, in a real browser and on the real server, before anyone is sent to them.
@@ -9,12 +9,12 @@ Test the finished website and the connector against every written requirement, i
 - **The launch version.** Branch `claude/clever-knuth-gb9wgx` combined with pull request 10, which puts the website on the same server as the connector. It was built and run here, not online.
 - **The live connector**, `https://posivio.fly.dev/mcp`, as it was on 2026-12-24. Reading only: every listing once, some wrong requests, and one burst of 20 searches.
 
-## Decision for the owner
-**On small phones, the "Copy link" button is below the first screen.** AC-17a and AC-17b say a visitor must see it without scrolling. It ends 661 pixels down, and an iPhone SE shows 553, a common Android phone 560 to 640.
-- **Recommended:** on phones only, move the introduction below the copy box. The button then ends at 503. The words, the colours and larger screens do not change. On the smallest phones, 320 pixels wide, it would end at 589, still just below a first screen of 480 to 568.
-- Alternative: keep the approved order, and accept the scroll as an exception.
+## Decision the owner made
+**On phones, the "Copy link" button now comes before the introduction.** AC-17a and AC-17b say a visitor must see it without scrolling. It ended 661 pixels down, and an iPhone SE shows 553, a common Android phone 560 to 640. The owner chose on 2026-12-25 to move it up.
 
-This is not built, because it changes a layout the owner approved.
+- The button now ends at 487 on phones 360 pixels wide or more.
+- The words, the colours, the Install page and screens wider than 720 pixels did not change. The approved design files did not change either: the rule is in `website/app/layout.js`.
+- Phones 320 pixels wide still need a small scroll. The button ends at 573 there, and those screens show 480 to 568. A phone held sideways can miss it by a few pixels.
 
 ## Faults found and corrected
 | Where | What was wrong | Now |
@@ -36,7 +36,7 @@ The connector's sentences are the ones approved in stage 07 (I-09) and stages 08
 
 | Criterion | Result | Why |
 |---|---|---|
-| AC-17a, AC-17b | Pass on a laptop and larger phones, fail on small phones | The decision above |
+| AC-17a, AC-17b | Pass on a laptop and on phones 360 pixels wide or more. Phones 320 wide need a small scroll | The decision above |
 | AC-01b, AC-01c | No filters | Owner's decision, approved with stage 08 |
 | AC-05a, AC-05b | Browse gives the number that match an official page, not the number added by hand | Approved with stage 08 |
 | AC-08c | The line between listings is below 3:1 | Approved with stage 08 |
@@ -56,7 +56,7 @@ How the 49 were tested:
 | AC-03d, 06b, 06d, 07a, 07d, 08d, 08e, 10b, 12b, 17c | A script in the browser, and pictures looked at by eye |
 
 ## Evidence
-- **Website:** `website/check.cjs` on the running server: 120 views, 368 tab stops and 85 actions, no problems. `website/test/build.test.mjs`: 11 tests pass.
+- **Website:** `website/check.cjs` on the running server: 120 views, 368 tab stops and 103 actions, no problems. It now also tests the first screen of the homepage at six sizes. Two mistakes were planted in that layout, and it caught both. `website/test/build.test.mjs`: 11 tests pass.
 - **Every listing, three ways:** for all 223, the list, the listing's own page and the connector give the same amount, deadline and check sentence.
 - **Dark theme:** no light surface on eight kinds of page, apart from the one filled button. Also looked at by eye.
 - **Connector:** `server/http-test.mjs`: 22 tests pass, 24 with pull request 10. Six mistakes were planted, and the tests caught all six.

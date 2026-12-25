@@ -5,6 +5,8 @@ import { raw, say } from "../lib/words";
 const read = (...file) => readFileSync(path.resolve(process.cwd(), ...file), "utf8");
 // The design system's own styles, unchanged. They sit inside the page, so nothing has to load before it can be read.
 const css = ["tokens.css", "components.css"].map((f) => read("..", "project", "design", "system", f)).join("").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
+// On a phone the homepage shows the copy box straight after the heading, so nobody has to scroll to install.
+const cssForPhones = "@media (max-width: 720px) { .hero-split:not(.hero-install) .lede { order: 1; } }";
 // Without scripts nobody can count days from today, so the pages show dates only.
 const cssWithoutScripts = "[data-day], [data-state], .copy-block .button, .code-block .button { display: none !important; }";
 
@@ -21,7 +23,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en-GB" suppressHydrationWarning>
       <head>
-        <style dangerouslySetInnerHTML={{ __html: css }} />
+        <style dangerouslySetInnerHTML={{ __html: css + cssForPhones }} />
         <noscript><style dangerouslySetInnerHTML={{ __html: cssWithoutScripts }} /></noscript>
       </head>
       <body>

@@ -135,6 +135,18 @@ async function visit(b, width) {
   await c.close();
 }
 
+// The first screen of the homepage, at the size a phone's browser leaves for a page (AC-17a, AC-17b). Phones 320 wide still have to scroll a little.
+async function firstScreen(b) {
+  for (const [width, height] of [[360, 560], [360, 640], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
+    const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
+    const r = await p.evaluate(() => { const box = (s) => document.querySelector(s).getBoundingClientRect(); return { link: box(".copy-row code").bottom, button: box(".copy-row .button").bottom, intro: box(".lede").top, copy: box(".copy-block").top }; });
+    expect(r.link <= height && r.button <= height, `the link and its button are on the first screen at ${width} by ${height}: the button ends at ${Math.round(r.button)}`);
+    expect(width > 720 ? r.intro < r.copy : r.intro > r.copy, `the introduction is ${width > 720 ? "above" : "below"} the copy box at ${width}`);
+    await p.goto(at("/install/")); expect(await p.evaluate(() => { const top = (s) => document.querySelector(s).getBoundingClientRect().top; return top("h1") < top(".lede") && top(".lede") < top(".copy-block"); }), `Install keeps its introduction above the copy box at ${width}`);
+    await c.close();
+  }
+}
+
 // The same build, opened on a later day.
 async function later(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(), go = async (day, address) => { await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(at(address)); };
@@ -173,7 +185,7 @@ async function weigh(b) {
   const count = files(), b = await chromium.launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));
   jobs.push(...names.flatMap((name) => [1280, 640].map((width) => ({ scheme: "light", width, name, big: true })))); // the reader has doubled their text size
-  const work = [() => visit(b, 1280), () => visit(b, 390), () => later(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
+  const work = [() => visit(b, 1280), () => visit(b, 390), () => later(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, async () => { for (let job; (job = work.shift()); ) await job().catch((e) => problems.push(`stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`)); }));
   await b.close(); server.close();
   console.log(`${count} files, ${views} views, ${stops} tab stops, ${steps} actions. ${weight}`);
