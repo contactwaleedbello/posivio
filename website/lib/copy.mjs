@@ -1,4 +1,4 @@
-// Every word on the site. Keep it short: one idea in a sentence, and no sentence that repeats another.
+// Every word on the site, except the labels on the numbers: those are in server/src/public-numbers.ts. Keep it short: one idea in a sentence, and no sentence that repeats another.
 export const ENDPOINT = "https://posivio.fly.dev/mcp";
 export const REPO = "https://github.com/contactwaleedbello/posivio";
 
@@ -14,8 +14,28 @@ export const copy = {
   headline: "Ask your AI for funding.",
   lede: ["One free link gives it ", " grants, fellowships and more."],
   worksWith: "Works with",
-  comingUp: "Coming up",
-  searchAll: "Search all ",
+
+  // How it works
+  how: "How it works",
+  stepCopy: "Copy the link.",
+  stepFeed: "Feed it to your AI.",
+  pick: "Pick yours",
+  stepAsk: "Then just ask.",
+  tryOne: "Try one",
+  you: "You:",
+  example: "Example chat. Real listings.",
+  // What someone may ask, and listings that fit it. The page shows the first 3 that are still open.
+  questions: [
+    { chip: "Study abroad", ask: "I want to study abroad.", finds: ["gates-cambridge-scholarship", "rotary-peace-fellowship", "rhodes-scholarship", "schwarzman-scholars"] },
+    { chip: "A wild idea", ask: "I have a wild idea.", finds: ["awesome-foundation-grant", "pollination-project", "halcyon-incubator", "global-innovation-fund"] },
+    { chip: "Women in business", ask: "I'm a woman with a business in Africa.", finds: ["awief-awards", "cartier-womens-initiative", "tony-elumelu-foundation"] },
+    { chip: "Plant trees", ask: "I want to plant trees in England.", finds: ["england-woodland-creation-offer-ewco", "trees-woodlands-and-forestry-woodland-creation-planning-grant", "pollination-project"] },
+  ],
+  browseTitle: "Rather look yourself?",
+  browseText: "Search every listing here. No AI needed.",
+  browse: "Browse funding",
+  // The cards beside it. The page shows the first 3 that are still open.
+  deck: ["mo-ibrahim-leadership-fellowship", "global-innovation-fund", "music-export-growth-scheme", "global-greengrants-fund"],
 
   // Copy
   linkName: "Posivio link",
@@ -66,10 +86,15 @@ export const copy = {
   tips: "Tips",
   places: { global: "Global", africa: "Africa" },
 
+  // Numbers
+  numbers: "Numbers",
+  numbersTitle: "Numbers · Posivio",
+  numbersAbout: "How many people use Posivio, day by day.",
+
   // Privacy
   privacyTitle: "Privacy · Posivio",
   privacyText: [
-    "We count visits, copies and searches to learn what to improve.",
+    "We count visits, copies and searches to learn what to improve. Anyone can see the totals.",
     "We don't record who you are or what you type.",
     "Your browser remembers the day of your last visit, so we can count people who come back. That note stays with you.",
     "When your assistant asks Posivio something, we count it and note the day. We don't keep the question.",

@@ -69,7 +69,7 @@ function formatDetail(o: Opportunity): string {
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** `answered` runs each time a tool gives an answer. It is told which tool, and never what was asked. */
-export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[], answered: (what: "search" | "details" | "tips") => void = () => {}): void {
+export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[], answered: (what: "search" | "search-none" | "details" | "tips") => void = () => {}): void {
   // ---------------------------------------------------------------------------
   // search_opportunities
   // ---------------------------------------------------------------------------
@@ -143,6 +143,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
       const matches = searchOpportunities(all, options);
 
       if (!matches.length) {
+        answered("search-none");
         // A listing that matches but has closed is not the same as no match.
         const hidden = args.open_only === false ? 0 : searchOpportunities(all, { ...options, openOnly: false }).length;
         const term = args.query?.trim();

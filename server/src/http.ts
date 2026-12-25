@@ -11,6 +11,7 @@ import { registerReadTools } from "./read-tools.js";
 import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
 import { assistantOf, Numbers } from "./numbers.js";
 import { countFromPages, numbersPage } from "./numbers-page.js";
+import { cards, details } from "./public-numbers.js";
 import { serveWebsite } from "./website.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -59,7 +60,7 @@ app.get("/health", (_req, res) => {
 
 // The website's own pages report what people do, one word at a time. Only totals are kept.
 app.post("/count", countFromPages(numbers, publicUrlObj.origin));
-app.get("/numbers", numbersPage(numbers, provider, process.env.NUMBERS_PASSWORD));
+app.get("/numbers/private", numbersPage(numbers, provider, process.env.NUMBERS_PASSWORD));
 
 // --- OAuth 2.1 (authorization server + protected resource metadata) ----------
 // Serves /.well-known/oauth-authorization-server, /.well-known/oauth-protected-resource/mcp,
@@ -149,7 +150,7 @@ app.all("/mcp", (_req, res) => {
 if (hasWebsite) {
   // The install steps moved to the homepage. A browser keeps "#chatgpt", which opens that assistant's window there.
   app.get("/install", (_req, res) => res.redirect(301, "/"));
-  app.use(serveWebsite(websitePath));
+  app.use(serveWebsite(websitePath, { "/index.html": () => cards(numbers), "/numbers/index.html": () => details(numbers) }));
 }
 
 app.get("/", (_req, res) => {

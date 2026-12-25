@@ -37,6 +37,23 @@ if (choice) {
   show();
 }
 
+// Each day on a chart says its number: under a pointer, after a tap, or with the arrow keys.
+for (const plot of $$(".plot")) {
+  const days = $$("i", plot), tip = $(".tip", plot.parentElement); let at = -1;
+  const point = (i) => {
+    days[at]?.classList.remove("on"); at = i; tip.replaceChildren();
+    const day = days[i]; if (!day) return;
+    day.classList.add("on");
+    const n = document.createElement("strong"); n.textContent = day.dataset.n; tip.append(n, ` ${day.dataset.on}`);
+    const half = tip.offsetWidth / 2; tip.style.left = `${Math.max(0, Math.min(plot.offsetWidth - 2 * half, day.offsetLeft + day.offsetWidth / 2 - half))}px`;
+  };
+  const under = (e) => { const r = plot.getBoundingClientRect(); point(Math.max(0, Math.min(days.length - 1, Math.floor((e.clientX - r.left) / r.width * days.length)))); };
+  plot.addEventListener("pointermove", under); plot.addEventListener("pointerdown", under);
+  plot.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") point(-1); });
+  plot.addEventListener("focus", () => { if (at < 0) point(days.length - 1); }); plot.addEventListener("blur", () => point(-1));
+  plot.addEventListener("keydown", (e) => { const to = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: days.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); point(Math.max(0, Math.min(days.length - 1, to))); });
+}
+
 // A copy button says Copied only once the browser has confirmed it. If it cannot copy, it selects the link instead.
 const copyFrom = async (box) => {
   const button = $("[data-copy]", box), code = $("code", box), status = $("[role=status]", box), label = button.dataset.label ??= button.textContent;
@@ -45,6 +62,21 @@ const copyFrom = async (box) => {
   catch { status.className = ""; status.textContent = words.copyFailed; const range = document.createRange(); range.selectNodeContents(code); getSelection().removeAllRanges(); getSelection().addRange(range); }
 };
 for (const button of $$("[data-copy]")) button.addEventListener("click", async () => { if (await copyFrom(button.closest(".copy"))) once(button.closest("#claude-code") ? "open:claude-code" : "copy"); });
+
+// How it works. The character waits for the link, and eats it when it comes into view, when someone copies the link, or when it is poked.
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), pet = $(".pet");
+const again = (e, name) => { e.classList.remove(name); if (calm.matches) return; void e.offsetWidth; e.classList.add(name); };
+const feed = () => { if (!pet) return; pet.classList.remove("wait"); again(pet, "eat"); };
+if (pet) {
+  if (!calm.matches) { pet.classList.add("wait"); const seen = new IntersectionObserver(([e]) => { if (e.isIntersecting) { seen.disconnect(); feed(); } }, { threshold: 0.8 }); seen.observe(pet); }
+  pet.addEventListener("click", feed);
+  for (const button of $$("main > section [data-copy]")) button.addEventListener("click", feed);
+  const faces = $$(".pet svg, .reply > svg"); let frame;
+  addEventListener("pointermove", (e) => { if (calm.matches || frame) return; frame = requestAnimationFrame(() => { frame = 0; for (const f of faces) { const r = f.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height * 0.55, far = Math.hypot(x, y) || 1, reach = Math.min(4, far / 20); f.style.setProperty("--x", `${x / far * reach}px`); f.style.setProperty("--y", `${y / far * reach}px`); } }); });
+  // A question shows its own answer.
+  const chips = $$(".chip"), talks = $$(".talk");
+  chips.forEach((chip, i) => chip.addEventListener("click", () => { chips.forEach((c, n) => c.setAttribute("aria-pressed", n === i)); talks.forEach((t, n) => t.classList.toggle("on", n === i)); again(talks[i], "fresh"); }));
+}
 
 // A logo opens its window. The address remembers which, so /#chatgpt can be shared.
 const show = (id) => { const w = document.getElementById(id); if (w?.tagName !== "DIALOG" || w.open) return; w.showModal(); $(".filled", w).focus(); };
