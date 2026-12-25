@@ -25,9 +25,9 @@ It works if:
 | ChatGPT | That the button opens the Plugins page, that + shows "Add custom MCP server", and which plans allow it | | |
 | Gemini | That Settings has Connected Apps, and that it accepts the link | | |
 | Cursor | That the button opens Cursor with the link filled in | | |
-| Claude | That the button opens Claude with the link filled in, and that the connector shows 3 tools | On 25 December 2026, a Claude Code session answered through the owner's Claude account. Still to try: a normal chat, and adding it for the first time | |
+| Claude | That the button opens Claude with the link filled in, and that the connector shows 4 tools | On 25 December 2026, a Claude Code session answered through the owner's Claude account. Still to try: a normal chat, and adding it for the first time | |
 | Claude Code | That `/mcp` signs in | | |
-| Claude Desktop extension | That it installs and shows 6 tools. Use the new file from step 3 | | |
+| Claude Desktop extension | That it installs and shows 7 tools. Use the new file from step 3 | | |
 
 ## 3. Publish a new Claude Desktop extension
 

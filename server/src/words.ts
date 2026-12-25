@@ -1,5 +1,6 @@
 // What the connector says, in the sentences approved for it and for the website, under the same numbers.
 // They are copied here because the server runs without project/. http-test.mjs checks that every copy is exact.
+// Words under a "C" number are the connector's own.
 export const WORDS = {
   "K-13": "Not stated",
   "K-16": "We could not confirm this entry's check status — confirm on the funder's page.",
@@ -20,7 +21,37 @@ export const WORDS = {
   "K-193": "No listing has the id or title “{requested}”. Use search_opportunities to find the right one.",
   "N-03": "Every listing that matches “{term}” has passed its deadline.",
   "P-20": "Matches the official page. On {checkDate} our system compared the deadline and amount with the official government page. It did not check who can apply, so read that before you apply.",
+  "C-01": "Showing {shown} of {matches} open listings that fit {who} in {country}.",
+  "C-02": "Few listings fit every answer, so these come close.",
+  "C-03": "Also open, but only to women or under-35s, or to groups they lead: {n}. Say if that applies.",
+  "C-04": "A listing fits when nothing in it rules the applicant out. Read the funder's full rules before you apply.",
+  "C-05": "Posivio looked through the {n} open listings it has. Other funders have more.",
+  "C-06": "Posivio does not know the place “{requested}”. Use a country's full name, or England, Scotland, Wales or Northern Ireland.",
+  "C-07": "None of Posivio's {n} open listings is open to {who} in {country}. Other funders have more.",
 } as const;
+
+/** Why a listing fits, in the website's words. match-test.mjs checks that they are the same. */
+export const REASONS = {
+  fits: "For {who} in {place}.",
+  fitsAnywhere: "For {who}, anywhere.",
+  fitsOutside: "For {who} outside {place}.",
+  fitsWho: "For {who}. Check where it's open.",
+  fitsPlace: "In {place}. Check who can apply.",
+  fitsUnknown: "Check who can apply.",
+  fitsSoon: "Not open yet.",
+  forWho: { person: "individuals", student: "students", researcher: "researchers", nonprofit: "nonprofits", business: "businesses", public: "public bodies" },
+  forWomen: { person: "women", student: "women", researcher: "women", nonprofit: "women-led nonprofits", business: "women-led businesses", public: "women" },
+  forYoung: { person: "under-35s", student: "students under 35", researcher: "researchers under 35", nonprofit: "youth-led nonprofits", business: "young founders", public: "under-35s" },
+};
+
+/** The request that also searches the web. A person chooses it. It is the same as on the website. */
+export const REQUEST = `Find funding I can apply for.
+
+1. If you have Posivio, use its find_matches first. Ask me who is applying and where, if I haven't said.
+2. Then search the web for open calls that fit me and that Posivio doesn't have. Read each funder's own page. Leave out any that has closed, or that I can't apply for.
+3. List those apart, under "Not checked by Posivio". Give each one's link, deadline, amount and who can apply. Say so when you can't find one of these.
+
+If you can't search the web, tell me.`;
 
 export function say(id: keyof typeof WORDS, values: Record<string, string | number> = {}): string {
   return WORDS[id].replace(/\{(\w+)\}/g, (_, name) => String(values[name]));

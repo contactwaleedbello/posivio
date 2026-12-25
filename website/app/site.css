@@ -238,7 +238,10 @@ main > .start + .start { margin-top: 0; }
 .ask :focus-visible { outline-color: var(--c-brand-mint); }
 h2[tabindex]:focus { outline: none; }
 #you .head p { display: flex; gap: 24px; }
-#you > .button, #you-none { margin-top: 24px; }
+#you-none { margin-top: 24px; }
+.after { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px 32px; margin-top: 24px; }
+#beyond { flex: 1 1 300px; padding-block: 12px; }
+#beyond pre { margin: 16px 0 0; font: inherit; white-space: pre-wrap; }
 
 /* Numbers */
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }

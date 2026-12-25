@@ -74,6 +74,9 @@ for (const query of [undefined, "water"]) {
 const unknownScope = await client.callTool({ name: "search_opportunities", arguments: { scope: "unknown", limit: 1 } });
 assert.match(unknownScope.content[0].text, /scope: unknown — check the listing for who can apply/);
 
+// find_matches
+show("find_matches (nonprofit in Kenya, health)", await client.callTool({ name: "find_matches", arguments: { who: "nonprofit", country: "Kenya", topics: ["health"], women: true, limit: 3 } }));
+
 // 4. get_opportunity
 show("get_opportunity (id='tony-elumelu-foundation')", await client.callTool({ name: "get_opportunity", arguments: { opportunity_id: "tony-elumelu-foundation" } }));
 

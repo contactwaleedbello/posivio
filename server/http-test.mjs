@@ -331,8 +331,8 @@ try {
 
   const list = await mcp("tools/list", {}, tokens.access_token);
   const toolNames = list.json.result.tools.map((t) => t.name).sort();
-  assert.deepEqual(toolNames, ["get_application_tips", "get_opportunity", "search_opportunities"]);
-  pass("authenticated tools/list exposes only the 3 read-only tools");
+  assert.deepEqual(toolNames, ["find_matches", "get_application_tips", "get_opportunity", "search_opportunities"]);
+  pass("authenticated tools/list exposes only the 4 read-only tools");
 
   const search = await mcp(
     "tools/call",
@@ -394,7 +394,7 @@ try {
   assert.match(await callText("get_opportunity", { title: "rhodes" }), /^# Rhodes Scholarship/);
   pass("a wrong opportunity_id is not matched to another listing");
 
-  for (const [id, text] of Object.entries(WORDS)) assert.equal(text, approved[id], `${id} must be the approved sentence`);
+  for (const [id, text] of Object.entries(WORDS)) if (!id.startsWith("C-")) assert.equal(text, approved[id], `${id} must be the approved sentence`);
   for (const [id, ...lines] of [
     ["gap-none", "Deadline: No date in the dataset", "Funding: Not stated", `Organization: ${WORDS["K-157"]}`, `\n${WORDS["K-18"]}`],
     ["gap-rolling", "Deadline: Rolling — check listing"],

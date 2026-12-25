@@ -5,12 +5,10 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { copy } from "../lib/copy.mjs";
-import { GROUPS, KNOWN, PLACES } from "../lib/places.mjs";
+import { FIT, fitOf, GROUPS, KNOWN, PLACES, TOPICS } from "../lib/fit.mjs";
+import { matches, reason } from "../scripts/match.js";
 
-const website = join(dirname(fileURLToPath(import.meta.url)), ".."), read = (file) => readFileSync(join(website, file), "utf8");
-const { matches } = new Function(`${read("scripts/match.js")}; return { matches };`)();
-process.chdir(website);
-const { FIT, TOPICS, fitOf } = await import("../lib/register.js");
+const website = join(dirname(fileURLToPath(import.meta.url)), "..");
 
 const today = "2027-01-10", groupsOf = (place) => PLACES.find((p) => p.place === place)?.groups ?? [];
 const you = (more = {}) => ({ who: "person", place: "Kenya", topics: [], want: "any", only: [], ...more, groups: groupsOf("place" in more ? more.place : "Kenya") });

@@ -13,7 +13,8 @@ a Claude Code / Cursor stdio server, and (Phase 2) connectors for ChatGPT and Ge
 
 ## Features
 
-- 🔍 **Search** available *and eligible* opportunities by type, scope, theme, country, deadline, and funding amount.
+- 🎯 **Matching** — say who is applying and where, and see only what is open to them, with the reason.
+- 🔍 **Search** opportunities by type, scope, theme, country, deadline, and funding amount.
 - 🔗 **Direct links** to the application site/portal.
 - ✅ **Eligibility** summaries for every opportunity.
 - 📅 **Calendar scheduling** — generates an `.ics` file + a Google Calendar link with reminders so you never miss a deadline.
@@ -25,12 +26,17 @@ a Claude Code / Cursor stdio server, and (Phase 2) connectors for ChatGPT and Ge
 
 | Tool | Purpose |
 |---|---|
-| `search_opportunities` | Search and filter opportunities |
+| `find_matches` | What one applicant can apply for, by who they are and where, with the reason |
+| `search_opportunities` | Search and filter opportunities. It does not check who can apply |
 | `get_opportunity` | Full detail incl. eligibility + application link |
 | `save_opportunity` | Add a new opportunity (crowdsource) |
 | `schedule_application` | Create `.ics` + Google Calendar entry with reminders |
 | `get_application_tips` | Success suggestions for an application |
 | `refresh_data` | Pull the latest dataset from the repo |
+
+`find_funding` is a request that people pick for themselves. It asks the assistant to look in
+Posivio first, then to search the web and keep what it finds apart, as "Not checked by Posivio".
+Posivio itself never searches the web.
 
 ## Quick start
 
@@ -85,6 +91,8 @@ The hosted server serves these pages next to the connector, so `fly deploy` upda
 
 On the Search page, five questions find the listings that fit someone. The matching runs in their
 browser ([`website/scripts/match.js`](website/scripts/match.js)), and their answers never leave it.
+The connector uses the same rules. After a change to `match.js` or `website/lib/fit.mjs`, copy it to
+`server/src/`: the server's tests say which file.
 
 The server counts visits, copies, searches and answers as daily totals, and shows them on the
 homepage and at `/numbers/`: see [Numbers](docs/install.md#numbers).
