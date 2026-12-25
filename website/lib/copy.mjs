@@ -13,6 +13,7 @@ export const copy = {
   homeTitle: "Posivio: ask your AI for funding",
   headline: "Ask your AI for funding.",
   lede: ["One free link gives it ", " grants, fellowships and more."],
+  answered: "funding searches answered", // the server puts the number before it, from 100
   worksWith: "Works with",
   comingUp: "Coming up",
   searchAll: "Search all ",
@@ -69,7 +70,7 @@ export const copy = {
   // Privacy
   privacyTitle: "Privacy · Posivio",
   privacyText: [
-    "We count visits, copies and searches to learn what to improve.",
+    "We count visits, copies and searches to learn what to improve. We may share the totals.",
     "We don't record who you are or what you type.",
     "Your browser remembers the day of your last visit, so we can count people who come back. That note stays with you.",
     "When your assistant asks Posivio something, we count it and note the day. We don't keep the question.",

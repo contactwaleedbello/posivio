@@ -18,6 +18,7 @@ export default function HomePage() {
           <h1>{copy.headline}</h1>
           <p className="lede">{copy.lede[0]}<Count />{copy.lede[1]}</p>
           <CopyRow filled />
+          <p className="quiet" id="answered" hidden><strong></strong> {copy.answered}</p>
         </section>
         <WorksWith />
         <section>

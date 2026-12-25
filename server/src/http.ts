@@ -9,7 +9,7 @@ import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middlew
 import { loadOpportunities } from "./data.js";
 import { registerReadTools } from "./read-tools.js";
 import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
-import { assistantOf, Numbers } from "./numbers.js";
+import { assistantOf, Numbers, SHOW_FROM } from "./numbers.js";
 import { countFromPages, numbersPage } from "./numbers-page.js";
 import { serveWebsite } from "./website.js";
 
@@ -149,7 +149,7 @@ app.all("/mcp", (_req, res) => {
 if (hasWebsite) {
   // The install steps moved to the homepage. A browser keeps "#chatgpt", which opens that assistant's window there.
   app.get("/install", (_req, res) => res.redirect(301, "/"));
-  app.use(serveWebsite(websitePath));
+  app.use(serveWebsite(websitePath, () => (numbers.answered >= SHOW_FROM ? numbers.answered : undefined)));
 }
 
 app.get("/", (_req, res) => {

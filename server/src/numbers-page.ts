@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import type { Request, RequestHandler } from "express";
 import type { PosivioAuthProvider } from "./auth.js";
-import { ASSISTANTS, FROM_PAGES, type Numbers } from "./numbers.js";
+import { ASSISTANTS, FROM_PAGES, SHOW_FROM, type Numbers } from "./numbers.js";
 
 const NAMES: Record<string, string> = { claude: "Claude", chatgpt: "ChatGPT", gemini: "Gemini", "claude-code": "Claude Code", cursor: "Cursor", other: "Other" };
 const RELEASES = "https://api.github.com/repos/contactwaleedbello/posivio/releases?per_page=100";
@@ -93,10 +93,12 @@ export function numbersPage(numbers: Numbers, provider: PosivioAuthProvider, pas
 
     res.send(page(`<h1>Numbers</h1>
 <p>Counting since ${new Date(numbers.since).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })}.${numbers.saved ? "" : " <strong>These are not being saved. A restart will empty them.</strong>"}</p>
+<p>${numbers.answered < SHOW_FROM ? `Homepage: ${numbers.answered} of ${SHOW_FROM} searches answered. The number appears there at ${SHOW_FROM}.` : `Homepage: ${numbers.answered.toLocaleString("en-GB")} funding searches answered.`}</p>
 ${table("Assistants", [
   row("In use", (d) => (d === Infinity ? numbers.total("used") : provider.inUse(d))),
   of("Came back another day", "used-again"),
-  of("Searches answered", "answer:search"),
+  of("Searches", "answer:search"),
+  of("Searches with no match", "answer:search-none"),
   of("Listings read", "answer:details"),
   of("Tips given", "answer:tips"),
   of("Connections", "connect") + each("connect", [...ASSISTANTS, "other"]),

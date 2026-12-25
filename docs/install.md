@@ -146,6 +146,9 @@ the first and last day it was used. It never saves who someone is, their address
 network, or what they typed or asked. `/privacy/` says this to visitors and
 lets them turn counting off.
 
+The homepage shows how many searches found something, on the website and through
+assistants, once there have been 100.
+
 **Test the HTTP transport locally:** `cd server && npm run test:http` runs the
 OAuth 2.1 + DCR + MCP round-trip against a temporary dataset.
 

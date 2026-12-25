@@ -21,6 +21,7 @@ let copy, fill; // the words on the site
 const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
+const LINE = readFileSync(join(__dirname, "../server/src/website.ts"), "utf8").match(/const LINE = '(.*)';/)[1]; // what the server looks for on the homepage
 const sent = []; // the words that pages reported to /count
 // Serves out/ the way a static host does: compressed, with 404.html for an address that does not exist.
 const server = http.createServer((q, s) => {
@@ -28,13 +29,14 @@ const server = http.createServer((q, s) => {
   let file = normalize(join(out, decodeURIComponent(q.url.split(/[?#]/)[0]))), code = 200;
   if (file.endsWith("/")) file += "index.html";
   if (!file.startsWith(out) || !existsSync(file) || !/\.\w+$/.test(file)) { file = join(out, "404.html"); code = 404; }
-  const body = zlib.gzipSync(readFileSync(file));
+  let html = readFileSync(file, "utf8"); if (q.url === "/?answered") html = html.replace(LINE, '<p class="quiet" id="answered"><strong>12,480</strong>'); // as the real server does once there are enough
+  const body = zlib.gzipSync(html);
   s.writeHead(code, { "content-type": "text/html; charset=utf-8", "content-encoding": "gzip" }); s.end(body);
 });
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+const pages = { home: "/", ...(process.env.SITE ? {} : { answered: "/?answered" }), browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
 
 // Every file, without a browser.
 function files() {
@@ -168,7 +170,12 @@ async function counting(b) {
     const c = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
     await c.route((url) => !["127.0.0.1", new URL(at("/")).hostname].includes(url.hostname), (route) => route.abort());
     await c.addInitScript(`Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }); ${more}`);
-    if (process.env.SITE) { await c.exposeBinding("tell", (_, word) => { sent.push(word); }); await c.addInitScript(() => { navigator.sendBeacon = (_, word) => { window.tell(word); return true; }; }); } // add nothing to a real site's numbers
+    if (process.env.SITE) { await c.exposeBinding("tell", (_, word) => { sent.push(word); }); await c.addInitScript(() => {
+      // A page that is closing cannot tell the test anything, so it leaves the word for the next page to pass on.
+      let leaving; addEventListener("pagehide", () => { leaving = true; });
+      const left = sessionStorage.getItem("left"); if (left) { sessionStorage.removeItem("left"); left.split(" ").forEach((word) => window.tell(word)); }
+      navigator.sendBeacon = (_, word) => { if (leaving) sessionStorage.setItem("left", [sessionStorage.getItem("left"), word].filter(Boolean).join(" ")); else window.tell(word); return true; };
+    }); } // add nothing to a real site's numbers
     return c;
   };
   const adds = async (what, words, act) => { sent.length = 0; await act(); for (let i = 0; i < 25 && sent.length < words.length; i++) await new Promise((ok) => setTimeout(ok, 100)); await new Promise((ok) => setTimeout(ok, 150)); expect(sent.join() === words.join(), `counting: ${what} adds "${words}", not "${sent}"`); };
@@ -205,6 +212,7 @@ async function counting(b) {
 async function firstScreen(b) {
   for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
     const c = await b.newContext({ viewport: { width, height } }), p = await c.newPage(); await p.goto(at("/"));
+    if (!process.env.SITE) { expect(!(await p.isVisible("#answered")), "the homepage shows no number of searches until there is one"); await p.goto(at("/?answered")); expect((await p.innerText("#answered")) === `12,480 ${copy.answered}`, "and then it shows it"); }
     const r = await p.evaluate(() => { const end = (s) => Math.round(document.querySelector(s).getBoundingClientRect().bottom); return { button: end(".hero [data-copy]"), logos: end(".logos") }; });
     expect(r.button <= height, `the copy button is on the first screen at ${width} by ${height}: it ends at ${r.button}`);
     if (height > 660) expect(r.logos <= height, `the logos are on the first screen at ${width} by ${height}: they end at ${r.logos}`);

@@ -14,6 +14,9 @@ export const FROM_PAGES: ReadonlySet<string> = new Set([
   "official", // someone went on to the funder's page or the listing
 ]);
 
+/** The homepage shows how many searches we have answered once there are this many. */
+export const SHOW_FROM = 100;
+
 const day = (ago = 0) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
 
 interface Totals {
@@ -52,6 +55,12 @@ export class Numbers {
   /** One day's total, counted back from today. */
   on(ago: number, name: string): number {
     return this.data.days[day(ago)]?.[name] ?? 0;
+  }
+
+  /** Searches that found something, on the website and through assistants. */
+  get answered(): number {
+    const found = (name: string) => Math.max(0, this.total(name) - this.total(`${name}-none`));
+    return found("search") + found("answer:search");
   }
 
   get since(): string {

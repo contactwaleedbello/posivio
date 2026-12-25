@@ -13,12 +13,16 @@ const HEADERS = {
   Vary: "Accept, Accept-Encoding",
 };
 
+// The homepage has this line, hidden and with no number in it, until there is one to show.
+const LINE = '<p class="quiet" id="answered" hidden=""><strong></strong>';
+
 /**
  * Serves the built website (`website/out/`) beside the connector.
- * The pages do not change while the server runs, so they are read once and kept compressed.
+ * The pages are read once and kept compressed. Only the homepage changes while the server runs,
+ * when `answered` gives a new number of searches to show.
  * Only files found then can be served: no address is ever turned into a file path.
  */
-export function serveWebsite(folder: string): RequestHandler {
+export function serveWebsite(folder: string, answered: () => number | undefined = () => undefined): RequestHandler {
   const files = new Map<string, Buffer>();
   for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;
@@ -28,6 +32,16 @@ export function serveWebsite(folder: string): RequestHandler {
   const missing = files.get("/404.html");
   files.delete("/404.html");
 
+  const home = files.get("/index.html") && gunzipSync(files.get("/index.html")!).toString();
+  let shown: number | undefined;
+  const updateHome = () => {
+    const n = answered();
+    if (!home || n === shown) return;
+    shown = n;
+    const line = n === undefined ? LINE : LINE.replace(' hidden=""', "").replace("</strong>", `${n.toLocaleString("en-GB")}</strong>`);
+    files.set("/index.html", gzipSync(home.replace(LINE, line)));
+  };
+
   return (req, res, next) => {
     // Programs that ask for JSON get the server's own answers.
     if ((req.method !== "GET" && req.method !== "HEAD") || !req.accepts("html")) return next();
@@ -36,6 +50,7 @@ export function serveWebsite(folder: string): RequestHandler {
       const query = req.originalUrl.indexOf("?");
       return res.redirect(301, `${name}/${query < 0 ? "" : req.originalUrl.slice(query)}`);
     }
+    if (name === "/index.html") updateHome();
     const body = files.get(name) ?? missing;
     if (!body) return next();
     res.status(files.has(name) ? 200 : 404).set(HEADERS).type(files.has(name) ? path.extname(name) : "html");

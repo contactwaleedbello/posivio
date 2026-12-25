@@ -16,6 +16,7 @@ const base = `http://127.0.0.1:${port}`, PASSWORD = "a long enough password", PE
 const pass = (label) => console.log(`ok - ${label}`), wait = (ms) => new Promise((done) => setTimeout(done, ms));
 const day = (ago) => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10);
 
+const site = path.join(tmp, "site"), LINE = readFileSync(path.join(here, "build/website.js"), "utf8").match(/const LINE = '(.*)';/)[1]; mkdirSync(site); // a tiny homepage
 const running = new Set();
 async function start(env) {
   const child = spawn(process.execPath, [path.join(here, "build/http.js")], { env: { ...process.env, HOST: "127.0.0.1", PORT: String(port), PUBLIC_URL: base, STATE_DIR: "", NUMBERS_PASSWORD: PASSWORD, ...env }, stdio: ["ignore", "ignore", "pipe"] });
@@ -26,8 +27,8 @@ async function start(env) {
 const stop = (child, signal = "SIGTERM") => new Promise((done) => { child.once("exit", (code) => { running.delete(child); done(code); }); child.kill(signal); });
 const count = (word, headers = {}) => fetch(`${base}/count`, { method: "POST", body: word, headers: { Origin: base, "User-Agent": PERSON, "Content-Type": "text/plain;charset=UTF-8", ...headers } });
 const look = (password, ip) => fetch(`${base}/numbers`, { headers: { ...(password === undefined ? {} : { Authorization: `Basic ${Buffer.from(`owner:${password}`).toString("base64")}` }), ...(ip ? { "X-Forwarded-For": ip } : {}) } });
-/** The page's rows, as { "Visits": ["today", "7 days", "30 days", "all time"] }. */
-const rows = async () => { const html = await (await look(PASSWORD)).text(); return Object.fromEntries([...html.matchAll(/<th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(([, name, cells]) => [name, [...cells.matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1])])); };
+/** The page's rows, as { "Visits": ["today", "7 days", "30 days", "all time"] }, with those about assistants in `a`. */
+const rows = async () => { const [, assistants, website] = (await (await look(PASSWORD)).text()).split("<h2>"), read = (html) => Object.fromEntries([...html.matchAll(/<th scope="row">(.*?)<\/th>(.*?)<\/tr>/g)].map(([, name, cells]) => [name, [...cells.matchAll(/<td>(.*?)<\/td>/g)].map((c) => c[1])])); return { ...read(website), a: read(assistants) }; };
 
 async function connect(name) {
   const post = (address, body, type) => fetch(`${base}${address}`, { method: "POST", headers: { "Content-Type": type }, body });
@@ -57,7 +58,7 @@ try {
   await ask(claude.tokens, "search_opportunities", { query: "a very private question" }); await ask(claude.tokens, "search_opportunities"); await ask(claude.tokens, "get_opportunity", { opportunity_id: "rhodes-scholarship" }); await ask(claude.tokens, "get_application_tips");
   await ask({ access_token: "wrong" }, "search_opportunities"); await ask(claude.tokens, "search_opportunities", { limit: 900 }); await ask(claude.tokens, "no_such_tool");
   r = await rows();
-  assert.deepEqual([r.Connections, r["In use"], r["Searches answered"], r["Listings read"], r["Tips given"]].map((x) => x[0]), ["2", "1", "2", "1", "1"]);
+  assert.deepEqual([r.a.Connections, r.a["In use"], r.a.Searches, r.a["Listings read"], r.a["Tips given"]].map((x) => x[0]), ["2", "1", "2", "1", "1"]);
   assert.deepEqual([["Claude", "claude"], ["Claude Code (posivio)", "claude-code"], ["ChatGPT", "chatgpt"], ["Google Gemini", "gemini"], ["Cursor", "cursor"], ["Something", "other"]].map(([client_name]) => assistantOf({ client_name })), ["claude", "claude-code", "chatgpt", "gemini", "cursor", "other"]);
   assert.equal(assistantOf({ redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"] }), "chatgpt"); assert.equal(assistantOf(undefined), "other");
   pass("connections and answers are counted, and questions that got no answer are not");
@@ -73,7 +74,7 @@ try {
   assert.equal((await ask(claude.tokens, "search_opportunities")).status, 200, "an assistant stays signed in after a restart");
   const renewed = await claude.refresh(); assert.ok(renewed.access_token, `and can renew its sign-in: ${JSON.stringify(renewed)}`);
   await ask(renewed, "search_opportunities"); r = await rows();
-  assert.deepEqual([r.Visits, r.Connections, r["In use"], r["Searches answered"]].map((x) => x[3]), ["1", "2", "1", "4"]);
+  assert.deepEqual([r.Visits, r.a.Connections, r.a["In use"], r.a.Searches].map((x) => x[3]), ["1", "2", "1", "4"]);
   pass("a restart keeps every total and every sign-in, and saves nothing about who asked what");
 
   // Days going by: change the saved dates, as if this had all happened earlier.
@@ -82,14 +83,34 @@ try {
   edit("numbers.json", (d) => { d.since = day(40); d.days = { [day(40)]: { visit: 100 }, [day(30)]: { visit: 40 }, [day(29)]: { visit: 10 }, [day(7)]: { visit: 7 }, [day(6)]: { visit: 5 }, [day(0)]: { visit: 1 } }; });
   edit("sign-ins.json", (d) => { const [mine] = Object.keys(d.uses); d.uses = { [mine]: { first: day(3), last: day(3) }, b: { first: day(29), last: day(29) }, c: { first: day(90), last: day(90) }, d: { first: day(30), last: day(30) }, e: { first: day(7), last: day(7) } }; });
   server = await start({ STATE_DIR: folder });
-  r = await rows(); assert.deepEqual([r.Visits.join(), r["In use"].slice(0, 3).join()], ["1,6,23,163", "0,1,3"]);
+  r = await rows(); assert.deepEqual([r.Visits.join(), r.a["In use"].slice(0, 3).join()], ["1,6,23,163", "0,1,3"]);
   await ask(renewed, "search_opportunities"); await ask(renewed, "search_opportunities"); r = await rows();
-  assert.deepEqual([r["In use"].slice(0, 3).join(), r["Came back another day"] && (await (await look(PASSWORD)).text()).match(/Came back another day<\/th><td>(\d+)/)[1]], ["1,1,3", "1"], "someone who comes back is counted once");
+  assert.deepEqual([r.a["In use"].slice(0, 3).join(), r.a["Came back another day"][0]], ["1,1,3", "1"], "someone who comes back is counted once");
   await stop(server);
   edit("sign-ins.json", (d) => { for (const u of Object.values(d.uses)) u.last = day(1); });
   server = await start({ STATE_DIR: folder }); await ask(renewed, "search_opportunities");
-  assert.equal((await (await look(PASSWORD)).text()).match(/Came back another day<\/th>(?:<td>\d+<\/td>){3}<td>(\d+)/)[1], "1", "and not again on a third day");
+  assert.equal((await rows()).a["Came back another day"][3], "1", "and not again on a third day");
   pass("7 days, 30 days and all time add up, and a returning user is counted once");
+
+  // The number on the homepage: searches that found something, from 100.
+  await stop(server);
+  edit("numbers.json", (d) => { d.days = { [day(1)]: { search: 60, "search-none": 11, "answer:search": 53, "answer:search-none": 3, "answer:details": 500, visit: 900 } }; });
+  writeFileSync(path.join(site, "index.html"), `<h1>Home</h1>${LINE} searches</p>`); writeFileSync(path.join(site, "404.html"), `<h1>Missing</h1>${LINE} searches</p>`);
+  const home = (headers = {}, address = "/") => fetch(`${base}${address}`, { headers: { Accept: "text/html", "Cache-Control": "max-age=0", ...headers } }), says = async (n) => { const text = await (await home()).text(); assert.equal(text, `<h1>Home</h1>${n ? `<p class="quiet" id="answered"><strong>${n}</strong>` : LINE} searches</p>`); };
+  server = await start({ STATE_DIR: folder, WEBSITE_PATH: site });
+  await says(); assert.match(await (await look(PASSWORD)).text(), /Homepage: 99 of 100 searches/);
+  await count("search"); await count("search-none"); await says(); // it found nothing
+  await ask(renewed, "search_opportunities", { query: "zzzzzz" }); await says(); assert.equal((await rows()).a["Searches with no match"][0], "1");
+  await ask(renewed, "get_application_tips"); await count("visit"); await says();
+  const before = (await home()).headers.get("etag"); assert.equal((await home({ "If-None-Match": before })).status, 304);
+  await ask(renewed, "search_opportunities"); await says("100"); assert.match(await (await look(PASSWORD)).text(), /Homepage: 100 funding searches answered/);
+  const now = await home({ "If-None-Match": before }); assert.equal(now.status, 200, "a browser that has the old page gets the new number"); assert.equal((await home({ "If-None-Match": now.headers.get("etag") })).status, 304);
+  await count("search"); await says("101"); assert.match(await (await home({ "Accept-Encoding": "identity" })).text(), /<strong>101<\/strong>/);
+  assert.ok((await (await home({}, "/nothing-here/")).text()).includes(LINE), "only the homepage has the number"); assert.match((await home({ Accept: "application/json" })).headers.get("content-type"), /json/);
+  await stop(server); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("101"); await stop(server);
+  edit("numbers.json", (d) => { d.days[day(1)].search = 12_430; }); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("12,471"); await stop(server);
+  edit("numbers.json", (d) => { d.days = { [day(0)]: { "search-none": 500, "answer:search": 100 } }; }); server = await start({ STATE_DIR: folder, WEBSITE_PATH: site }); await says("100");
+  pass("the homepage shows the number of searches answered, from 100, and each new one");
 
   // Who can see the numbers.
   let page = await look(); assert.deepEqual([page.status, page.headers.get("www-authenticate").startsWith("Basic"), page.headers.get("cache-control")], [401, true, "no-store"]); assert.ok(!/Visits/.test(await page.text()));
