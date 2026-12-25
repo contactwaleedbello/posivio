@@ -16,7 +16,7 @@ export const formatDate = (day) =>
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
 const place = ["global", "africa", "thematic", "country", "unknown"];
-const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => (!FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
+const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => (part === "research" && words === true ? [] : !FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
 const wrongWith = (o) =>
   !isText(o.id) || !/^[a-z0-9-]+$/.test(o.id) ? "an id that cannot be used in a web address"
   : !isText(o.title) ? "no title"

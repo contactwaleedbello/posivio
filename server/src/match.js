@@ -1,7 +1,7 @@
 // Which listings fit someone, the best first, and why. The Search page runs it in the visitor's browser, on answers that never leave it.
 // server/src/match.js is an exact copy, for the connector. server/match-test.mjs checks it.
 //   you:     { who, place, groups, topics, want, only }  An empty answer asks for nothing.
-//   listing: { who, where, not, only, topics, type, region, funder, end, soon, checked }  An empty part is not stated.
+//   listing: { who, where, not, only, topics, type, region, funder, end, soon, checked, research }  An empty part is not stated.
 const WANTS = { money: ["grant", "other"], study: ["fellowship"], training: ["seminar", "event", "other"] };
 const ALSO_A = { student: "person", researcher: "person" };
 
@@ -21,7 +21,7 @@ export const rate = (l, you, today) => {
   if (l.who.length === 1) score += 1; // made for people like this
   score += 3 * l.only.length;
   l.topics.forEach((t, i) => { if (you.topics.includes(t)) score += i ? 1 : 2; });
-  if (l.who.includes("researcher") && you.who !== "researcher") score -= 2; // open to others on paper, and written for universities
+  if (l.who.includes("researcher") && you.who !== "researcher") score -= l.research ? 3 : 2; // open to others on paper, and written for universities
   if (l.soon) score -= 2;
   if (!l.checked) score -= 1;
   if (l.end && Date.parse(l.end) - Date.parse(today) < 4 * 864e5) score -= 2; // hardly time to apply
@@ -49,5 +49,5 @@ export const reason = ({ l, as, at }, words) => {
   const who = as && (l.only.includes("women") ? words.forWomen : l.only.includes("under-35") ? words.forYoung : words.forWho)[as];
   const anywhere = l.where.includes("Worldwide"), there = l.region ? inWords(l.region) : anywhere ? joined(l.not) : joined(at ? [at] : l.where);
   const line = !who ? (there && !anywhere ? words.fitsPlace : words.fitsUnknown) : anywhere ? (there ? words.fitsOutside : words.fitsAnywhere) : there ? words.fits : words.fitsWho;
-  return line.replace("{who}", who).replace("{place}", there) + (l.soon ? ` ${words.fitsSoon}` : "");
+  return line.replace("{who}", who).replace("{place}", there) + (l.research && as !== "researcher" ? ` ${words.fitsResearch}` : "") + (l.soon ? ` ${words.fitsSoon}` : "");
 };

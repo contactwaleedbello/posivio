@@ -29,7 +29,7 @@ const visit = () => {
   if (!n.last) report("new"); else if (!n.back) report("returned");
 };
 visit();
-for (const a of $$("[data-official]")) a.addEventListener("click", () => report("official"));
+addEventListener("click", (e) => { if (e.target.closest?.("[data-official]")) report("official"); });
 const choice = $("#counting");
 if (choice) {
   const button = $("button", choice), show = () => { const off = note()?.off; $("p", choice).textContent = refused ? words.notCountedAsked : off ? words.notCounted : words.counted; button.textContent = off ? words.startCounting : words.stopCounting; button.hidden = refused; };
@@ -95,6 +95,23 @@ for (const a of $$("[data-carry]")) a.addEventListener("click", () => copyFrom($
 const named = () => location.hash.length > 1 && show(location.hash.slice(1));
 addEventListener("hashchange", named); named();
 
+// Open government grants, which the server reads each day. The page asks for them once someone searches or answers the questions.
+// Everyone gets the same file, so asking says nothing about them. Without it, the page still has Posivio's own listings.
+const grantRow = (g) => {
+  const make = (tag, text, name) => { const e = document.createElement(tag); e.textContent = text; if (name) e.className = name; return e; };
+  const { title, link, on, amount, text, ...facts } = g, li = make("li", "", "row"), about = make("div", ""), a = make("a", title);
+  const day = make("p", new Date(g.until).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep")), n = Math.round((Date.parse(g.until) - Date.parse(today)) / 864e5);
+  a.href = link; a.dataset.official = "";
+  about.append(a, make("p", [g.funder, on].filter(Boolean).join(" · "), "quiet"));
+  day.append(make("span", n === 0 ? words.closesToday : n === 1 ? words.oneDay : fill(words.days, { n }), "quiet"));
+  li.append(about, make("p", amount ?? words.noAmount, amount ? "" : "quiet"), day);
+  Object.assign(li.dataset, facts, { on, checked: "1", text: `${text} ${title} ${g.funder ?? ""}` }); li.hidden = true;
+  return li;
+};
+let asked;
+const addGrants = async () => { const res = await fetch("/more.json"); if (res.ok) $("#results").append(...(await res.json()).filter((g) => !past(g.until)).map(grantRow)); };
+const government = () => (asked ??= addGrants().catch(() => {}));
+
 // Five questions, and the listings that fit. The answers stay in this browser, under one name, until someone clears them.
 const ask = $("#ask");
 if (ask) {
@@ -110,14 +127,14 @@ if (ask) {
     place.value = you.place ?? ""; if (place.selectedIndex < 0) place.value = "";
     reword();
   };
-  const listings = $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
+  const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
     const d = row.dataset, some = (v) => v?.split("|") ?? [];
-    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked };
+    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research };
   });
 
   const card = (m) => {
     const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
-    li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = m.l.funder ?? "";
+    li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = [m.l.funder, m.l.row.dataset.on].filter(Boolean).join(" · ");
     li.append($("a", m.l.row).cloneNode(true), org, why, amount, day);
     return li;
   };
@@ -126,12 +143,18 @@ if (ask) {
 
   // "": nobody has answered. "asking": a question is open. "known": the listings that fit.
   const state = (to) => { main.dataset.you = to; list.hidden = to !== "known"; close.hidden = to !== "asking"; };
-  const know = () => {
-    told.textContent = ""; written.hidden = true;
-    found = matches(listings, { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
-    shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses); state("known");
+  let turn = 0;
+  const know = async () => {
+    const mine = ++turn;
+    told.textContent = ""; written.hidden = true; cards.replaceChildren(); list.classList.add("wait"); state("known");
+    await Promise.race([government(), new Promise((ok) => setTimeout(ok, 1500))]); // on a slow line, our own listings will do
+    if (mine !== turn) return;
+    list.classList.remove("wait");
+    found = matches(listings(), { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
+    shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses);
   };
   const step = (i) => {
+    turn++; government();
     questions.forEach((q, n) => { q.hidden = n !== i; }); state(i ? "asking" : "");
     // A question with one answer moves on by itself, so its button is needed only when someone has come back to it.
     for (const q of questions) if (q.dataset.one) $("[data-next]", q).hidden = !$$(".chip", q).some(pressed);
@@ -178,12 +201,14 @@ if (ask) {
 // Search: results appear while someone types. Before that, the page shows only a few listings.
 const results = $("#results");
 if (results) {
-  const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = $$("li", results), count = $("#count"), more = $("#more"), STEP = 10;
+  const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = [], count = $("#count"), more = $("#more"), STEP = 10;
   const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-  const text = new Map(rows.map((r) => [r, plain(r.dataset.text)])), title = new Map(rows.map((r) => [r, plain(`${r.dataset.type} ${$("a", r).textContent}`)])), order = new Map(rows.map((r, i) => [r, i]));
+  const text = new Map(), title = new Map(), order = new Map();
+  // Posivio's own listings come first. There are many more government grants.
+  const enter = (r) => { if (past(r.dataset.until)) r.dataset.closed = "1"; text.set(r, plain(r.dataset.text)); title.set(r, plain(`${r.dataset.type} ${$("a", r).textContent}`)); order.set(r, rows.push(r) + (r.dataset.on ? 1e6 : 0)); };
+  $$("li", results).forEach(enter);
   const small = new Set("a an and any are at by can do find for from i in is me my of on or that the to want what who with".split(" "));
-  for (const r of rows) if (past(r.dataset.until)) r.dataset.closed = "1";
-  let shown = STEP, timer, matched = 0, counted, settled;
+  let every = false, shown = STEP, timer, matched = 0, counted, settled;
   // A search counts once it has settled, not at each letter.
   const settle = () => { clearTimeout(settled); const term = plain(q.value); if (term.length < 4 || term === counted) return; counted = term; report("search"); if (!matched) report("search-none"); };
   // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant", and "Nigerian" finds "Nigeria".
@@ -192,6 +217,7 @@ if (results) {
     const term = q.value.trim(), typed = plain(term).split(" ").filter(Boolean), kept = typed.filter((w) => !small.has(w)), terms = kept.length ? kept : typed;
     const start = term.length < 2; // one letter matches too much to be useful
     main.dataset.view = start ? "start" : "results"; clear.hidden = !q.value;
+    if (!start && !every) { every = true; government().then(() => { $$("li", results).filter((r) => !text.has(r)).forEach(enter); draw(); }); }
     if (start) { count.textContent = ""; more.hidden = true; return; }
     const hits = new Map(rows.map((r) => [r, terms.filter((w) => has(text.get(r), w)).length])), live = rows.filter((r) => !r.dataset.closed), best = Math.max(0, ...live.map((r) => hits.get(r)));
     const whole = rows.filter((r) => terms.length && hits.get(r) === terms.length), open = whole.filter((r) => !r.dataset.closed);

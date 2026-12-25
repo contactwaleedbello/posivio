@@ -28,6 +28,7 @@ export interface Fit {
   where?: string[]; // "Worldwide", "Africa", or countries
   not_where?: string[];
   only?: ("women" | "under-35")[];
+  research?: true; // it pays for research only
 }
 
 export interface Opportunity {

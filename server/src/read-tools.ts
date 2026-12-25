@@ -12,6 +12,7 @@ import { inWords, matches as matching, rate, reason } from "./match.js";
 import { findPlace } from "./place.js";
 
 function verificationLabel(o: Opportunity): string {
+  if (o.added_by === "government") return say("C-08", { readDate: o.added_at });
   if (o.review) return hasReviewerEvidence(o.review) ? say("K-19", { checkedDate: o.review.date }) : say("K-16");
   if (o.official_check) {
     const checkDate = officialCheckDate(o.official_check);
@@ -23,6 +24,13 @@ function verificationLabel(o: Opportunity): string {
 const fundingLabel = (o: Opportunity) => (!o.funding_amount ? say("K-13") : typeof o.funding_amount === "string" ? o.funding_amount : say("K-156"));
 const byId = (all: Opportunity[], id: string) => all.find((o) => o.id.toLowerCase() === id.trim().toLowerCase());
 const reply = (text: string) => ({ content: [{ type: "text" as const, text }] });
+
+/** How much was looked through, and where it comes from. */
+function looked(open: Opportunity[]): string {
+  const read = open.filter((o) => o.added_by === "government");
+  if (!read.length) return say("C-05", { n: open.length });
+  return say("C-09", { n: open.length, own: open.length - read.length, government: read.length, readDate: read.reduce((day, o) => (o.added_at > day ? o.added_at : day), "") });
+}
 
 /** What matching compares. The website works out the same facts for its own cards. */
 export const forMatching = (o: Opportunity) => ({
@@ -93,7 +101,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         "It leaves out every listing that rules the applicant out, by who can apply or where, and puts the closest fit first. " +
         "Each result says why it fits, or what the listing does not state. " +
         "Use it when someone asks what they are eligible for, or wants funding for themselves or their organisation. " +
-        "It covers Posivio's own listings only.",
+        "It covers the listings that Posivio holds: its own, and where the server reads them each day, open United States and United Kingdom government grants.",
       inputSchema: {
         who: z.enum(FIT.who as [string, ...string[]]).describe("Who is applying: a person, a student, a researcher, a nonprofit, a business, or a public body such as a council."),
         country: z.string().min(1).describe("Where the applicant is, such as Kenya. In the United Kingdom, give the nation, such as Scotland."),
@@ -131,7 +139,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         also,
         say("C-04"),
         say("K-65"),
-        say("C-05", { n: open.length }),
+        looked(open),
       ].filter(Boolean).join("\n\n"));
     },
   );

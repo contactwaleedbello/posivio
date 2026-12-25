@@ -14,6 +14,7 @@ export interface Fit {
   where?: string[]; // "Worldwide", "Africa", or countries. England, Scotland, Wales and Northern Ireland stand alone.
   not_where?: string[]; // countries that are left out
   only?: ("women" | "under-35")[]; // people that it is limited to
+  research?: true; // it pays for research only
 }
 
 export interface Opportunity {

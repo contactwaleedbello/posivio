@@ -13,6 +13,8 @@ import { assistantOf, Numbers } from "./numbers.js";
 import { countFromPages, numbersPage } from "./numbers-page.js";
 import { cards, details } from "./public-numbers.js";
 import { serveWebsite } from "./website.js";
+import { GovernmentGrants } from "./government.js";
+import { forWebsite } from "./more.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.resolve(__dirname, "../package.json"), "utf-8")) as { version: string };
@@ -45,21 +47,30 @@ const app = createMcpExpressApp({ host });
 // Behind a hosting proxy (Fly/Render) so rate limiting sees the real client IP.
 app.set("trust proxy", 1);
 
-function countListings(): number {
+// Posivio's own listings. Those that someone saved on their own computer never belong here.
+const ownListings = () => loadOpportunities().filter((o) => o.added_by !== "local-mcp-user");
+// GOVERNMENT_LISTS=on also reads the open grants of two government sites each day.
+const government = new GovernmentGrants(stateDir);
+if (process.env.GOVERNMENT_LISTS === "on") government.start();
+
+function countListings() {
   try {
-    return loadOpportunities().filter((o) => o.added_by !== "local-mcp-user").length;
+    const own = ownListings();
+    return { listings: own.length, government: government.besides(own).length, governmentRead: government.date };
   } catch {
-    return 0;
+    return { listings: 0 };
   }
 }
 
 // --- Public endpoints --------------------------------------------------------
 app.get("/health", (_req, res) => {
-  res.json({ ok: true, name: "posivio", version: SERVER_VERSION, listings: countListings() });
+  res.json({ ok: true, name: "posivio", version: SERVER_VERSION, ...countListings() });
 });
 
 // The website's own pages report what people do, one word at a time. Only totals are kept.
 app.post("/count", countFromPages(numbers, publicUrlObj.origin));
+// The Search page asks for the government grants when someone searches or answers the questions. Everyone gets the same file.
+app.get("/more.json", forWebsite(() => government.besides(ownListings())));
 app.get("/numbers/private", numbersPage(numbers, provider, process.env.NUMBERS_PASSWORD));
 
 // --- OAuth 2.1 (authorization server + protected resource metadata) ----------
@@ -106,7 +117,7 @@ app.post("/mcp", bearerAuth, async (req, res) => {
   // Read-only tools only; locally saved entries stay private to the local stdio server.
   registerReadTools(
     server,
-    () => loadOpportunities().filter((o) => o.added_by !== "local-mcp-user"),
+    () => { const own = ownListings(); return [...own, ...government.besides(own)]; },
     (what) => {
       numbers.add(`answer:${what}`);
       const use = provider.used(String(req.auth?.extra?.connection));

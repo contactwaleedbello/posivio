@@ -37,8 +37,8 @@ export function Card({ o, hidden }) {
 
 // What matching compares. site.js reads it, and leaves out what is not there.
 function matchData(o) {
-  const { who, where, not, only, topics } = fitOf(o), some = (list) => list.join("|") || undefined;
-  return { "data-who": some(who), "data-where": some(where), "data-not": some(not), "data-only": some(only), "data-topics": some(topics), "data-region": o.region && o.country ? o.region : undefined, "data-funder": o.organization || undefined, "data-soon": o.status === "upcoming" ? "1" : undefined, "data-checked": checkOf(o).date || !isPublicListing(o) ? "1" : undefined };
+  const { who, where, not, only, topics, research } = fitOf(o), some = (list) => list.join("|") || undefined;
+  return { "data-who": some(who), "data-where": some(where), "data-not": some(not), "data-only": some(only), "data-topics": some(topics), "data-research": research ? "1" : undefined, "data-region": o.region && o.country ? o.region : undefined, "data-funder": o.organization || undefined, "data-soon": o.status === "upcoming" ? "1" : undefined, "data-checked": checkOf(o).date || !isPublicListing(o) ? "1" : undefined };
 }
 
 export function Row({ o, search, hidden }) {

@@ -61,6 +61,7 @@ entry looks like this:
   - `who` — any of `person`, `student`, `researcher`, `nonprofit`, `business`, `public` (a government or public body).
   - `where` — `Worldwide`, a group (`Africa`, `Southern Africa`, `Commonwealth`, `Latin America and the Caribbean`), or country names as in [`website/lib/fit.mjs`](website/lib/fit.mjs). England, Scotland, Wales and Northern Ireland have their own names.
   - `not_where` — countries that are left out.
+  - `research` — `true` if the funder pays mostly for research. Leave it out otherwise.
   - `only` — `women` or `under-35`, if nobody else can apply. Put the exact age in `eligibility`.
 - **`region`** is the state or city, if the listing is for a part of a country.
 - **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.

@@ -112,6 +112,9 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
       const sb = score.get(b.id) ?? 0;
       if (sa !== sb) return sb - sa; // more matching terms first
     }
+    // Posivio's own listings first. There are many more government grants.
+    const own = +(a.added_by === "government") - +(b.added_by === "government");
+    if (own !== 0) return own;
     const pa = SCOPE_PRIORITY[a.scope] ?? 4;
     const pb = SCOPE_PRIORITY[b.scope] ?? 4;
     if (pa !== pb) return pa - pb;

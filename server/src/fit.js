@@ -32,6 +32,6 @@ export const TOPICS = ["education", "business", "community", "climate", "health"
  * @param {{ fit?: any, scope?: string, country?: string | null, theme?: string[] }} listing
  */
 export const fitOf = ({ fit, scope, country, theme }) => ({
-  who: fit?.who ?? [], not: fit?.not_where ?? [], only: fit?.only ?? [], topics: (theme ?? []).filter((t) => TOPICS.includes(t)),
+  who: fit?.who ?? [], not: fit?.not_where ?? [], only: fit?.only ?? [], topics: (theme ?? []).filter((t) => TOPICS.includes(t)), research: !!fit?.research,
   where: fit?.where ?? (scope === "global" ? ["Worldwide"] : scope === "africa" ? ["Africa"] : country && KNOWN.has(country) ? [country] : []),
 });

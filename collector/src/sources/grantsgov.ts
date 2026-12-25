@@ -1,5 +1,6 @@
 import { GRANTS_GOV } from "../config.js";
 import { buildOpportunity, stripHtml, splitSentences } from "../normalize.js";
+import { fundingAmount } from "../records.js";
 import type { Opportunity } from "../types.js";
 
 interface Hit {
@@ -21,21 +22,6 @@ function mmddyyyyToIso(s: string): string | null {
   if (!m) return null;
   const pad = (n: string) => n.padStart(2, "0");
   return `${m[3]}-${pad(m[1])}-${pad(m[2])}`;
-}
-
-// Grants.gov sends 0, "none" or an empty value when the agency gave no amount.
-function parseAmount(value: unknown): number | null {
-  const n = Number(String(value ?? "").replace(/[$,\s]/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-export function fundingAmount(awardCeiling: unknown, estimatedFunding: unknown): string | null {
-  const ceiling = parseAmount(awardCeiling);
-  if (ceiling !== null) return `Up to $${ceiling.toLocaleString("en-US")}`;
-  const estimated = parseAmount(estimatedFunding);
-  // This is the money for the whole programme, not for one applicant.
-  if (estimated !== null) return `~$${estimated.toLocaleString("en-US")} in total (estimated)`;
-  return null;
 }
 
 async function post(url: string, body: unknown): Promise<any> {
