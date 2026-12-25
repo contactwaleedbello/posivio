@@ -21,8 +21,10 @@ let copy, fill; // the words on the site
 const problems = []; let views = 0, stops = 0, steps = 0;
 const expect = (ok, what) => { steps++; if (!ok) problems.push(what); };
 
+const sent = []; // the words that pages reported to /count
 // Serves out/ the way a static host does: compressed, with 404.html for an address that does not exist.
 const server = http.createServer((q, s) => {
+  if (q.method === "POST" && q.url === "/count") { let word = ""; q.on("data", (d) => (word += d)).on("end", () => { sent.push(word); s.writeHead(204).end(); }); return; }
   let file = normalize(join(out, decodeURIComponent(q.url.split(/[?#]/)[0]))), code = 200;
   if (file.endsWith("/")) file += "index.html";
   if (!file.startsWith(out) || !existsSync(file) || !/\.\w+$/.test(file)) { file = join(out, "404.html"); code = 404; }
@@ -32,7 +34,7 @@ const server = http.createServer((q, s) => {
 const at = (address) => (process.env.SITE?.replace(/\/$/, "") ?? `http://127.0.0.1:${server.address().port}`) + address;
 
 const gap = listings.find((o) => !o.deadline && /\/feed/.test(o.source)), long = listings.find((o) => o.id === "doctoral-focal-award-chemical-threat-reduction-grant") ?? listings.toSorted((a, b) => b.title.length - a.title.length)[0], old = listings.find((o) => shut(o));
-const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
+const pages = { home: "/", browse: "/browse/", results: "/browse/?q=education", closest: "/browse/?q=scholarships+for+nigerian+women", none: "/browse/?q=volcano", record: "/opportunity/rhodes-scholarship/", gap: `/opportunity/${gap.id}/`, long: `/opportunity/${long.id}/`, closed: `/opportunity/${old.id}/`, missing: "/opportunity/no-such-listing/", privacy: "/privacy/", claude: "/#claude", chatgpt: "/#chatgpt", gemini: "/#gemini", "claude-code": "/#claude-code", cursor: "/#cursor" };
 
 // Every file, without a browser.
 function files() {
@@ -160,6 +162,45 @@ async function visit(width) {
   await b.close();
 }
 
+// What is counted, for a person, for someone who says no, and for a robot. Everything else in this file runs as a robot, so it must add nothing.
+async function counting(b) {
+  const person = async (more = "") => {
+    const c = await b.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+    await c.route((url) => !["127.0.0.1", new URL(at("/")).hostname].includes(url.hostname), (route) => route.abort());
+    await c.addInitScript(`Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }); ${more}`);
+    if (process.env.SITE) { await c.exposeBinding("tell", (_, word) => { sent.push(word); }); await c.addInitScript(() => { navigator.sendBeacon = (_, word) => { window.tell(word); return true; }; }); } // add nothing to a real site's numbers
+    return c;
+  };
+  const adds = async (what, words, act) => { sent.length = 0; await act(); for (let i = 0; i < 25 && sent.length < words.length; i++) await new Promise((ok) => setTimeout(ok, 100)); await new Promise((ok) => setTimeout(ok, 150)); expect(sent.join() === words.join(), `counting: ${what} adds "${words}", not "${sent}"`); };
+  let c = await person(), p = await c.newPage(); const day = (n) => p.clock.setFixedTime(new Date(`${after(n)}T12:00:00`)), says = (text) => p.waitForFunction((t) => document.querySelector("#counting p").textContent === t, text, { timeout: 2000 }).catch(() => problems.push(`counting: the privacy page never says "${text}"`));
+  await adds("a first visit", ["visit", "new"], () => p.goto(at("/")));
+  await adds("more pages on the same day", [], async () => { await p.reload(); await p.goto(at("/browse/")); await p.goto(at("/")); });
+  await adds("copying twice", ["copy"], async () => { await p.click(".hero [data-copy]"); await p.click(".hero [data-copy]"); });
+  await adds("copying in a window as well", [], async () => { await p.click('[data-window="gemini"]'); await p.click("#gemini [data-copy]"); await p.keyboard.press("Escape"); });
+  await adds("opening ChatGPT", ["open:chatgpt"], async () => { await p.click('[data-window="chatgpt"]'); await Promise.all([c.waitForEvent("page"), p.click("#chatgpt a.filled")]); await p.bringToFront(); await p.keyboard.press("Escape"); });
+  await adds("copying the Claude Code command", ["open:claude-code"], async () => { await p.click('[data-window="claude-code"]'); await p.click("#claude-code [data-copy]"); });
+  await p.goto(at("/browse/"));
+  await adds("typing a search", ["search"], () => p.type("#q", "education", { delay: 30 }));
+  await adds("a search with no full match", ["search", "search-none"], () => p.fill("#q", "volcano"));
+  await adds("one letter", [], async () => { await p.fill("#q", "v"); await new Promise((ok) => setTimeout(ok, 1600)); });
+  await adds("a search left at once for a listing", ["search"], async () => { await p.fill("#q", "rhodes"); await p.click('#results a[href*="rhodes-scholarship"]'); await p.waitForURL(/opportunity/); });
+  await adds("going on to the listing's own page", ["official"], () => Promise.all([c.waitForEvent("page"), p.click("[data-official]")]));
+  await p.bringToFront();
+  await adds("coming back the next day", ["visit", "returned"], async () => { await day(1); await p.goto(at("/")); });
+  await adds("and the day after", ["visit"], async () => { await day(2); await p.goto(at("/")); });
+  await p.goto(at("/privacy/")); await says(copy.counted); await p.click("#counting button"); await says(copy.notCounted);
+  await adds("someone who said no", [], async () => { await day(3); await p.goto(at("/")); await p.click(".hero [data-copy]"); });
+  expect((await p.evaluate(() => localStorage.getItem("posivio-visits"))) === '{"off":true}', "counting: saying no removes the day of the last visit");
+  await p.goto(at("/privacy/")); await says(copy.notCounted); await p.click("#counting button"); await says(copy.counted);
+  await adds("someone who changed their mind", ["copy"], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); });
+  await c.close();
+  c = await person('Object.defineProperty(Navigator.prototype, "globalPrivacyControl", { get: () => true });'); p = await c.newPage();
+  await adds("a browser that asks not to be tracked", [], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); });
+  await p.goto(at("/privacy/")); expect((await p.textContent("#counting p")) === copy.notCountedAsked && !(await p.isVisible("#counting button")) && (await p.evaluate(() => localStorage.length)) === 0, "counting: that browser is told so, and keeps nothing"); await c.close();
+  c = await person('Object.defineProperty(window, "localStorage", { get: () => { throw new Error("blocked"); } });'); p = await c.newPage(); p.on("pageerror", (e) => problems.push(`counting with storage blocked: ${e}`));
+  await adds("a browser that keeps nothing", ["copy"], async () => { await p.goto(at("/")); await p.click(".hero [data-copy]"); }); await c.close();
+}
+
 // The first screen of the homepage, at the size a phone's browser leaves for a page.
 async function firstScreen(b) {
   for (const [width, height] of [[320, 454], [360, 560], [375, 553], [390, 664], [412, 785], [1280, 720]]) {
@@ -208,7 +249,7 @@ async function weigh(b) {
   const count = files(), b = await chromium.launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));
   jobs.push(...names.flatMap((name) => [1280, 640].map((width) => ({ scheme: "light", width, name, big: true })))); // the reader has doubled their text size
-  const work = [() => visit(1280), () => visit(390), () => later(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
+  const work = [() => visit(1280), () => visit(390), () => later(b), () => counting(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, async () => { for (let job; (job = work.shift()); ) await job().catch((e) => problems.push(`stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`)); }));
   await b.close(); server.close();
   console.log(`${count} files, ${views} views, ${stops} tab stops, ${steps} actions. ${weight}`);

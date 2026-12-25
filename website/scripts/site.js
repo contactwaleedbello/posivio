@@ -13,14 +13,38 @@ for (const e of $$("[data-count]")) e.textContent = e.dataset.count - e.dataset.
 for (const e of $$("a[data-until]")) e.hidden = past(e.dataset.until);
 for (const list of $$("[data-show]")) { let shown = 0; for (const e of list.children) e.hidden = past(e.dataset.until) || ++shown > +list.dataset.show; }
 
+// Counting: one word goes to our own server, never who it is or what they typed. The browser keeps the day of the last visit,
+// so someone who comes back is counted as that. Nobody is counted who has said no here or in their browser, and no robot is.
+const KEY = "posivio-visits", refused = navigator.globalPrivacyControl || navigator.doNotTrack === "1";
+const note = () => { try { return JSON.parse(localStorage.getItem(KEY) ?? "{}"); } catch { return null; } }; // null: this browser keeps nothing
+const keep = (value) => { try { localStorage.setItem(KEY, JSON.stringify(value)); } catch { /* it keeps nothing */ } };
+const report = (word) => { if (!refused && !navigator.webdriver && !note()?.off) navigator.sendBeacon?.("/count", word); };
+// Once for each browser on each day, so ten clicks by one person are not ten people.
+const once = (word) => { const n = note(); if (n?.done?.includes(word)) return; if (n && !n.off && !refused) keep({ ...n, done: [...(n.done ?? []), word] }); report(word); };
+const visit = () => {
+  const n = note();
+  if (!n || n.off || refused || n.last === today) return;
+  keep({ last: today, back: n.back || !!n.last, done: [] });
+  report("visit");
+  if (!n.last) report("new"); else if (!n.back) report("returned");
+};
+visit();
+for (const a of $$("[data-official]")) a.addEventListener("click", () => report("official"));
+const choice = $("#counting");
+if (choice) {
+  const button = $("button", choice), show = () => { const off = note()?.off; $("p", choice).textContent = refused ? words.notCountedAsked : off ? words.notCounted : words.counted; button.textContent = off ? words.startCounting : words.stopCounting; button.hidden = refused; };
+  button.addEventListener("click", () => { if (note()?.off) { keep({ last: today, back: true }); } else keep({ off: true }); show(); });
+  show();
+}
+
 // A copy button says Copied only once the browser has confirmed it. If it cannot copy, it selects the link instead.
 const copyFrom = async (box) => {
   const button = $("[data-copy]", box), code = $("code", box), status = $("[role=status]", box), label = button.dataset.label ??= button.textContent;
   status.textContent = "";
-  try { await navigator.clipboard.writeText(code.textContent); button.textContent = words.copied; status.textContent = words.copied; status.className = "hush"; setTimeout(() => { button.textContent = label; status.textContent = ""; }, 2000); }
+  try { await navigator.clipboard.writeText(code.textContent); button.textContent = words.copied; status.textContent = words.copied; status.className = "hush"; setTimeout(() => { button.textContent = label; status.textContent = ""; }, 2000); return true; }
   catch { status.className = ""; status.textContent = words.copyFailed; const range = document.createRange(); range.selectNodeContents(code); getSelection().removeAllRanges(); getSelection().addRange(range); }
 };
-for (const button of $$("[data-copy]")) button.addEventListener("click", () => copyFrom(button.closest(".copy")));
+for (const button of $$("[data-copy]")) button.addEventListener("click", async () => { if (await copyFrom(button.closest(".copy"))) once(button.closest("#claude-code") ? "open:claude-code" : "copy"); });
 
 // A logo opens its window. The address remembers which, so /#chatgpt can be shared.
 const show = (id) => { const w = document.getElementById(id); if (w?.tagName !== "DIALOG" || w.open) return; w.showModal(); $(".filled", w).focus(); };
@@ -34,6 +58,7 @@ for (const w of $$("dialog")) {
   w.addEventListener("click", (e) => { if (e.target === w) { const r = w.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) w.close(); } });
   w.addEventListener("close", () => { if (location.hash === `#${w.id}`) history.replaceState(null, "", location.pathname); });
 }
+for (const a of $$("dialog a.filled")) a.addEventListener("click", () => once(`open:${a.closest("dialog").id}`));
 for (const a of $$("[data-carry]")) a.addEventListener("click", () => copyFrom($(".copy", a.closest("dialog")))); // the link goes with the visitor
 const named = () => location.hash.length > 1 && show(location.hash.slice(1));
 addEventListener("hashchange", named); named();
@@ -46,7 +71,9 @@ if (results) {
   const text = new Map(rows.map((r) => [r, plain(r.dataset.text)])), title = new Map(rows.map((r) => [r, plain(`${r.dataset.type} ${$("a", r).textContent}`)])), order = new Map(rows.map((r, i) => [r, i]));
   const small = new Set("a an and any are at by can do find for from i in is me my of on or that the to want what who with".split(" "));
   for (const r of rows) if (past(r.dataset.until)) r.dataset.closed = "1";
-  let shown = STEP, timer;
+  let shown = STEP, timer, matched = 0, counted, settled;
+  // A search counts once it has settled, not at each letter.
+  const settle = () => { clearTimeout(settled); const term = plain(q.value); if (term.length < 4 || term === counted) return; counted = term; report("search"); if (!matched) report("search-none"); };
   // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant", and "Nigerian" finds "Nigeria".
   const has = (t, w) => t.includes(` ${w}`) || (w.length > 3 && w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)) || (w.length > 5 && w.endsWith("an") && t.includes(` ${w.slice(0, -1)}`));
   const draw = () => {
@@ -63,19 +90,21 @@ if (results) {
     for (const r of rows) r.hidden = true;
     list.forEach((r, i) => { r.hidden = i >= shown; }); results.prepend(...list);
     count.textContent = fill(open.length === 1 ? words.countOne : open.length ? words.countOpen : whole.length ? words.countNone : best ? words.countClosest : words.countNothing, { n: open.length, term });
-    more.hidden = shown >= list.length;
+    more.hidden = shown >= list.length; matched = whole.length;
   };
   // The address holds the search, so it can be shared, and Back works.
   const read = () => { q.value = new URLSearchParams(location.search).get("q") ?? ""; shown = STEP; draw(); };
   const search = () => {
     clearTimeout(timer); shown = STEP; draw();
     const term = q.value.trim(), next = term.length < 2 ? location.pathname : `?${new URLSearchParams({ q: term })}`, was = new URLSearchParams(location.search).get("q");
+    clearTimeout(settled); settled = setTimeout(settle, 1500);
     if (next !== (location.search || location.pathname)) history[was ? "replaceState" : "pushState"](null, "", next);
   };
   q.addEventListener("input", () => { clear.hidden = !q.value; clearTimeout(timer); timer = setTimeout(search, 120); });
   q.form.addEventListener("submit", (e) => { e.preventDefault(); search(); if (matchMedia("(pointer: coarse)").matches) q.blur(); }); // puts a phone's keyboard away
   clear.addEventListener("click", () => { q.value = ""; search(); q.focus(); });
   more.addEventListener("click", () => { const next = shown; shown += STEP; draw(); $$("li", results)[next]?.querySelector("a").focus(); });
+  addEventListener("pagehide", () => { if (settled) settle(); });
   addEventListener("popstate", read);
   read();
   if (!q.value && matchMedia("(pointer: fine)").matches) q.focus();

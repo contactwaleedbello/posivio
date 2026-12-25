@@ -6,8 +6,8 @@ import { copy } from "../lib/copy.mjs";
 const read = (...file) => readFileSync(path.resolve(process.cwd(), ...file), "utf8");
 // The styles sit inside the page, so nothing has to load before it can be read. The colours are the design system's own.
 const css = [read("..", "project", "design", "system", "tokens.css"), read("app", "site.css")].join("").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const { copied, copyFailed, closed, closesToday, oneDay, days, countOpen, countOne, countNone, countClosest, countNothing } = copy;
-const words = JSON.stringify({ copied, copyFailed, closed, closesToday, oneDay, days, countOpen, countOne, countNone, countClosest, countNothing }).replaceAll("<", "\\u003c");
+const { copied, copyFailed, closed, closesToday, oneDay, days, countOpen, countOne, countNone, countClosest, countNothing, counted, notCounted, notCountedAsked, stopCounting, startCounting } = copy;
+const words = JSON.stringify({ copied, copyFailed, closed, closesToday, oneDay, days, countOpen, countOne, countNone, countClosest, countNothing, counted, notCounted, notCountedAsked, stopCounting, startCounting }).replaceAll("<", "\\u003c");
 const script = `(words => {${read("scripts", "site.js")}})(${words});`;
 // While developing, Next.js reads the page first, so ours waits for it.
 const code = process.env.NODE_ENV === "development" ? `addEventListener("load", () => setTimeout(() => {${script}}, 500))` : script;

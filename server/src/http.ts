@@ -9,6 +9,8 @@ import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middlew
 import { loadOpportunities } from "./data.js";
 import { registerReadTools } from "./read-tools.js";
 import { createPosivioAuthProvider, SUPPORTED_SCOPES } from "./auth.js";
+import { assistantOf, Numbers } from "./numbers.js";
+import { countFromPages, numbersPage } from "./numbers-page.js";
 import { serveWebsite } from "./website.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -27,7 +29,11 @@ const mcpUrl = new URL(`${publicUrl}/mcp`);
 const websitePath = process.env.WEBSITE_PATH ?? path.resolve(__dirname, "../../website/out");
 const hasWebsite = existsSync(path.join(websitePath, "index.html"));
 
-const provider = createPosivioAuthProvider();
+// STATE_DIR is a folder that outlives a deploy, such as a Fly volume. It holds the daily totals and the
+// sign-ins. Without one, both live in memory and a restart empties them.
+const stateDir = process.env.STATE_DIR || undefined;
+const numbers = new Numbers(stateDir);
+const provider = createPosivioAuthProvider(stateDir, (client) => numbers.add(`connect:${assistantOf(client)}`));
 
 // Host-header validation (DNS-rebinding protection) is applied by the SDK only
 // when binding to loopback. Deployed instances (HOST=:: / 0.0.0.0) sit behind
@@ -51,6 +57,10 @@ app.get("/health", (_req, res) => {
   res.json({ ok: true, name: "posivio", version: SERVER_VERSION, listings: countListings() });
 });
 
+// The website's own pages report what people do, one word at a time. Only totals are kept.
+app.post("/count", countFromPages(numbers, publicUrlObj.origin));
+app.get("/numbers", numbersPage(numbers, provider, process.env.NUMBERS_PASSWORD));
+
 // --- OAuth 2.1 (authorization server + protected resource metadata) ----------
 // Serves /.well-known/oauth-authorization-server, /.well-known/oauth-protected-resource/mcp,
 // /register (dynamic client registration), /authorize, /token and /revoke.
@@ -62,6 +72,7 @@ app.use(
     resourceServerUrl: mcpUrl,
     resourceName: "Posivio",
     scopesSupported: [...SUPPORTED_SCOPES],
+    clientRegistrationOptions: { clientSecretExpirySeconds: 0 }, // otherwise an assistant is cut off 30 days after it connects
   }),
 );
 
@@ -92,7 +103,15 @@ app.use("/mcp", (req, res, next) => {
 app.post("/mcp", bearerAuth, async (req, res) => {
   const server = new McpServer({ name: "posivio", version: SERVER_VERSION });
   // Read-only tools only; locally saved entries stay private to the local stdio server.
-  registerReadTools(server, () => loadOpportunities().filter((o) => o.added_by !== "local-mcp-user"));
+  registerReadTools(
+    server,
+    () => loadOpportunities().filter((o) => o.added_by !== "local-mcp-user"),
+    (what) => {
+      numbers.add(`answer:${what}`);
+      const use = provider.used(String(req.auth?.extra?.connection));
+      if (use) numbers.add(use === "first" ? "used" : "used-again");
+    },
+  );
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   res.once("close", () => {
     void server.close();
@@ -153,3 +172,12 @@ const httpServer = app.listen(port, host, (error) => {
   console.error(`Public URL: ${publicUrl}/mcp (OAuth 2.1 + DCR enabled)`);
   console.error(hasWebsite ? `Website: ${publicUrl}/` : `Website: none built at ${websitePath}`);
 });
+
+// A host stops the old version this way at each deploy, so save what the last few seconds changed.
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.on(signal, () => {
+    numbers.save();
+    provider.save();
+    process.exit(0);
+  });
+}

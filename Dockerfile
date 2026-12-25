@@ -37,6 +37,9 @@ COPY --from=build /app/server/build ./build
 COPY data /app/data
 COPY --from=website /app/website/out /app/website/out
 
+# Fly mounts its disk here, and the server writes as this user.
+RUN mkdir /data && chown node:node /data
+
 USER node
 EXPOSE 3000
 CMD ["node", "build/http.js"]

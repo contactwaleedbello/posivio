@@ -37,6 +37,7 @@ a:hover { text-decoration-thickness: 2px; }
 .header a:hover, .header a[aria-current] { text-decoration: underline; }
 .footer { margin-top: auto; padding-block: 32px; color: var(--muted); }
 .footer a { color: inherit; }
+.footer a + a { margin-left: 24px; }
 main { padding-block: clamp(40px, 9vw, 104px) clamp(56px, 9vw, 112px); }
 main > section + section { margin-top: clamp(64px, 10vw, 112px); }
 
@@ -90,7 +91,7 @@ dialog > .button + .quiet { margin-top: 16px; }
 .search input::-webkit-search-cancel-button { display: none; }
 .search .close { top: 12px; }
 .search input::placeholder { color: var(--muted); opacity: 1; }
-#more { margin-top: 24px; }
+#more, #counting button { margin-top: 24px; }
 [data-view="start"] .results, [data-view="results"] .start { display: none; }
 .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 16px 0 0; padding: 0; list-style: none; }
 .card { position: relative; display: flex; flex-direction: column; gap: 4px; padding: 24px; background: var(--bg-2); border-radius: 16px; }
@@ -137,5 +138,5 @@ article li + li { margin-top: 8px; }
 @media (prefers-reduced-motion: no-preference) { dialog[open] { animation: arrive 0.18s ease-out; } @keyframes arrive { from { opacity: 0; transform: translateY(8px); } } }
 /* Without scripts nothing can search or copy, so the page shows the link and every listing. */
 @media (scripting: none) { [data-view="start"] .results { display: block; } }
-@media (scripting: none) { .search, #count, .copy .button, [data-day] { display: none !important; } }
+@media (scripting: none) { .search, #count, #counting, .copy .button, [data-day] { display: none !important; } }
 @media (forced-colors: active) { dialog, .copy code { border: 1px solid CanvasText; } }
