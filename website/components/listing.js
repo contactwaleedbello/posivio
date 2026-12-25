@@ -1,5 +1,6 @@
 // What a listing says about itself, the same way on every page.
-import { checkOf, daysLeft, fitOf, formatDate, isClosed, isDay, isPublicListing, searchText } from "../lib/register";
+import { fitOf } from "../lib/fit.mjs";
+import { checkOf, daysLeft, formatDate, isClosed, isDay, isPublicListing, searchText } from "../lib/register";
 import { copy, fill } from "../lib/copy.mjs";
 
 const TYPES = { grant: "Grant", fellowship: "Fellowship", seminar: "Seminar", event: "Event", other: "" };

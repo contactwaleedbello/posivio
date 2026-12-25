@@ -84,6 +84,21 @@ export const copy = {
   forYouNone: "Nothing fits yet. Change an answer, or search.",
   forYouChange: "Change my answers",
   forYouForget: "Forget me",
+  beyond: "Want more? Your assistant can search the web too.",
+  beyondCopy: "Copy the request",
+  beyondCopied: "Copied. Paste it into your assistant.",
+  aboutMe: "About me:",
+  aboutPlace: "in {place}",
+  aboutTopics: "For: {topics}.",
+  aboutWant: "Looking for: {want}.",
+  // server/src/words.ts has the same words. server/match-test.mjs checks it.
+  request: `Find funding I can apply for.
+
+1. If you have Posivio, use its find_matches first. Ask me who is applying and where, if I haven't said.
+2. Then search the web for open calls that fit me and that Posivio doesn't have. Read each funder's own page. Leave out any that has closed, or that I can't apply for.
+3. List those apart, under "Not checked by Posivio". Give each one's link, deadline, amount and who can apply. Say so when you can't find one of these.
+
+If you can't search the web, tell me.`,
   // Why a listing is there: "For nonprofits in Kenya".
   fits: "For {who} in {place}.",
   fitsAnywhere: "For {who}, anywhere.",

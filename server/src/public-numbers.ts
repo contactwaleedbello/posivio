@@ -3,12 +3,13 @@ import { downloads, NAMES, row, table } from "./numbers-page.js";
 
 type Count = (name: string) => number;
 const found = (count: Count, name: string) => Math.max(0, count(name) - count(`${name}-none`)); // a search that found nothing was not answered
+const byAssistant = (count: Count) => found(count, "answer:search") + found(count, "answer:match");
 
 /** What everyone can see. The homepage shows each total on a card, and /numbers/ shows each one day by day. */
 const SHOWN: { label: string; of: (count: Count) => number }[] = [
   { label: "Visitors", of: (count) => count("new") },
   { label: "Links copied", of: (count) => count("copy") + count("open") }, // a button that opens an assistant takes the link with it
-  { label: "Searches answered", of: (count) => found(count, "search") + found(count, "answer:search") },
+  { label: "Searches answered", of: (count) => found(count, "search") + byAssistant(count) },
   { label: "Assistants connected", of: (count) => count("connect") },
 ];
 
@@ -53,7 +54,7 @@ export async function details(numbers: Numbers): Promise<string> {
     ...ASSISTANTS.map((id) => only(`For ${NAMES[id]}`, `open:${id}`)),
     all(searches.label, searches.of),
     all("On this website", (count) => found(count, "search"), true),
-    all("Through an assistant", (count) => found(count, "answer:search"), true),
+    all("Through an assistant", byAssistant, true),
     all(connected.label, connected.of),
     ...[...ASSISTANTS, "other"].map((id) => only(NAMES[id], `connect:${id}`)),
     files === undefined ? "" : `<tr><th scope="row">Claude Desktop downloads</th><td colspan="4">${say(files)}</td></tr>`,

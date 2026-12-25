@@ -1,12 +1,15 @@
-import { hasReviewerEvidence, officialCheckDate } from "./review.js";
-import { say } from "./words.js";
+import { hasReviewerEvidence, isDay, officialCheckDate } from "./review.js";
+import { REASONS, REQUEST, say } from "./words.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, isClosed, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
+import { deadlineLabel, isClosed, isPublicListing, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
+import { FIT, fitOf, TOPICS } from "./fit.js";
+import { inWords, matches as matching, rate, reason } from "./match.js";
+import { findPlace } from "./place.js";
 
 function verificationLabel(o: Opportunity): string {
   if (o.review) return hasReviewerEvidence(o.review) ? say("K-19", { checkedDate: o.review.date }) : say("K-16");
@@ -21,7 +24,13 @@ const fundingLabel = (o: Opportunity) => (!o.funding_amount ? say("K-13") : type
 const byId = (all: Opportunity[], id: string) => all.find((o) => o.id.toLowerCase() === id.trim().toLowerCase());
 const reply = (text: string) => ({ content: [{ type: "text" as const, text }] });
 
-function formatSummary(o: Opportunity): string {
+/** What matching compares. The website works out the same facts for its own cards. */
+export const forMatching = (o: Opportunity) => ({
+  ...fitOf(o), type: o.type, region: (o.country && o.region) || undefined, funder: o.organization || undefined, end: isDay(o.deadline) ? o.deadline : undefined, soon: o.status === "upcoming",
+  checked: (o.review ? hasReviewerEvidence(o.review) : !!officialCheckDate(o.official_check)) || !isPublicListing(o),
+});
+
+function formatSummary(o: Opportunity, fits?: string): string {
   return [
     `• ${o.title}`,
     `    id: ${o.id}`,
@@ -29,6 +38,7 @@ function formatSummary(o: Opportunity): string {
     `    organization: ${o.organization || say("K-157")}`,
     `    deadline: ${deadlineLabel(o)}`,
     `    funding: ${fundingLabel(o)}`,
+    ...(fits ? [`    fits: ${fits}`] : []),
     `    verification: ${verificationLabel(o)}`,
     `    ${linkLabel(o)}: ${o.application_link}`,
   ].join("\n");
@@ -66,10 +76,77 @@ function formatDetail(o: Opportunity): string {
   ].join("\n");
 }
 
+const READ_ONLY = { readOnlyHint: true, openWorldHint: false };
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** `answered` runs each time a tool gives an answer. It is told which tool, and never what was asked. */
-export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[], answered: (what: "search" | "search-none" | "details" | "tips") => void = () => {}): void {
+export function registerReadTools(server: McpServer, loadOpportunities: () => Opportunity[], answered: (what: "match" | "match-none" | "search" | "search-none" | "details" | "tips") => void = () => {}): void {
+  // ---------------------------------------------------------------------------
+  // find_matches
+  // ---------------------------------------------------------------------------
+  server.registerTool(
+    "find_matches",
+    {
+      title: "Find what fits an applicant",
+      description:
+        "Find open fellowships, grants, seminars and events that one applicant can apply for. " +
+        "It leaves out every listing that rules the applicant out, by who can apply or where, and puts the closest fit first. " +
+        "Each result says why it fits, or what the listing does not state. " +
+        "Use it when someone asks what they are eligible for, or wants funding for themselves or their organisation. " +
+        "It covers Posivio's own listings only.",
+      inputSchema: {
+        who: z.enum(FIT.who as [string, ...string[]]).describe("Who is applying: a person, a student, a researcher, a nonprofit, a business, or a public body such as a council."),
+        country: z.string().min(1).describe("Where the applicant is, such as Kenya. In the United Kingdom, give the nation, such as Scotland."),
+        topics: z.array(z.enum(TOPICS as [string, ...string[]])).optional().describe("What the work or study is about. Leave it out for every topic."),
+        want: z.enum(["money", "study", "training", "any"]).optional().describe("What would help: money (grants), study (fellowships), training (seminars and events), or any. Defaults to any."),
+        women: z.boolean().optional().describe("True when the applicant is a woman, or women lead the organisation. Leave it out when not known."),
+        under_35: z.boolean().optional().describe("True when the applicant is under 35, or under-35s lead the organisation. Leave it out when not known."),
+        limit: z.number().int().min(1).max(25).optional().describe("Maximum number of results to return (1–25). Defaults to 5."),
+      },
+      annotations: READ_ONLY,
+    },
+    async (args) => {
+      const home = findPlace(args.country);
+      if (!home) return reply(say("C-06", { requested: args.country.trim() }));
+
+      const open = loadOpportunities().filter((o) => !isClosed(o)), today = new Date().toISOString().slice(0, 10);
+      const listings = open.map((o) => ({ ...forMatching(o), o })), told = { women: args.women, "under-35": args.under_35 };
+      const only = FIT.only.filter((rule) => told[rule as keyof typeof told]), unsaid = FIT.only.filter((rule) => told[rule as keyof typeof told] === undefined);
+      const you = { who: args.who, place: home.place, groups: home.groups, topics: args.topics ?? [], want: args.want ?? "any", only };
+      const found = matching(listings, you, today) as { l: (typeof listings)[number]; misses: number; as: string | null; at: string | null }[];
+      const who = REASONS.forWho[args.who as keyof typeof REASONS.forWho], country = inWords(home.place);
+      // Listings that would fit too, if the applicant were a woman or under 35. Nobody has said.
+      const more = unsaid.length ? listings.filter((l) => !rate(l, you, today) && rate(l, { ...you, only: [...only, ...unsaid] }, today)?.misses === 0).length : 0;
+      const also = more ? say("C-03", { n: more }) : "";
+
+      answered("match");
+      if (!found.length) {
+        answered("match-none");
+        return reply([say("C-07", { n: open.length, who, country }), also].filter(Boolean).join("\n\n"));
+      }
+      const shown = found.slice(0, args.limit ?? 5);
+      return reply([
+        found.some((m) => m.misses) ? say("C-02") : say("C-01", { shown: shown.length, matches: found.length, who, country }),
+        ...shown.map((m) => formatSummary(m.l.o, reason(m, REASONS))),
+        also,
+        say("C-04"),
+        say("K-65"),
+        say("C-05", { n: open.length }),
+      ].filter(Boolean).join("\n\n"));
+    },
+  );
+
+  // A request that people pick for themselves. It adds a web search, which only the assistant can do.
+  server.registerPrompt(
+    "find_funding",
+    {
+      title: "Find funding for me",
+      description: "Looks in Posivio first, then searches the web for more.",
+      argsSchema: { about: z.string().optional().describe("Who you are, where, and what it's for") },
+    },
+    ({ about }) => ({ messages: [{ role: "user", content: { type: "text", text: about?.trim() ? `${REQUEST}\n\nAbout me: ${about.trim()}` : REQUEST } }] }),
+  );
+
   // ---------------------------------------------------------------------------
   // search_opportunities
   // ---------------------------------------------------------------------------
@@ -78,10 +155,11 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     {
       title: "Search opportunities",
       description:
-        "Search for available fellowships, grants, seminars, and events that a person or non-profit is eligible to apply for. " +
+        "Look up Posivio's fellowships, grants, seminars and events by words, type, country, theme or deadline. " +
+        "It does not check who can apply: find_matches does. " +
         "Returns results in priority order: global → africa → thematic → country → unknown, so a user is never limited to their own country. " +
         "Scope 'unknown' means Posivio could not tell from the listing who can apply: tell the user to check before applying. " +
-        "Use this whenever someone wants to find funding or development opportunities. " +
+        "Use this when someone names a subject, a funder or a programme. " +
         "Results identify source listings and unknown deadlines when application details are unavailable.",
       inputSchema: {
         query: z
@@ -126,6 +204,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
           .optional()
           .describe("Maximum number of results to return (1–25). Defaults to 10."),
       },
+      annotations: READ_ONLY,
     },
     async (args) => {
       const all = loadOpportunities();
@@ -153,7 +232,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
       const shown = matches.slice(0, args.limit ?? 10);
       return reply([
         say("K-191", { shown: shown.length, matches: matches.length }),
-        ...shown.map(formatSummary),
+        ...shown.map((o) => formatSummary(o)),
         "Use get_opportunity with an id for full details, eligibility, and tips.",
         say("K-65"),
       ].join("\n\n"));
@@ -180,6 +259,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
           .optional()
           .describe("The title/name of the opportunity, if you don't have the opportunity_id."),
       },
+      annotations: READ_ONLY,
     },
     async (args) => {
       const all = loadOpportunities();
@@ -215,6 +295,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
           .describe("Opportunity type, if no id is given (e.g. 'grant' or 'fellowship')."),
         theme: z.string().optional().describe("Focus area/theme, e.g. 'climate' or 'women'."),
       },
+      annotations: READ_ONLY,
     },
     async (args) => {
       const all = loadOpportunities();

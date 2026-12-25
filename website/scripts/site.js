@@ -115,19 +115,10 @@ if (ask) {
     return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked };
   });
 
-  // "For nonprofits in Kenya." It says only what the listing states.
-  const named = (p) => (/^(United|Commonwealth|Netherlands|Gambia|Bahamas|Maldives|Philippines|Comoros|Seychelles|Midwest|Midlands)|(Islands|Republic)$|Republic of/.test(p) ? `the ${p}` : p);
-  const joined = (places) => places.map(named).join(", ").replace(/, ([^,]*)$/, " and $1");
-  const why = ({ l, as, at }) => {
-    const who = as && (l.only.includes("women") ? words.forWomen : l.only.includes("under-35") ? words.forYoung : words.forWho)[as];
-    const anywhere = l.where.includes("Worldwide"), there = l.region ? named(l.region) : anywhere ? joined(l.not) : joined(at ? [at] : l.where);
-    const line = !who ? (there && !anywhere ? words.fitsPlace : words.fitsUnknown) : anywhere ? (there ? words.fitsOutside : words.fitsAnywhere) : there ? words.fits : words.fitsWho;
-    return [fill(line, { who, place: there }), l.soon && words.fitsSoon].filter(Boolean).join(" ");
-  };
   const card = (m) => {
-    const li = document.createElement("li"), reason = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
-    li.className = "card"; reason.className = "why"; reason.textContent = why(m); org.textContent = m.l.funder ?? "";
-    li.append($("a", m.l.row).cloneNode(true), org, reason, amount, day);
+    const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
+    li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = m.l.funder ?? "";
+    li.append($("a", m.l.row).cloneNode(true), org, why, amount, day);
     return li;
   };
   let found = [], shown = 0;
@@ -136,6 +127,7 @@ if (ask) {
   // "": nobody has answered. "asking": a question is open. "known": the listings that fit.
   const state = (to) => { main.dataset.you = to; list.hidden = to !== "known"; close.hidden = to !== "asking"; };
   const know = () => {
+    told.textContent = ""; written.hidden = true;
     found = matches(listings, { ...answers(), groups: place.selectedOptions[0]?.dataset.in?.split("|") ?? [] }, today);
     shown = 0; cards.replaceChildren(); showMore(3); $("#you-none").hidden = found.length > 0; $("#you-close").hidden = !found.some((m) => m.misses); state("known");
   };
@@ -164,6 +156,19 @@ if (ask) {
   const kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
   const forget = () => { try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
   close.addEventListener("click", () => { const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
+  // The answers go into the request that the person copies. Where they paste it is up to them.
+  const about = () => {
+    const labels = (question) => of(question).filter(pressed).map((b) => b.textContent).join(", "), [who, topics, want, only] = ["who", "topics", "want", "only"].map(labels);
+    const lines = [[who, place.value && fill(words.aboutPlace, { place: inWords(place.value) })].filter(Boolean).join(", "), topics && fill(words.aboutTopics, { topics }), want && fill(words.aboutWant, { want }), only];
+    return lines.filter(Boolean).map((line) => line.replace(/\.?$/, ".")).join(" ");
+  };
+  const beyond = $("#beyond"), told = $("[role=status]", beyond), written = $("pre", beyond);
+  $("button", beyond).addEventListener("click", async () => {
+    const mine = about(), text = mine ? `${words.request}\n\n${words.aboutMe} ${mine}` : words.request;
+    written.hidden = true; told.textContent = "";
+    try { await navigator.clipboard.writeText(text); told.textContent = words.beyondCopied; }
+    catch { written.textContent = text; written.hidden = false; told.textContent = words.copyFailed; getSelection().selectAllChildren(written); }
+  });
   moreFits.addEventListener("click", () => { const at = shown; showMore(6); $("a", cards.children[at]).focus(); });
   $("#change").addEventListener("click", () => step(1));
   $("#forget").addEventListener("click", forget);

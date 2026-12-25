@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { copy } from "./copy.mjs";
-import { KNOWN } from "./places.mjs";
+import { FIT } from "./fit.mjs";
 
 const DATA = path.resolve(process.cwd(), "..", "data", "opportunities.json");
 const stop = (why) => { throw new Error(`Cannot build: data/opportunities.json ${why}`); };
@@ -16,9 +16,6 @@ export const formatDate = (day) =>
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
 const place = ["global", "africa", "thematic", "country", "unknown"];
-// The words a listing may use to say who it is for. See CONTRIBUTING.md.
-export const FIT = { who: ["person", "student", "researcher", "nonprofit", "business", "public"], where: [...KNOWN], not_where: [...KNOWN], only: ["women", "under-35"] };
-export const TOPICS = ["education", "business", "community", "climate", "health", "arts", "media", "science", "food", "rights", "leadership"];
 const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => (!FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
 const wrongWith = (o) =>
   !isText(o.id) || !/^[a-z0-9-]+$/.test(o.id) ? "an id that cannot be used in a web address"
@@ -62,12 +59,6 @@ export const isPublicListing = (o) => o.added_by === "collector" && /\/feed(\.xm
 // Feeds end a description with "[Read More]" and their own name, and the site never names a collection source.
 export const describe = (o) => o.description.replace(/\s*(\[Read more\]|Read more »).*$/is, "").replace(/\s*(The post\b.*|[^.]{0,200}?(first appeared on|appeared first on).*)$/s, "").trim();
 export const shorten = (text, max) => (text.length <= max ? text : `${text.slice(0, text.lastIndexOf(" ", max)).replace(/[,;:.–—-]$/, "")}…`);
-
-/** Who a listing is for and what it is about, for matching. Where it is open can also follow from its scope. */
-export const fitOf = ({ fit = {}, scope, country, theme }) => ({
-  who: fit.who ?? [], not: fit.not_where ?? [], only: fit.only ?? [], topics: theme.filter((t) => TOPICS.includes(t)),
-  where: fit.where ?? (scope === "global" ? ["Worldwide"] : scope === "africa" ? ["Africa"] : country && KNOWN.has(country) ? [country] : []),
-});
 
 const covers = (check, fields) => Array.isArray(check.fields) && fields.every((f) => check.fields.includes(f)) && isDay(check.date) && check.date <= today;
 // The same rule as hasReviewerEvidence in server/src/review.ts, so the site and the connector agree on what was checked.

@@ -78,10 +78,9 @@ export function scopeLabel(o: Opportunity): string {
   return o.scope === "unknown" ? "unknown — check the listing for who can apply" : o.scope;
 }
 
+/** RSS records store the article in application_link and the feed in source. */
+export const isPublicListing = (o: Opportunity) => o.added_by === "collector" && /\/feed(?:\.xml|\/)?$/i.test(o.source);
+
 export function linkLabel(o: Opportunity): string {
-  // RSS records store the article in application_link and the feed in source.
-  if (o.added_by === "collector" && /\/feed(?:\.xml|\/)?$/i.test(o.source)) {
-    return "Source listing (application portal unverified)";
-  }
-  return "Application information";
+  return isPublicListing(o) ? "Source listing (application portal unverified)" : "Application information";
 }

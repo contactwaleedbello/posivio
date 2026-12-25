@@ -96,6 +96,8 @@ export function numbersPage(numbers: Numbers, provider: PosivioAuthProvider, pas
 ${table("Assistants", [
   row("In use", (d) => (d === Infinity ? numbers.total("used") : provider.inUse(d))),
   of("Came back another day", "used-again"),
+  of("Matches for a person", "answer:match"),
+  of("Matches with nothing that fits", "answer:match-none"),
   of("Searches", "answer:search"),
   of("Searches with no match", "answer:search-none"),
   of("Listings read", "answer:details"),

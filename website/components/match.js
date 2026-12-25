@@ -1,6 +1,6 @@
 // Five questions for people who don't know what to search for, and the listings that fit. site.js runs both. Nothing here is sent anywhere.
 import { copy, fill } from "../lib/copy.mjs";
-import { PLACES } from "../lib/places.mjs";
+import { PLACES } from "../lib/fit.mjs";
 import { Pet } from "./how";
 
 const Chips = ({ of }) => <div className="chips">{of.map(([value, label, theirs]) => <button className="chip" type="button" key={value} value={value} aria-pressed="false" data-mine={theirs && label} data-theirs={theirs}>{label}</button>)}</div>;
@@ -45,7 +45,10 @@ export const Match = () => (
       <p id="you-close" hidden>{copy.forYouClose}</p>
       <ul className="cards" role="list" />
       <p id="you-none" hidden>{copy.forYouNone}</p>
-      <button className="button" type="button" id="you-more" hidden>{copy.more}</button>
+      <div className="after">
+        <button className="button" type="button" id="you-more" hidden>{copy.more}</button>
+        <div id="beyond"><p>{copy.beyond} <button className="plain" type="button">{copy.beyondCopy}</button></p><p className="quiet" role="status" /><pre hidden /></div>
+      </div>
     </section>
   </>
 );

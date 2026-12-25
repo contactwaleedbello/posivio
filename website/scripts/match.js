@@ -1,11 +1,12 @@
-// Which listings fit someone's answers, the best first. It runs in the visitor's browser, on answers that never leave it.
+// Which listings fit someone, the best first, and why. The Search page runs it in the visitor's browser, on answers that never leave it.
+// server/src/match.js is an exact copy, for the connector. server/match-test.mjs checks it.
 //   you:     { who, place, groups, topics, want, only }  An empty answer asks for nothing.
 //   listing: { who, where, not, only, topics, type, region, funder, end, soon, checked }  An empty part is not stated.
 const WANTS = { money: ["grant", "other"], study: ["fellowship"], training: ["seminar", "event", "other"] };
 const ALSO_A = { student: "person", researcher: "person" };
 
 /** null when the listing says no. Otherwise how well it fits, and how many of the wishes it misses. */
-const rate = (l, you, today) => {
+export const rate = (l, you, today) => {
   const here = [you.place, ...you.groups].filter(Boolean), as = l.who.includes(you.who) ? you.who : ALSO_A[you.who];
   if (you.who && l.who.length && !l.who.includes(as)) return null;
   if (l.only.some((rule) => !you.only.includes(rule))) return null;
@@ -29,7 +30,7 @@ const rate = (l, you, today) => {
 };
 
 /** Listings that meet every wish. When there are fewer than 3, those that miss the fewest follow. Nobody ever sees one that says no to them. */
-const matches = (listings, you, today) => {
+export const matches = (listings, you, today) => {
   const better = (a, b) => a.misses - b.misses || b.score - a.score || (a.l.end || "9999").localeCompare(b.l.end || "9999");
   const all = listings.map((l) => ({ l, ...rate(l, you, today) })).filter((m) => "score" in m).sort(better);
   // One funder with ten grants should not fill the page.
@@ -37,4 +38,16 @@ const matches = (listings, you, today) => {
   all.sort(better);
   const whole = all.filter((m) => !m.misses);
   return whole.length < 3 ? all.slice(0, 3) : whole;
+};
+
+/** A place in a sentence: "the United States", "Kenya". */
+export const inWords = (p) => (/^(United|Commonwealth|Netherlands|Gambia|Bahamas|Maldives|Philippines|Comoros|Seychelles|Midwest|Midlands)|(Islands|Republic)$|Republic of/.test(p) ? `the ${p}` : p);
+
+/** Why a listing is there, such as "For nonprofits in Kenya." It says only what the listing states. */
+export const reason = ({ l, as, at }, words) => {
+  const joined = (places) => places.map(inWords).join(", ").replace(/, ([^,]*)$/, " and $1");
+  const who = as && (l.only.includes("women") ? words.forWomen : l.only.includes("under-35") ? words.forYoung : words.forWho)[as];
+  const anywhere = l.where.includes("Worldwide"), there = l.region ? inWords(l.region) : anywhere ? joined(l.not) : joined(at ? [at] : l.where);
+  const line = !who ? (there && !anywhere ? words.fitsPlace : words.fitsUnknown) : anywhere ? (there ? words.fitsOutside : words.fitsAnywhere) : there ? words.fits : words.fitsWho;
+  return line.replace("{who}", who).replace("{place}", there) + (l.soon ? ` ${words.fitsSoon}` : "");
 };

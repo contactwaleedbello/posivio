@@ -23,13 +23,15 @@
     }
   },
   "tools": [
-    { "name": "search_opportunities", "description": "Search for available fellowships, grants, seminars, and events you're eligible for." },
+    { "name": "find_matches", "description": "Find open fellowships, grants, seminars, and events that one applicant can apply for, with the reason." },
+    { "name": "search_opportunities", "description": "Look up fellowships, grants, seminars, and events by words, type, country, theme, or deadline." },
     { "name": "get_opportunity", "description": "Get full details of an opportunity, including eligibility and the direct application link." },
     { "name": "save_opportunity", "description": "Add a new opportunity to the dataset (crowdsourcing)." },
     { "name": "schedule_application", "description": "Create a calendar reminder (.ics + Google Calendar link) for an application deadline." },
     { "name": "get_application_tips", "description": "Get suggestions to strengthen an application." },
     { "name": "refresh_data", "description": "Pull the latest opportunity dataset from a remote URL." }
   ],
+  "prompts_generated": true,
   "compatibility": {
     "platforms": ["darwin", "win32", "linux"],
     "runtimes": {

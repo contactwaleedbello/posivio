@@ -58,9 +58,10 @@ try {
   // What assistants do.
   const claude = await connect("Claude"), gemini = await connect("Gemini");
   await ask(claude.tokens, "search_opportunities", { query: "a very private question" }); await ask(claude.tokens, "search_opportunities"); await ask(claude.tokens, "get_opportunity", { opportunity_id: "rhodes-scholarship" }); await ask(claude.tokens, "get_application_tips");
+  await ask(claude.tokens, "find_matches", { who: "nonprofit", country: "Kenya", women: true }); await ask(claude.tokens, "find_matches", { who: "nonprofit", country: "a very private question" });
   await ask({ access_token: "wrong" }, "search_opportunities"); await ask(claude.tokens, "search_opportunities", { limit: 900 }); await ask(claude.tokens, "no_such_tool");
   r = await rows();
-  assert.deepEqual([r.a.Connections, r.a["In use"], r.a.Searches, r.a["Listings read"], r.a["Tips given"]].map((x) => x[0]), ["2", "1", "2", "1", "1"]);
+  assert.deepEqual([r.a.Connections, r.a["In use"], r.a["Matches for a person"], r.a["Matches with nothing that fits"], r.a.Searches, r.a["Listings read"], r.a["Tips given"]].map((x) => x[0]), ["2", "1", "1", "0", "2", "1", "1"]);
   assert.deepEqual([["Claude", "claude"], ["Claude Code (posivio)", "claude-code"], ["ChatGPT", "chatgpt"], ["Google Gemini", "gemini"], ["Cursor", "cursor"], ["Something", "other"]].map(([client_name]) => assistantOf({ client_name })), ["claude", "claude-code", "chatgpt", "gemini", "cursor", "other"]);
   assert.equal(assistantOf({ redirect_uris: ["https://chatgpt.com/connector_platform_oauth_redirect"] }), "chatgpt"); assert.equal(assistantOf(undefined), "other");
   pass("connections and answers are counted, and questions that got no answer are not");
@@ -69,7 +70,7 @@ try {
   assert.equal(await stop(server), 0);
   const saved = readdirSync(folder).map((f) => readFileSync(path.join(folder, f), "utf8")).join("\n");
   assert.deepEqual(readdirSync(folder).sort(), ["numbers.json", "sign-ins.json"]);
-  for (const secret of ["private question", "127.0.0.1", "Mozilla", claude.tokens.access_token, claude.tokens.refresh_token]) assert.ok(!saved.includes(secret), `the saved files must not hold "${secret}"`);
+  for (const secret of ["private question", "nonprofit", "Kenya", "127.0.0.1", "Mozilla", claude.tokens.access_token, claude.tokens.refresh_token]) assert.ok(!saved.includes(secret), `the saved files must not hold "${secret}"`);
   assert.equal(statSync(path.join(folder, "sign-ins.json")).mode & 0o077, 0, "only the server can read the sign-ins");
   assert.equal(claude.client.client_secret_expires_at, 0, "an assistant is not cut off after 30 days");
   server = await start({ STATE_DIR: folder });
@@ -107,7 +108,7 @@ try {
   await count("search"); await count("search-none"); await ask(renewed, "search_opportunities", { query: "zzzzzz" }); await ask(renewed, "get_application_tips"); await count("visit");
   assert.equal((await cards())["Searches answered"], "99", "a search that found nothing was not answered"); assert.equal((await rows()).a["Searches with no match"][0], "1");
   const before = (await open()).headers.get("etag"); assert.equal((await open("/", { "If-None-Match": before })).status, 304);
-  await ask(renewed, "search_opportunities"); await count("search"); await count("open:cursor"); await connect("Claude");
+  await ask(renewed, "find_matches", { who: "person", country: "Ghana" }); await count("search"); await count("open:cursor"); await connect("Claude");
   assert.deepEqual(await cards(), { Visitors: "1,200", "Links copied": "6", "Searches answered": "101", "Assistants connected": "1" });
   const now = await open("/", { "If-None-Match": before }); assert.equal(now.status, 200, "a browser that has the old page gets the new numbers"); assert.equal((await open("/", { "If-None-Match": now.headers.get("etag") })).status, 304);
   assert.match(await (await open("/", { "Accept-Encoding": "identity" })).text(), /<strong>101<\/strong>/); for (const address of ["/other/", "/nothing-here/"]) assert.ok((await read(address)).includes(SLOT), "only two pages have numbers");

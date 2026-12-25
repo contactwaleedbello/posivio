@@ -8,7 +8,7 @@
    - **Double-click** the `.mcpb` file, or
    - Open **Claude Desktop → Settings → Extensions → Install from file** and select it.
 3. It appears as **Posivio**. In a chat, ask things like:
-   - *"Find climate grants I'm eligible for."*
+   - *"I run a nonprofit in Kenya. What health grants can I apply for?"*
    - *"Show me details of the Tony Elumelu Foundation programme."*
    - *"Remind me to apply to the Rhodes Scholarship."*
 
