@@ -22,10 +22,11 @@
         "Academic excellence",
         "Leadership and commitment to service"
       ],
-      "deadline": "2027-08-01",
+      "deadline": null,
       "application_link": "https://www.rhodeshouse.ox.ac.uk/",
       "funding_amount": "Full tuition + living stipend",
       "tips": [
+        "Applications open again in 2027. The dates depend on your country, so check yours on their page.",
         "Demonstrate a clear through-line between your past work and your future vision for social impact."
       ],
       "tags": [
@@ -69,10 +70,12 @@
         "Apply to a full-time postgraduate course at Cambridge",
         "Outstanding academic record"
       ],
-      "deadline": "2027-01-07",
+      "deadline": "2027-01-06",
       "application_link": "https://www.gatescambridge.org/",
       "funding_amount": "Full cost of study + allowance",
       "tips": [
+        "Some courses closed on 8 December. Check yours in the Cambridge course directory.",
+        "The round for US citizens who live in the US has closed.",
         "Articulate how your research or course of study contributes to improving the lives of others."
       ],
       "tags": [
@@ -83,7 +86,7 @@
       "source": "https://www.gatescambridge.org/",
       "added_by": null,
       "added_at": "2026-12-16",
-      "status": "upcoming",
+      "status": "active",
       "fit": {
         "who": [
           "student"
@@ -210,10 +213,13 @@
         "Age 18–28",
         "English proficiency"
       ],
-      "deadline": "2027-09-20",
+      "opens": "2027-04",
+      "deadline": null,
       "application_link": "https://www.schwarzmanscholars.org/",
       "funding_amount": "Full tuition + room + stipend",
       "tips": [
+        "It closes in September 2027. The day is not out yet.",
+        "Chinese citizens apply earlier, from March to May 2027.",
         "Emphasize leadership experience and a clear interest in China and global affairs."
       ],
       "tags": [
@@ -257,6 +263,7 @@
         "Proficiency in English",
         "Commitment to peace and development"
       ],
+      "opens": "2027-02",
       "deadline": "2027-05-15",
       "application_link": "https://www.rotary.org/en/our-programs/peace-fellowships",
       "funding_amount": "Full tuition + fees + living expenses",
@@ -475,7 +482,8 @@
         "For-profit business with social or environmental impact",
         "Early growth stage"
       ],
-      "deadline": "2027-06-30",
+      "opens": "2027-04-15",
+      "deadline": "2027-06-15",
       "application_link": "https://www.cartierwomensinitiative.com/",
       "funding_amount": "Up to $100,000",
       "tips": [
@@ -795,14 +803,16 @@
       "category": "entrepreneurship program",
       "description": "Seed funding, training, and mentorship for African entrepreneurs across all 54 African countries.",
       "eligibility": [
-        "African entrepreneur aged 18+",
-        "Business based in Africa",
-        "Business idea or existing business less than 5 years old"
+        "African, aged 18 or over, and living in Africa",
+        "A business idea, or a business up to 5 years old, in Africa",
+        "You have never had support from this programme"
       ],
-      "deadline": "2027-03-31",
-      "application_link": "https://www.tonyelumelufoundation.org/",
+      "opens": "2027-01-01",
+      "deadline": "2027-03-01",
+      "application_link": "https://www.tonyelumelufoundation.org/tef-entrepreneurship-programme",
       "funding_amount": "$5,000 non-refundable seed capital",
       "tips": [
+        "Apply on TEFConnect.com. It closes at midnight on 1 March, so finish the day before.",
         "Complete the business training modules; a clear business plan improves selection odds."
       ],
       "tags": [
@@ -810,7 +820,7 @@
         "entrepreneurship",
         "seed-capital"
       ],
-      "source": "https://www.tonyelumelufoundation.org/",
+      "source": "https://www.tonyelumelufoundation.org/tef-entrepreneurship-programme",
       "added_by": null,
       "added_at": "2026-12-16",
       "status": "upcoming",
@@ -10803,7 +10813,7 @@
         "community"
       ],
       "category": "women's rights grant",
-      "description": "Flexible, long-term core funding for feminist groups led by the women, girls, trans or intersex people they serve. It opens on 17 February 2027. Small, new and unregistered groups can apply.",
+      "description": "Flexible, long-term core funding for feminist groups led by the women, girls, trans or intersex people they serve. Small, new and unregistered groups can apply.",
       "eligibility": [
         "Led by the women, girls, trans or intersex people the group serves",
         "Their rights are the group's main mission",
@@ -10811,6 +10821,7 @@
         "Groups with less than €200,000 a year come first",
         "Each year's round may cover only some regions, so check when it opens"
       ],
+      "opens": "2027-02-17",
       "deadline": null,
       "application_link": "https://www.mamacash.org/funds/resilience-fund/",
       "funding_amount": "€5,000 to €50,000 a year",
@@ -11522,11 +11533,12 @@
         "community"
       ],
       "category": "women's rights grant",
-      "description": "Five kinds of grant for groups that serve women and girls, vulnerable people or people with disabilities. It opens in January 2027. The exact dates and full rules are not out yet.",
+      "description": "Five kinds of grant for groups that serve women and girls, vulnerable people or people with disabilities. The full rules are not out yet.",
       "eligibility": [
         "Led by and serving women and girls, vulnerable people or people with disabilities",
         "Based in any African Union country"
       ],
+      "opens": "2027-01",
       "deadline": null,
       "application_link": "https://rflgd.org/tender-grants/",
       "funding_amount": "$25,000 to $500,000",
@@ -11733,12 +11745,13 @@
         "youth"
       ],
       "category": "climate grant",
-      "description": "Twelve grants for young businesses with a climate product close to market. It covers energy, land and food, and buildings and transport. It opens in early February 2027 and closes in mid to late March.",
+      "description": "Twelve grants for young businesses with a climate product close to market. It covers energy, land and food, and buildings and transport. It closes in mid to late March 2027.",
       "eligibility": [
         "A youth-led business anywhere in Africa",
         "A product or service near market",
         "Works in energy, land, food and forests, or buildings and transport"
       ],
+      "opens": "2027-02",
       "deadline": null,
       "application_link": "https://aycf.org/funding/d3aa7db7-08b3-4503-8029-fcd914a7d241",
       "funding_amount": "$10,000, in two parts",
@@ -11835,13 +11848,14 @@
         "climate"
       ],
       "category": "health grant",
-      "description": "One or two years of funding for local work on health, food or conservation. Health covers reproductive and mental health, neglected diseases and nutrition. The next round opens on 1 May 2027.",
+      "description": "One or two years of funding for local work on health, food or conservation. Health covers reproductive and mental health, neglected diseases and nutrition.",
       "eligibility": [
         "A registered charity, community group or university",
         "Based in Africa, Asia, the Caribbean, Latin America, Oceania or the Middle East",
         "Not for government bodies, religious groups, businesses or individuals",
         "Not for buildings, wells, overheads or emergency aid"
       ],
+      "opens": "2027-05-01",
       "deadline": "2027-06-15",
       "application_link": "https://cfhfoundation.grantsmanagement08.com/?page_id=6",
       "funding_amount": "Mostly $25,000 to $50,000 a year",
@@ -11935,12 +11949,13 @@
         "community"
       ],
       "category": "community development grant",
-      "description": "Funding for public-benefit work in South Africa, with a focus on early childhood and young people. The next round opens on 1 February 2027. Another runs from 1 September to 30 November.",
+      "description": "Funding for public-benefit work in South Africa, with a focus on early childhood and young people. Another round runs from 1 September to 30 November 2027.",
       "eligibility": [
         "Work in South Africa for public benefit",
         "Fits one of the trust's ten opportunities",
         "Not for bursaries, buildings, vehicles, conferences or a single school"
       ],
+      "opens": "2027-02-01",
       "deadline": "2027-05-31",
       "application_link": "https://dgmt.co.za/apply-for-funding/",
       "funding_amount": null,
@@ -12084,12 +12099,13 @@
         "science"
       ],
       "category": "conservation grant",
-      "description": "Small grants for people who protect a threatened animal, plant or fungus. The next round opens on 4 January 2027.",
+      "description": "Small grants for people who protect a threatened animal, plant or fungus.",
       "eligibility": [
         "Anyone who works directly in species conservation, alone or in a group",
         "The species is threatened or poorly known",
         "Not for general running costs"
       ],
+      "opens": "2027-01-04",
       "deadline": "2027-01-31",
       "application_link": "https://www.speciesconservation.org/biodiversity-nature-people/conservation-philanthropy/grants/",
       "funding_amount": "Up to $25,000",
@@ -12133,12 +12149,13 @@
         "arts"
       ],
       "category": "civil society grant",
-      "description": "Up to two years of funding for groups that help people have a say in decisions, through advocacy or the arts. Topics are climate justice, economic inclusion and freedom of expression. It opens again in September 2027.",
+      "description": "Up to two years of funding for groups that help people have a say in decisions, through advocacy or the arts. Topics are climate justice, economic inclusion and freedom of expression.",
       "eligibility": [
         "A nonprofit registered for at least 3 years in an eligible Commonwealth country",
         "An average yearly income under £2.5 million",
         "The grant is no more than 70% of your yearly income"
       ],
+      "opens": "2027-09",
       "deadline": null,
       "application_link": "https://commonwealthfoundation.com/grants/annual/",
       "funding_amount": "£15,000 to £30,000 a year",

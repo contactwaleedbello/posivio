@@ -181,7 +181,7 @@ dialog > .button + .quiet { margin-top: 16px; }
 /* Listings: what it is, what it gives, when it closes */
 .head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; }
 .rows { margin-top: 16px; padding: 0; list-style: none; }
-.row { display: grid; grid-template-columns: minmax(0, 1fr) 13rem 8rem; gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--rule-soft); }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 13rem 10rem; gap: 4px 32px; padding-block: 20px; border-top: 1px solid var(--rule-soft); }
 .row a { font-weight: 600; color: var(--ink); text-decoration: none; }
 .row a:hover { text-decoration: underline; }
 .row p { font-variant-numeric: tabular-nums; }
@@ -322,7 +322,7 @@ article li + li { margin-top: 8px; }
   .search input { min-height: 56px; padding-left: 50px; font-size: 1.125rem; }
   .search svg { left: 18px; }
   .search .close { top: 8px; right: 8px; }
-  .row > p:last-child { text-align: right; }
+  .row > p ~ p { text-align: right; }
 }
 @media (max-width: 440px) { dialog { padding-inline: 20px; } dialog .copy code { padding-inline: 10px; letter-spacing: -0.03em; } dialog .copy .button { padding-inline: 12px; } }
 @media (prefers-reduced-motion: reduce) { .step *, .ask *, .fan p { animation: none !important; transition: none !important; } }

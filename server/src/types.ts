@@ -46,6 +46,7 @@ export interface Opportunity {
   category: string;
   description: string;
   eligibility: string[];
+  opens?: string; // YYYY-MM-DD, or YYYY-MM when the funder gives only the month
   deadline: string | null;
   rolling?: boolean;
   application_link: string;
@@ -71,10 +72,28 @@ export function isClosed(o: Opportunity): boolean {
   return o.status === "closed" || (isDay(o.deadline) && o.deadline < today());
 }
 
+/** Whether it is still to open. A month counts from its first day. A listing with no opening date goes by its status. */
+export const isSoon = (o: Opportunity): boolean => (o.opens ? o.opens > today().slice(0, o.opens.length) : o.status === "upcoming");
+
+/** "active" from the day it opens. A month is never enough to be sure. */
+export function statusOf(o: Opportunity): string {
+  if (isClosed(o)) return "closed";
+  if (!o.opens) return o.status;
+  return isDay(o.opens) && !isSoon(o) ? "active" : "upcoming";
+}
+
+function openingLabel(o: Opportunity): string {
+  if (statusOf(o) !== "upcoming") return "";
+  if (!o.opens) return say("C-12");
+  if (isDay(o.opens)) return say("C-14", { date: o.opens });
+  const month = new Date(`${o.opens}-01T00:00:00Z`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  return say(isSoon(o) ? "C-15" : "C-16", { month });
+}
+
 /** The deadline, or why there is none. A closed listing always says so. */
 export function deadlineLabel(o: Opportunity): string {
   const date = isDay(o.deadline) ? o.deadline : say(o.deadline ? "K-156" : o.rolling ? "K-154" : "K-152");
-  if (!isClosed(o)) return o.status === "upcoming" ? `${date}. ${say("C-12")}` : date;
+  if (!isClosed(o)) return [date, openingLabel(o)].filter(Boolean).join(". ");
   return `${date}. ${say(isDay(o.deadline) && o.deadline < today() ? "K-151" : "K-175")}`;
 }
 

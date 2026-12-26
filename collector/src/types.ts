@@ -29,6 +29,7 @@ export interface Opportunity {
   category: string;
   description: string;
   eligibility: string[];
+  opens?: string; // YYYY-MM-DD, or YYYY-MM when the funder gives only the month
   deadline: string | null;
   application_link: string;
   funding_amount: string | null;

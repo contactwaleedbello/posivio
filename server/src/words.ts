@@ -33,6 +33,9 @@ export const WORDS = {
   "C-11": "No listing has all of “{term}”. These are the closest.",
   "C-13": "Listings that match all of “{term}”: {n}. The others come close.",
   "C-12": "It may not be open yet.",
+  "C-14": "It opens on {date}.",
+  "C-15": "It opens in {month}.",
+  "C-16": "It may be open now. The funder said {month}.",
   "C-07": "None of Posivio's {n} open listings is open to {who} in {country}. Other funders have more.",
 } as const;
 

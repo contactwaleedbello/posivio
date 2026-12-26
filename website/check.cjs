@@ -152,7 +152,8 @@ function files() {
   for (const o of listings) { // what each page says about its facts
     const html = readFileSync(join(out, "opportunity", o.id, "index.html"), "utf8").replaceAll("&#x27;", "'"), feed = o.added_by === "collector" && /\/feed(\.xml|\/)?$/.test(o.source), says = (t) => html.includes(t);
     if (says(copy.unchecked) === !!(o.official_check || o.review || o.added_by === "assistant") || says(copy.checkedByAssistant.split("{")[0]) !== (o.added_by === "assistant")) problems.push(`${o.id}: wrong about whether it was checked`);
-    if (says(copy.upcoming) !== (o.status === "upcoming" && !!o.deadline) || says(`>${copy.notOpen}<`) !== (o.status === "upcoming" && !o.deadline)) problems.push(`${o.id}: wrong about whether it has opened`);
+    const waits = o.status === "upcoming", month = o.opens?.length === 7;
+    if (says(copy.upcoming) !== (month || (waits && !o.opens && !!o.deadline)) || says(`>${copy.notOpen}<`) !== (waits && !o.opens && !o.deadline) || says(`>${copy.opening}<`) !== !!o.opens) problems.push(`${o.id}: wrong about whether it has opened`);
     if (says(copy.publicListing) !== feed || says(copy.openListing) !== feed || says(copy.openOfficial) === feed) problems.push(`${o.id}: wrong about where its link goes`);
   }
   return all.length;
@@ -389,6 +390,23 @@ async function later(b) {
   await c.close();
 }
 
+// Each listing with an opening date opens by itself, in its row and on its page. One listing of each kind sets the days: the one before it opens, that day and the next. Every row is read on each of them.
+const dayOf = (day) => (day.length > 7 ? day : `${day}-01`), opening = listings.filter((o) => o.opens && !shut(o));
+const kinds = [...new Map(opening.map((o) => [`${o.opens.length} ${!!o.deadline}`, o])).values()], turns = [...new Set(kinds.flatMap((o) => [-1, 0, 1].map((n) => new Date(Date.parse(dayOf(o.opens)) + n * 864e5).toISOString().slice(0, 10))))];
+async function opens(b, day) {
+  const c = await b.newContext({ viewport: { width: 1280, height: 900 } }), p = await c.newPage(); await p.clock.setFixedTime(new Date(`${day}T12:00:00`)); await p.goto(at("/browse/"));
+  const name = (d) => new Date(dayOf(d)).toLocaleDateString("en-GB", { day: d.length > 7 ? "numeric" : undefined, month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
+  const rows = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll("#results li")].map((r) => [r.querySelector("a").getAttribute("href").split("/")[2], [...r.querySelectorAll(":scope > p")].filter((e) => !e.hidden).at(-1).textContent])));
+  for (const o of opening) {
+    const row = rows[o.id], ends = o.deadline && name(o.deadline), month = o.opens.length === 7, ahead = day < dayOf(o.opens);
+    expect(ahead ? row === `Opens ${name(o.opens)}${ends ? `Closes ${ends}` : ""}` : shut(o, day) ? row.includes(copy.closed) : ends ? row.startsWith(ends) && !/Opens/.test(row) : row === (month ? copy.maybeOpen : copy.noDeadline), `${o.id} on ${day}: its row says "${row}"`);
+    if (!kinds.includes(o) || Math.abs(Date.parse(day) - Date.parse(dayOf(o.opens))) > 864e5) continue;
+    await p.goto(at(`/opportunity/${o.id}/`)); const page = await p.evaluate((t) => ({ facts: [...document.querySelectorAll("dl > div")].filter((e) => e.checkVisibility()).map((e) => e.innerText.replace(/\s+/g, " ")).join(" | "), maybe: [...document.querySelectorAll("main span")].some((e) => e.checkVisibility() && e.textContent.trim() === t) }), copy.upcoming);
+    expect(page.facts.includes(`Opens ${name(o.opens)}`) === ahead && page.maybe === (month && !ahead), `${o.id} on ${day}: its page says "${page.facts}"`);
+  }
+  await c.close();
+}
+
 async function withoutScripts(b) {
   const c = await b.newContext({ viewport: { width: 1280, height: 900 }, javaScriptEnabled: false }), p = await c.newPage(), shows = (s) => p.locator(s).first().isVisible();
   await p.goto(at("/browse/")); expect((await p.locator("#results li").count()) === listings.length && (await p.locator("#results li").last().isVisible()) && !(await shows(".search")) && !(await shows("#count")) && !(await shows("[data-day]")) && !(await shows("#ask")), "without scripts every listing is there, with no search, no questions and no day counts");
@@ -415,7 +433,7 @@ async function weigh(b) {
   const count = files(), b = await launch(), weight = await weigh(b);
   const names = Object.keys(pages), jobs = ["light", "dark"].flatMap((scheme) => [1280, 900, 720, 390, 320].flatMap((width) => names.map((name) => ({ scheme, width, name }))));
   jobs.push(...names.flatMap((name) => [1280, 640].map((width) => ({ scheme: "light", width, name, big: true })))); // the reader has doubled their text size
-  const work = [...(process.env.SITE ? [] : [() => grants(b)]), () => suggesting(b), () => visit(1280), () => visit(390), () => later(b), () => counting(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
+  const work = [...(process.env.SITE ? [] : [() => grants(b)]), () => suggesting(b), () => visit(1280), () => visit(390), () => later(b), ...turns.map((day) => () => opens(b, day)), () => counting(b), () => firstScreen(b), () => withoutScripts(b), ...jobs.map((j) => () => view(b, j))];
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length) }, async () => { for (let job; (job = work.shift()); ) await job().catch((e) => problems.push(`stopped: ${e.message.split("\n").slice(0, 3).join(" ")}`)); }));
   await b.close(); server.close();
   console.log(`${count} files, ${views} views, ${stops} tab stops, ${steps} actions. ${weight}`);

@@ -10,8 +10,10 @@ let data;
 try { data = JSON.parse(readFileSync(DATA, "utf8")); } catch (e) { stop(`cannot be read: ${e.message}`); }
 
 export const isDay = (day) => typeof day === "string" && /^\d{4}-\d{2}-\d{2}$/.test(day) && new Date(`${day}T00:00:00Z`).toISOString().startsWith(day);
+export const isMonth = (month) => typeof month === "string" && month.length === 7 && isDay(`${month}-01`);
+/** "4 Jan 2027", or "Jan 2027" for a month. */
 export const formatDate = (day) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
+  new Date(`${isMonth(day) ? `${day}-01` : day}T00:00:00Z`).toLocaleDateString("en-GB", { day: isMonth(day) ? undefined : "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
 
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
@@ -25,6 +27,8 @@ const wrongWith = (o) =>
   : !place.includes(o.scope) ? "a scope the site does not know"
   : typeof o.description !== "string" || !Array.isArray(o.theme) || !Array.isArray(o.eligibility) ? "no description, themes or eligibility"
   : oddFit(o.fit).length ? `a "fit" the site does not know (${oddFit(o.fit).join(", ")})`
+  : o.opens !== undefined && !isDay(o.opens) && !isMonth(o.opens) ? "an opening date that is not a day or a month"
+  : o.opens && isDay(o.deadline) && o.opens > o.deadline ? "an opening date after its deadline"
   : null;
 
 // Collected text can hold codes such as "&ndash;". They are turned into the characters they stand for.
@@ -52,6 +56,8 @@ export const all = data.opportunities
 export const today = new Date().toISOString().slice(0, 10);
 export const isPast = (o) => isDay(o.deadline) && o.deadline < today;
 export const isClosed = (o) => isPast(o) || o.status === "closed";
+// "2027-02" has begun on 1 February. site.js works this out again.
+export const hasBegun = (o) => o.opens <= today.slice(0, o.opens.length);
 export const daysLeft = (o) => Math.round((Date.parse(o.deadline) - Date.parse(today)) / 86_400_000);
 
 // A listing collected from a feed links to a public listing, not to the funder.

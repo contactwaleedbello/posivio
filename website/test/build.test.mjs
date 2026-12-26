@@ -34,15 +34,19 @@ describe("the build", { concurrency: 3 }, () => {
     ["has the same id twice", (d) => { d.opportunities[3].id = d.opportunities[4].id; }, /two listings with the id/],
     ["has a type nobody has named", (d) => { d.opportunities[3].type = "prize"; }, /a type the site does not know/],
     ["says something odd about research", (d) => { d.opportunities[3].fit = { research: "yes" }; }, /a "fit" the site does not know \(research\)/],
+    ["opens on a day that does not exist", (d) => { d.opportunities[3].opens = "2027-02-30"; }, /an opening date that is not a day or a month/],
+    ["opens in a year and no month", (d) => { d.opportunities[3].opens = "2027"; }, /an opening date that is not a day or a month/],
+    ["opens after it closes", (d) => { Object.assign(d.opportunities[3], { opens: "2027-05-01", deadline: "2027-04-01" }); }, /an opening date after its deadline/],
     ["names a place nobody can choose", (d) => { d.opportunities[3].fit = { where: ["Nigera"] }; }, /a "fit" the site does not know \(Nigera\)/],
   ]) test(`stops with a clear reason when the data ${what}`, () => build(change, (r) => { assert.ok(r.failed, "the build passed"); assert.match(r.log, reason); }));
 
   test("shows unusual listings honestly", () => {
-    const later = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10);
+    const later = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), today = new Date().toISOString().slice(0, 10), tomorrow = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
     const review = { reviewer: "A", date: today, source: "https://example.org/", fields: ["funding_amount", "deadline", "eligibility"] };
     const extra = {
       checked: { review }, "odd-check": { review: { ...review, source: "x" } }, rolling: { deadline: null, rolling: true }, damaged: { deadline: "soon", funding_amount: { a: 1 } },
-      "closed-early": { status: "closed" }, upcoming: { status: "upcoming" }, waiting: { status: "upcoming", deadline: null }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
+      "closed-early": { status: "closed" }, upcoming: { status: "upcoming" }, waiting: { status: "upcoming", deadline: null },
+      "opens-day": { status: "upcoming", opens: tomorrow }, "opens-today": { status: "upcoming", opens: today }, "opens-month": { status: "upcoming", opens: later.slice(0, 7), deadline: null }, "opens-now": { status: "upcoming", opens: today.slice(0, 7), deadline: null }, unclear: { scope: "unknown", organization: "" }, region: { scope: "unknown", region: "Two regions" }, total: { funding_amount: "~$9,000 in total (estimated)" },
       codes: { title: 'Odd &ndash; <img src=x onerror="hit()"> &amp; co', description: `Kept. [Read More] The post ${"A long title ".repeat(20)}first appeared on Example Feed.` }, private: { added_by: "local-mcp-user" },
     };
     return build((d) => {
@@ -53,9 +57,10 @@ describe("the build", { concurrency: 3 }, () => {
       assert.ok(!r.failed, r.log.slice(-900));
       const record = (id) => plain(r.read(`opportunity/x-${id}`)), browse = r.read("browse"), row = (id) => plain(browse.split('<li class="row"').find((x) => x.includes(`href="/opportunity/x-${id}/"`)).replace(/^[^>]*>/, ""));
       const date = new Date(today).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
+      const short = (day) => new Date(day).toLocaleDateString("en-GB", { day: day.length > 7 ? "numeric" : undefined, month: "short", year: "numeric", timeZone: "UTC" }).replace("Sept", "Sep");
       for (const [id, inRow, inRecord = inRow] of [
         ["checked", [fill(copy.checked, { date })], [fill(copy.checkedByPerson, { date })]], ["odd-check", [], [copy.unchecked]], ["rolling", [copy.rolling]], ["damaged", [copy.unclear]], ["closed-early", [copy.closed]],
-        ["upcoming", [], [copy.upcoming]], ["waiting", [copy.notOpen]], ["region", [], ["Where Two regions"]], ["total", ["~$9,000 in total (estimated)"]], ["codes", ['Odd – <img src=x onerror="hit()"> & co'], ["Kept."]],
+        ["upcoming", [], [copy.upcoming]], ["waiting", [copy.notOpen]], ["opens-day", [fill(copy.opens, { date: short(tomorrow) }), fill(copy.closes, { date: short(later) })], [`${copy.opening} ${short(tomorrow)}`, `${copy.deadline} ${short(later)}`]], ["opens-today", [short(later)]], ["opens-month", [fill(copy.opens, { date: short(later.slice(0, 7)) })], [`${copy.opening} ${short(later.slice(0, 7))}`, copy.noDeadline]], ["opens-now", [copy.maybeOpen], [copy.noDeadline, copy.upcoming]], ["region", [], ["Where Two regions"]], ["total", ["~$9,000 in total (estimated)"]], ["codes", ['Odd – <img src=x onerror="hit()"> & co'], ["Kept."]],
       ]) { for (const want of inRow) assert.ok(row(id).includes(want), `the ${id} row lacks "${want}": ${row(id)}`); for (const want of inRecord) assert.ok(record(id).includes(want), `the ${id} page lacks "${want}"`); }
       for (const id of ["odd-check", "rolling", "damaged"]) assert.ok(!/Checked|matched the official/.test(row(id) + record(id)), `${id} must not look checked`);
       assert.ok(!record("unclear").includes(` ${copy.where} `) && !record("checked").includes(copy.upcoming), "a page says only what its listing says");

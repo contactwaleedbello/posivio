@@ -195,7 +195,10 @@ test("a forecast has no deadline yet, and opens when it is posted", () => {
   assert.deepEqual([f.state, f.listing.status, f.listing.deadline, f.listing.fit.who], ["unsure", "upcoming", null, ["nonprofit"]]);
   const synopsis = { responseDate: "Feb 25, 2027 12:00:00 AM EST", postingDate: "Dec 14, 2026 12:00:00 AM EST" };
   assert.equal(applyFacts(f.listing, usFacts({ opportunityTitle: "A", synopsis }), now).listing.status, "active");
-  assert.equal(applyFacts(f.listing, usFacts({ opportunityTitle: "A", synopsis: { ...synopsis, postingDate: "Jan 14, 2027 12:00:00 AM EST" } }), now).listing.status, "upcoming");
+  const later = applyFacts(f.listing, usFacts({ opportunityTitle: "A", synopsis: { ...synopsis, postingDate: "Jan 14, 2027 12:00:00 AM EST" } }), now).listing;
+  assert.deepEqual([later.status, later.opens], ["upcoming", "2027-01-14"]);
+  const open = applyFacts(later, usFacts({ opportunityTitle: "A", synopsis }), now).listing;
+  assert.ok(open.status === "active" && !("opens" in open), "an open listing needs no opening date");
 });
 
 test("a page about another grant fills nothing", () => {

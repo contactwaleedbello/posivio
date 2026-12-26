@@ -58,6 +58,7 @@ takes about half a minute and needs no key.
   who can apply. A person's check goes in `review`.
 - A listing gets no `official_check` if the page is about another grant, the grant is only
   a forecast, or its deadline varies.
+- A grant that opens later is marked `upcoming`, and `opens` holds the official day.
 - A forecast is marked `upcoming` and has no deadline, because its dates are estimates.
 - If `fit`, `theme` or `eligibility` is empty, it is filled from the page: who can apply, where,
   and the subject. What is already there stays, so correct a mistake by hand and it holds.

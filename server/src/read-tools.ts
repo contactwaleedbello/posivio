@@ -4,7 +4,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, isClosed, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
+import { deadlineLabel, isClosed, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES, statusOf } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
 import { FIT, TOPICS } from "./fit.js";
@@ -58,7 +58,7 @@ function formatDetail(o: Opportunity): string {
     `Category: ${o.category}`,
     `Deadline: ${deadlineLabel(o)}`,
     `Funding: ${fundingLabel(o)}`,
-    `Status: ${isClosed(o) ? "closed" : o.status}`,
+    `Status: ${statusOf(o)}`,
     `Verification: ${verificationLabel(o)}`,
     ``,
     `## Description`,

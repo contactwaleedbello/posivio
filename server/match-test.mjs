@@ -54,6 +54,19 @@ const nonprofit = { who: ["nonprofit"], where: ["Kenya"] }, kenya = { who: "nonp
 }
 
 {
+  // A listing opens by itself on its day. A month alone never says for sure.
+  const month = (n) => { const d = new Date(); return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)).toISOString().slice(0, 7); }, named = (m) => new Date(`${m}-01`).toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+  const waits = (id, opens, more = {}) => listing(id, nonprofit, { status: "upcoming", opens, deadline: day(90), ...more });
+  const { find, client } = await open([waits("ahead", day(1)), waits("today", day(0)), waits("begun", day(-1)), waits("next-month", month(1)), waits("this-month", month(0)), waits("no-day", undefined), waits("ended", day(-20), { deadline: day(-1) })]);
+  const { ids, fits } = await find({ ...kenya, ...said, limit: 25 }), soon = ids.filter((_, i) => fits[i].includes("Not open yet.")); assert.deepEqual(soon.sort(), ["ahead", "next-month", "no-day"]); assert.ok(!ids.includes("ended"));
+  const text = async (id) => (await client.callTool({ name: "get_opportunity", arguments: { opportunity_id: id } })).content[0].text;
+  for (const [id, status, note] of [["ahead", "upcoming", say("C-14", { date: day(1) })], ["today", "active"], ["begun", "active"], ["next-month", "upcoming", say("C-15", { month: named(month(1)) })], ["this-month", "upcoming", say("C-16", { month: named(month(0)) })], ["no-day", "upcoming", say("C-12")], ["ended", "closed"]]) {
+    const t = await text(id); assert.ok(t.includes(`Status: ${status}`), `${id}: ${t}`); assert.ok(note ? t.includes(note) : !/open(s on|s in| now| yet)/.test(t), `${id}: ${t}`);
+  }
+  pass("a listing opens by itself on its day, and a month alone says that it may be open");
+}
+
+{
   const { find, counted, client } = await open([
     listing("a", nonprofit), listing("b", { who: ["nonprofit"], where: ["Africa"] }), listing("c", { who: ["nonprofit"], where: ["Worldwide"] }), listing("d", {}),
     listing("no-person", { who: ["person"], where: ["Kenya"] }), listing("no-ghana", { who: ["nonprofit"], where: ["Ghana"] }), listing("no-kenya", { ...nonprofit, not_where: ["Kenya"] }),

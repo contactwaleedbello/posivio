@@ -67,6 +67,7 @@ entry looks like this:
   - `work` — the country where the work must happen, if people in other countries may apply too.
 - **`region`** is the state or city, if the listing is for a part of a country.
 - **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.
+- **`opens`** is when applications open, if that is still to come: `YYYY-MM-DD`, or `YYYY-MM` if the funder gives only the month. Set `status` to `upcoming` too. On that day the listing becomes open by itself. With only a month, it says that it may be open. Leave `opens` out if the funder gives neither.
 - **`application_link`** must be the official portal (not a blog or news article).
 - **`source`** is where you found it (official site preferred).
 - **`added_by`** is `null` if a person read the funder's page. Use `"assistant"` if an AI assistant read it, so that Posivio can say so.

@@ -57,6 +57,9 @@ export function applyFacts(o: Opportunity, facts: OfficialFacts, date: string): 
     next.funding_amount = facts.funding;
   }
   next.status = next.deadline && next.deadline < date ? "closed" : facts.opened && facts.opened > date ? "upcoming" : "active";
+  // With the official day, the listing opens by itself.
+  if (next.status === "upcoming" && facts.opened) next.opens = facts.opened;
+  else delete next.opens;
   next.official_check = { date, source: o.application_link, fields: ["deadline", "funding_amount"], opened: facts.opened };
   return { state: changes.length ? "corrected" : "matched", note: changes.join("; "), listing: next };
 }

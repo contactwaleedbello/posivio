@@ -4,11 +4,13 @@ const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, name) => values[na
 
 // Deadlines, from the visitor's own date, so an old build cannot show a stale count or a closed grant as open.
 const now = new Date(), today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((n) => String(n).padStart(2, "0")).join("-");
-const past = (day) => !!day && day < today;
+const past = (day) => !!day && day < today, begun = (opens) => opens <= today.slice(0, opens.length); // "2027-02" has begun on 1 February
 for (const e of $$("[data-day]")) {
   const n = Math.round((Date.parse(e.dataset.day) - Date.parse(today)) / 864e5);
   e.textContent = n < 0 ? words.closed : n === 0 ? words.closesToday : n === 1 ? words.oneDay : fill(words.days, { n });
 }
+for (const e of $$("[data-opens]")) e.hidden = begun(e.dataset.opens);
+for (const e of $$("[data-opened]")) e.hidden = !begun(e.dataset.opened);
 for (const e of $$("[data-count]")) e.textContent = e.dataset.count - e.dataset.deadlines.split(",").filter(past).length;
 for (const e of $$("a[data-until]")) e.hidden = past(e.dataset.until);
 for (const list of $$("[data-show]")) { let shown = 0; for (const e of list.children) e.hidden = past(e.dataset.until) || ++shown > +list.dataset.show; }
@@ -115,7 +117,7 @@ const government = () => (asked ??= addGrants().catch(() => {}));
 // What a listing says, as matching and searching read it.
 const factsOf = (row) => {
   const d = row.dataset, some = (v) => v?.split("|") ?? [];
-  return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead), work: d.work };
+  return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: d.soon === "1" || (!!d.soon && !begun(d.soon)), checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead), work: d.work };
 };
 const YOU = "posivio-you", kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
 
@@ -137,7 +139,7 @@ if (ask) {
   const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map(factsOf);
 
   const card = (m) => {
-    const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
+    const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).filter((p) => !p.hidden).map((p) => p.cloneNode(true));
     li.className = "card"; why.className = "why"; why.textContent = reason(m, words); org.textContent = [m.l.funder, m.l.row.dataset.on].filter(Boolean).join(" · ");
     li.append($("a", m.l.row).cloneNode(true), org, why, amount, day);
     return li;
