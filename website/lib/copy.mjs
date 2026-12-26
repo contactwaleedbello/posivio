@@ -55,6 +55,8 @@ export const copy = {
   search: "Search",
   countOpen: "{n} listings",
   countOne: "1 listing",
+  countFew: "{n} listings match. The rest come close.",
+  countFewOne: "1 listing matches. The rest come close.",
   countNone: "Nothing open for “{term}”.",
   countClosest: "Nothing matches all of “{term}”. These are the closest.",
   countNothing: "No matches for “{term}”. Try a single word, like health.",

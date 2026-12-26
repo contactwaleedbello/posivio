@@ -6,7 +6,7 @@ import { copy } from "../lib/copy.mjs";
 const read = (...file) => readFileSync(path.resolve(process.cwd(), ...file), "utf8");
 // The styles sit inside the page, so nothing has to load before it can be read. The colours are the design system's own.
 const css = [read("..", "project", "design", "system", "tokens.css"), read("app", "site.css")].join("").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, " ");
-const USED = ["copied", "copyFailed", "closed", "closesToday", "oneDay", "days", "countOpen", "countOne", "countNone", "countClosest", "countNothing", "counted", "notCounted", "notCountedAsked", "stopCounting", "startCounting",
+const USED = ["copied", "copyFailed", "closed", "closesToday", "oneDay", "days", "countOpen", "countOne", "countFew", "countFewOne", "countNone", "countClosest", "countNothing", "counted", "notCounted", "notCountedAsked", "stopCounting", "startCounting",
   "fits", "fitsAnywhere", "fitsOutside", "fitsWho", "fitsPlace", "fitsUnknown", "fitsResearch", "fitsTeam", "fitsWork", "fitsJoin", "fitsSoon", "noAmount", "beyondCopied", "reading", "cvFailed", "siteOdd", "siteFailed", "siteBusy", "tooLittle", "aboutMe", "aboutPlace", "aboutTopics", "aboutWant", "request", "forWho", "forWomen", "forYoung"];
 const words = JSON.stringify(Object.fromEntries(USED.map((name) => [name, copy[name]]))).replaceAll("<", "\\u003c");
 // One script: matching, then searching, then what the pages do.

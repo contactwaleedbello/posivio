@@ -47,8 +47,8 @@ function compareDeadline(a: Opportunity, b: Opportunity): number {
   return ad.localeCompare(bd);
 }
 
-/** Every match, best first. The caller decides how many to show. `sure` is false when no listing has all the words, and these are only the closest. */
-export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}): { found: Opportunity[]; sure: boolean } {
+/** Every match, best first. The caller decides how many to show. `sure` is false when no listing has all the words, and these are only the closest. The last `near` only come close. */
+export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}): { found: Opportunity[]; sure: boolean; near: number } {
   let results = all.slice();
 
   if (opts.openOnly !== false) {
@@ -92,8 +92,8 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
     return a.title.localeCompare(b.title);
   });
 
-  if (!opts.query?.trim()) return { found: results, sure: true };
-  const { all: found, sure, ask } = lookUp(results.map(shape), opts.query.slice(0, LONGEST), WHERE, new Date().toISOString().slice(0, 10));
-  if (!ask.kind && !ask.who && !ask.place && !ask.about.length && !ask.rest.length) return { found: results, sure: true }; // only small words, such as "for the"
-  return { found: found.map((l: { o: Opportunity }) => l.o), sure };
+  if (!opts.query?.trim()) return { found: results, sure: true, near: 0 };
+  const { all: found, sure, near, ask } = lookUp(results.map(shape), opts.query.slice(0, LONGEST), WHERE, new Date().toISOString().slice(0, 10));
+  if (!ask.kind && !ask.who && !ask.place && !ask.about.length && !ask.rest.length) return { found: results, sure: true, near: 0 }; // only small words, such as "for the"
+  return { found: found.map((l: { o: Opportunity }) => l.o), sure, near };
 }

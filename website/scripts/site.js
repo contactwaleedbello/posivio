@@ -250,10 +250,10 @@ if (results) {
     main.dataset.view = start ? "start" : "results"; clear.hidden = !q.value;
     if (!start && !every) { every = true; government().then(() => { const had = new Set(rows.map((l) => l.row)); $$("li", results).filter((r) => !had.has(r)).forEach(enter); draw(); }); }
     if (start) { count.textContent = ""; more.hidden = true; return; }
-    const { list, sure, open } = lookUp(rows, term, { places, groups, you: kept() }, today);
+    const { list, near, sure, open } = lookUp(rows, term, { places, groups, you: kept() }, today);
     for (const { row } of rows) row.hidden = true;
     list.forEach(({ row }, i) => { row.hidden = i >= shown; }); results.prepend(...list.map((l) => l.row));
-    count.textContent = fill(open === 1 ? words.countOne : open ? words.countOpen : sure ? words.countNone : list.length ? words.countClosest : words.countNothing, { n: open, term });
+    count.textContent = fill(near ? (open === 1 ? words.countFewOne : words.countFew) : open === 1 ? words.countOne : open ? words.countOpen : sure ? words.countNone : list.length ? words.countClosest : words.countNothing, { n: open, term });
     more.hidden = shown >= list.length; matched = sure;
   };
   // The address holds the search, so it can be shared, and Back works.
