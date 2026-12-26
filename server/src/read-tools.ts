@@ -1,13 +1,14 @@
-import { hasReviewerEvidence, isDay, officialCheckDate } from "./review.js";
+import { hasReviewerEvidence, officialCheckDate } from "./review.js";
 import { REASONS, REQUEST, say } from "./words.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { findOpportunity } from "./data.js";
 import type { Opportunity } from "./types.js";
-import { deadlineLabel, isClosed, isPublicListing, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
+import { deadlineLabel, isClosed, linkLabel, OPPORTUNITY_TYPES, scopeLabel, SCOPES } from "./types.js";
 import { searchOpportunities } from "./search.js";
 import { getTips } from "./tips.js";
-import { FIT, fitOf, TOPICS } from "./fit.js";
+import { FIT, TOPICS } from "./fit.js";
+import { forMatching } from "./listing.js";
 import { inWords, matches as matching, rate, reason } from "./match.js";
 import { findPlace } from "./place.js";
 
@@ -18,6 +19,7 @@ function verificationLabel(o: Opportunity): string {
     const checkDate = officialCheckDate(o.official_check);
     return checkDate ? say("P-20", { checkDate }) : say("K-16");
   }
+  if (o.added_by === "assistant") return say("C-10", { readDate: o.added_at });
   return say(o.added_by === "collector" ? "K-188" : "K-187");
 }
 
@@ -31,12 +33,6 @@ function looked(open: Opportunity[]): string {
   if (!read.length) return say("C-05", { n: open.length });
   return say("C-09", { n: open.length, own: open.length - read.length, government: read.length, readDate: read.reduce((day, o) => (o.added_at > day ? o.added_at : day), "") });
 }
-
-/** What matching compares. The website works out the same facts for its own cards. */
-export const forMatching = (o: Opportunity) => ({
-  ...fitOf(o), type: o.type, region: (o.country && o.region) || undefined, funder: o.organization || undefined, end: isDay(o.deadline) ? o.deadline : undefined, soon: o.status === "upcoming",
-  checked: (o.review ? hasReviewerEvidence(o.review) : !!officialCheckDate(o.official_check)) || !isPublicListing(o),
-});
 
 function formatSummary(o: Opportunity, fits?: string): string {
   return [
@@ -97,7 +93,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     {
       title: "Find what fits an applicant",
       description:
-        "Find open fellowships, grants, seminars and events that one applicant can apply for. " +
+        "Find open fellowships, grants, internships, seminars and events that one applicant can apply for. " +
         "It leaves out every listing that rules the applicant out, by who can apply or where, and puts the closest fit first. " +
         "Each result says why it fits, or what the listing does not state. " +
         "Use it when someone asks what they are eligible for, or wants funding for themselves or their organisation. " +
@@ -106,7 +102,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         who: z.enum(FIT.who as [string, ...string[]]).describe("Who is applying: a person, a student, a researcher, a nonprofit, a business, or a public body such as a council."),
         country: z.string().min(1).describe("Where the applicant is, such as Kenya. In the United Kingdom, give the nation, such as Scotland."),
         topics: z.array(z.enum(TOPICS as [string, ...string[]])).optional().describe("What the work or study is about. Leave it out for every topic."),
-        want: z.enum(["money", "study", "training", "any"]).optional().describe("What would help: money (grants), study (fellowships), training (seminars and events), or any. Defaults to any."),
+        want: z.enum(["money", "study", "training", "any"]).optional().describe("What would help: money (grants), study (fellowships, scholarships and internships), training (seminars and events), or any. Defaults to any."),
         women: z.boolean().optional().describe("True when the applicant is a woman, or women lead the organisation. Leave it out when not known."),
         under_35: z.boolean().optional().describe("True when the applicant is under 35, or under-35s lead the organisation. Leave it out when not known."),
         limit: z.number().int().min(1).max(25).optional().describe("Maximum number of results to return (1–25). Defaults to 5."),
@@ -121,7 +117,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
       const listings = open.map((o) => ({ ...forMatching(o), o })), told = { women: args.women, "under-35": args.under_35 };
       const only = FIT.only.filter((rule) => told[rule as keyof typeof told]), unsaid = FIT.only.filter((rule) => told[rule as keyof typeof told] === undefined);
       const you = { who: args.who, place: home.place, groups: home.groups, topics: args.topics ?? [], want: args.want ?? "any", only };
-      const found = matching(listings, you, today) as { l: (typeof listings)[number]; misses: number; as: string | null; at: string | null; leads: boolean }[];
+      const found = matching(listings, you, today) as { l: (typeof listings)[number]; misses: number; as: string | null; at: string | null; leads: boolean; team: string }[];
       const who = REASONS.forWho[args.who as keyof typeof REASONS.forWho], country = inWords(home.place);
       // Listings that would fit too, if the applicant were a woman or under 35. Nobody has said.
       const more = unsaid.length ? listings.filter((l) => !rate(l, you, today) && rate(l, { ...you, only: [...only, ...unsaid] }, today)?.misses === 0).length : 0;
@@ -163,9 +159,10 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
     {
       title: "Search opportunities",
       description:
-        "Look up Posivio's fellowships, grants, seminars and events by words, type, country, theme or deadline. " +
-        "It does not check who can apply: find_matches does. " +
-        "Returns results in priority order: global → africa → thematic → country → unknown, so a user is never limited to their own country. " +
+        "Look up Posivio's fellowships, grants, internships, seminars and events by words, type, country, theme or deadline. " +
+        "With words, the closest fit comes first, and what people in Africa can apply for comes before the rest unless the words name another place. It reads a subject, a place, a kind of applicant and a kind of funding, such as 'health grants for NGOs in Kenya', and says so when nothing has all of them. " +
+        "Without words, results come in priority order: global → africa → thematic → country → unknown, so a user is never limited to their own country. " +
+        "To check what one applicant can apply for, find_matches is more exact. " +
         "Scope 'unknown' means Posivio could not tell from the listing who can apply: tell the user to check before applying. " +
         "Use this when someone names a subject, a funder or a programme. " +
         "Results identify source listings and unknown deadlines when application details are unavailable.",
@@ -173,11 +170,11 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         query: z
           .string()
           .optional()
-          .describe("Free-text search across titles, descriptions, organizations, themes, and eligibility."),
+          .describe("What to look for, in plain words, such as 'gender-based violence' or 'scholarships for Nigerians'. A country here also finds what is open worldwide."),
         type: z
           .enum(OPPORTUNITY_TYPES)
           .optional()
-          .describe("Filter by opportunity type: grant, fellowship, seminar, event, or other."),
+          .describe("Filter by opportunity type: grant, fellowship, internship, seminar, event, or other."),
         scope: z
           .enum(SCOPES)
           .optional()
@@ -227,19 +224,19 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         deadlineAfter: args.deadline_after,
         openOnly: args.open_only,
       };
-      const matches = searchOpportunities(all, options);
+      const { found: matches, sure } = searchOpportunities(all, options);
 
+      if (!matches.length || !sure) answered("search-none");
       if (!matches.length) {
-        answered("search-none");
         // A listing that matches but has closed is not the same as no match.
-        const hidden = args.open_only === false ? 0 : searchOpportunities(all, { ...options, openOnly: false }).length;
+        const hidden = args.open_only === false ? 0 : searchOpportunities(all, { ...options, openOnly: false }).found.length;
         const term = args.query?.trim();
         return reply([hidden && term ? say("N-03", { term }) : say("K-192"), hidden && say("K-162", { hidden })].filter(Boolean).join("\n"));
       }
 
       const shown = matches.slice(0, args.limit ?? 10);
       return reply([
-        say("K-191", { shown: shown.length, matches: matches.length }),
+        sure ? say("K-191", { shown: shown.length, matches: matches.length }) : say("C-11", { term: args.query!.trim() }),
         ...shown.map((o) => formatSummary(o)),
         "Use get_opportunity with an id for full details, eligibility, and tips.",
         say("K-65"),

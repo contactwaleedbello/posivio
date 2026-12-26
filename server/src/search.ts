@@ -1,9 +1,12 @@
+import { asWords, ideasIn, lookUp } from "./find.js";
+import { GROUPS, PLACES } from "./fit.js";
+import { forMatching } from "./listing.js";
 import { isClosed, type Opportunity } from "./types.js";
 
-// Search returns results in priority order: global → africa → thematic → country,
-// so a user is never limited to their own country. Listings with an unknown scope come
-// last. When a free-text query is present, relevance (number of matching terms) takes
-// precedence over scope.
+// Without words, search returns results in priority order: global → africa → thematic → country,
+// so a user is never limited to their own country. Listings with an unknown scope come last.
+// With words, the listings that fit them best come first, and what people in Africa can apply for comes
+// before the rest unless the words name another place. find.js reads the words, as on the website.
 const SCOPE_PRIORITY: Record<string, number> = {
   global: 0,
   africa: 1,
@@ -23,34 +26,19 @@ export interface SearchOptions {
   openOnly?: boolean;
 }
 
-function haystack(o: Opportunity): string {
-  return [
-    o.title,
-    o.organization,
-    o.description,
-    o.category,
-    ...(o.tags ?? []),
-    ...(o.theme ?? []),
-    ...(o.eligibility ?? []),
-  ]
-    .join(" ")
-    .toLowerCase();
-}
+const LONGEST = 300; // longer than any search, so that one request cannot hold up the server
+const WHERE = { places: PLACES, groups: GROUPS };
 
-function tokenize(q: string): string[] {
-  return q
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter((t) => t.length >= 2 && !FILLERS.has(t));
-}
-
-// Words that say nothing about a listing. "grants for women in Kenya" is a search for grants, women and Kenya.
-const FILLERS = new Set(["a", "an", "and", "any", "are", "at", "by", "for", "from", "in", "is", "of", "on", "or", "that", "the", "to", "with"]);
-
-function matchScore(o: Opportunity, tokens: string[]): number {
-  // As on the website, a word matches the start of a word: "art" does not find "participation".
-  const words = ` ${tokenize(haystack(o)).join(" ")}`;
-  return tokens.filter((t) => words.includes(` ${t}`)).length;
+/** What searching compares. Each listing is read once. */
+const shapes = new WeakMap<Opportunity, object>();
+function shape(o: Opportunity) {
+  let made = shapes.get(o);
+  if (!made) {
+    const text = [o.title, o.type, o.organization, o.description, o.category, o.country, o.region, ...(o.tags ?? []), ...(o.theme ?? []), ...(o.eligibility ?? [])].filter(Boolean).join(" ");
+    made = { ...forMatching(o), name: asWords(`${o.title} ${o.organization ?? ""}`), text: asWords(text), about: ideasIn(text), own: o.added_by !== "government", o };
+    shapes.set(o, made);
+  }
+  return { ...made, closed: isClosed(o) };
 }
 
 function compareDeadline(a: Opportunity, b: Opportunity): number {
@@ -59,12 +47,9 @@ function compareDeadline(a: Opportunity, b: Opportunity): number {
   return ad.localeCompare(bd);
 }
 
-/** Every match, best first. The caller decides how many to show. */
-export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}): Opportunity[] {
+/** Every match, best first. The caller decides how many to show. `sure` is false when no listing has all the words, and these are only the closest. */
+export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}): { found: Opportunity[]; sure: boolean } {
   let results = all.slice();
-
-  const queryTokens = opts.query ? tokenize(opts.query) : [];
-  const hasQuery = queryTokens.length > 0;
 
   if (opts.openOnly !== false) {
     results = results.filter((o) => !isClosed(o));
@@ -95,23 +80,7 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
     results = results.filter((o) => o.deadline && o.deadline >= opts.deadlineAfter!);
   }
 
-  // Free-text relevance scoring: keep anything matching at least one term,
-  // and remember each item's score for sorting.
-  const score = new Map<string, number>();
-  if (hasQuery) {
-    results = results.filter((o) => {
-      const s = matchScore(o, queryTokens);
-      if (s > 0) score.set(o.id, s);
-      return s > 0;
-    });
-  }
-
   results.sort((a, b) => {
-    if (hasQuery) {
-      const sa = score.get(a.id) ?? 0;
-      const sb = score.get(b.id) ?? 0;
-      if (sa !== sb) return sb - sa; // more matching terms first
-    }
     // Posivio's own listings first. There are many more government grants.
     const own = +(a.added_by === "government") - +(b.added_by === "government");
     if (own !== 0) return own;
@@ -123,5 +92,8 @@ export function searchOpportunities(all: Opportunity[], opts: SearchOptions = {}
     return a.title.localeCompare(b.title);
   });
 
-  return results;
+  if (!opts.query?.trim()) return { found: results, sure: true };
+  const { all: found, sure, ask } = lookUp(results.map(shape), opts.query.slice(0, LONGEST), WHERE, new Date().toISOString().slice(0, 10));
+  if (!ask.kind && !ask.who && !ask.place && !ask.about.length && !ask.rest.length) return { found: results, sure: true }; // only small words, such as "for the"
+  return { found: found.map((l: { o: Opportunity }) => l.o), sure };
 }

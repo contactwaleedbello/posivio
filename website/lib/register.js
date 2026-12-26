@@ -16,12 +16,12 @@ export const formatDate = (day) =>
 const isText = (v) => typeof v === "string" && v.trim() !== "";
 const isWebAddress = (v) => isText(v) && URL.canParse(v) && ["http:", "https:"].includes(new URL(v).protocol);
 const place = ["global", "africa", "thematic", "country", "unknown"];
-const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => (part === "research" && words === true ? [] : !FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
+const oddFit = (fit) => Object.entries(fit ?? {}).flatMap(([part, words]) => ((part === "research" && words === true) || (part === "team" && FIT.team.includes(words)) || (part === "work" && FIT.where.includes(words)) ? [] : part === "team" || !FIT[part] || !Array.isArray(words) ? [part] : words.filter((w) => !FIT[part].includes(w))));
 const wrongWith = (o) =>
   !isText(o.id) || !/^[a-z0-9-]+$/.test(o.id) ? "an id that cannot be used in a web address"
   : !isText(o.title) ? "no title"
   : !isWebAddress(o.application_link) ? "a link that is not a web address"
-  : !["grant", "fellowship", "seminar", "event", "other"].includes(o.type) ? "a type the site does not know"
+  : !["grant", "fellowship", "internship", "seminar", "event", "other"].includes(o.type) ? "a type the site does not know"
   : !place.includes(o.scope) ? "a scope the site does not know"
   : typeof o.description !== "string" || !Array.isArray(o.theme) || !Array.isArray(o.eligibility) ? "no description, themes or eligibility"
   : oddFit(o.fit).length ? `a "fit" the site does not know (${oddFit(o.fit).join(", ")})`
@@ -63,11 +63,11 @@ export const shorten = (text, max) => (text.length <= max ? text : `${text.slice
 const covers = (check, fields) => Array.isArray(check.fields) && fields.every((f) => check.fields.includes(f)) && isDay(check.date) && check.date <= today;
 // The same rule as hasReviewerEvidence in server/src/review.ts, so the site and the connector agree on what was checked.
 const byPerson = (r) => covers(r, ["deadline", "funding_amount", "eligibility"]) && isText(r.reviewer) && isWebAddress(r.source) && !new URL(r.source).username && !new URL(r.source).password;
-/** What is known about a listing's facts: a person's check, the automatic match, neither, or a record that cannot be read. */
+/** What is known about a listing's facts: a person's check, the automatic match, an AI's reading, none of these, or a record that cannot be read. */
 export function checkOf(o) {
   if (o.review) return byPerson(o.review) ? { by: "person", date: o.review.date } : { by: "unknown" };
   if (o.official_check) return covers(o.official_check, ["deadline", "funding_amount"]) ? { by: "system", date: o.official_check.date } : { by: "unknown" };
-  return { by: "nobody" };
+  return o.added_by === "assistant" ? { by: "assistant", read: o.added_at } : { by: "nobody" };
 }
 
 // Global first, then Africa, thematic, country and unknown. Within each, the closest deadline.
@@ -92,7 +92,7 @@ export const newest = open
 const ALSO = { "United Kingdom": "UK Britain", UK: "United Kingdom Britain", England: "UK", Scotland: "UK", Wales: "UK", "United States": "US USA America" };
 /** The words a search looks in. */
 export const searchText = (o, ...labels) =>
-  [...labels, ALSO[o.country], o.title, o.organization, describe(o), o.country, o.region, o.category, ...o.theme, ...o.eligibility].filter(Boolean).join(" ").toLowerCase();
+  [...labels, ALSO[o.country], o.title, o.organization, describe(o), o.country, o.region, o.category, ...o.theme, ...(o.tags ?? []), ...o.eligibility].filter(Boolean).join(" ").toLowerCase();
 
 export function calendarUrl(o) {
   const next = new Date(Date.parse(o.deadline) + 86_400_000).toISOString().slice(0, 10);

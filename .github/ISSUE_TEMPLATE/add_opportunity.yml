@@ -1,5 +1,5 @@
 name: Add an opportunity
-description: Submit a grant, fellowship, seminar, or event to be added to the dataset.
+description: Submit a grant, fellowship, internship, seminar, or event to be added to the dataset.
 title: "Add opportunity: "
 labels: ["data", "new-opportunity"]
 body:
@@ -21,6 +21,7 @@ body:
       options:
         - grant
         - fellowship
+        - internship
         - seminar
         - event
         - other

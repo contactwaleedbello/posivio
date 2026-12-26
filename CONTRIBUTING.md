@@ -49,7 +49,7 @@ entry looks like this:
 ### Rules
 
 - **`id`** must be a unique lowercase slug (no spaces; use hyphens).
-- **`type`** is one of: `grant`, `fellowship`, `seminar`, `event`, or `other`.
+- **`type`** is one of: `grant`, `fellowship`, `internship`, `seminar`, `event`, or `other`. A scholarship is a `fellowship`.
 - **`scope`** is one of: `global`, `africa`, `thematic`, `country`, or `unknown`.
   - `global` — open to applicants in most countries.
   - `africa` — for African applicants or organizations.
@@ -63,10 +63,13 @@ entry looks like this:
   - `not_where` — countries that are left out.
   - `research` — `true` if the funder pays mostly for research. Leave it out otherwise.
   - `only` — `women` or `under-35`, if nobody else can apply. Put the exact age in `eligibility`.
+  - `team` — leave it out if someone can apply alone. Otherwise `any` (it needs partners), `abroad` (partners in other countries), `host` (a host institution in Europe), or `local` (people in the first place in `where` can apply alone, and everyone else needs a partner there).
+  - `work` — the country where the work must happen, if people in other countries may apply too.
 - **`region`** is the state or city, if the listing is for a part of a country.
 - **`deadline`** is `YYYY-MM-DD`, or `null` if unknown or rolling. Set `"rolling": true` only when the funder confirms rolling applications.
 - **`application_link`** must be the official portal (not a blog or news article).
 - **`source`** is where you found it (official site preferred).
+- **`added_by`** is `null` if a person read the funder's page. Use `"assistant"` if an AI assistant read it, so that Posivio can say so.
 - Keep descriptions concise and eligibility as short bullet strings.
 
 ### How to submit

@@ -112,10 +112,17 @@ let asked;
 const addGrants = async () => { const res = await fetch("/more.json"); if (res.ok) $("#results").append(...(await res.json()).filter((g) => !past(g.until)).map(grantRow)); };
 const government = () => (asked ??= addGrants().catch(() => {}));
 
+// What a listing says, as matching and searching read it.
+const factsOf = (row) => {
+  const d = row.dataset, some = (v) => v?.split("|") ?? [];
+  return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead), work: d.work };
+};
+const YOU = "posivio-you", kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
+
 // Five questions, and the listings that fit. The answers stay in this browser, under one name, until someone clears them.
 const ask = $("#ask");
 if (ask) {
-  const YOU = "posivio-you", main = ask.parentElement, list = $("#you"), cards = $(".cards", list), moreFits = $("#you-more"), questions = $$(".q", ask), place = $("select", ask), close = $(".close", ask);
+  const main = ask.parentElement, list = $("#you"), cards = $(".cards", list), moreFits = $("#you-more"), questions = $$(".q", ask), place = $("select", ask), close = $(".close", ask);
   const of = (question) => $$(".chip", $(`[data-q=${question}]`, ask)), press = (b, on) => b.setAttribute("aria-pressed", on), pressed = (b) => b.getAttribute("aria-pressed") === "true";
   const chosen = (question) => of(question).filter(pressed).map((b) => b.value);
   const answers = () => ({ who: chosen("who")[0] ?? "", place: place.value, topics: chosen("topics").flatMap((t) => t.split("|")), want: chosen("want")[0] ?? "", only: chosen("only") });
@@ -127,10 +134,7 @@ if (ask) {
     place.value = you.place ?? ""; if (place.selectedIndex < 0) place.value = "";
     reword();
   };
-  const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map((row) => {
-    const d = row.dataset, some = (v) => v?.split("|") ?? [];
-    return { row, who: some(d.who), where: some(d.where), not: some(d.not), only: some(d.only), topics: some(d.topics), type: d.type, region: d.region, funder: d.funder, end: d.until, soon: !!d.soon, checked: !!d.checked, research: !!d.research, team: d.team, lead: some(d.lead) };
-  });
+  const listings = () => $$("#results > li").filter((r) => !r.dataset.closed && !past(r.dataset.until)).map(factsOf);
 
   const card = (m) => {
     const li = document.createElement("li"), why = document.createElement("p"), [org, amount, day] = $$("p", m.l.row).map((p) => p.cloneNode(true));
@@ -205,7 +209,6 @@ if (ask) {
   place.addEventListener("change", () => { if (place.value) taste(place.value); });
   for (const b of $$("[data-next]", ask)) b.addEventListener("click", next);
   for (const b of $$("[data-back]", ask)) b.addEventListener("click", () => step(open() - 1));
-  const kept = () => { try { const you = JSON.parse(localStorage.getItem(YOU)); return you && typeof you === "object" ? you : null; } catch { return null; } };
   const forget = () => { sure = []; try { localStorage.removeItem(YOU); } catch { /* it kept nothing */ } put({}); step(0); };
   close.addEventListener("click", () => { sure = []; const you = kept(); if (!you) { put({}); step(0); $("[data-next]", ask).focus(); return; } put(you); know(); $("#change").focus(); });
   // The answers go into the request that the person copies. Where they paste it is up to them.
@@ -231,33 +234,27 @@ if (ask) {
 const results = $("#results");
 if (results) {
   const main = $("[data-view]"), q = $("#q"), clear = $("#clear"), rows = [], count = $("#count"), more = $("#more"), STEP = 10;
-  const plain = (text) => ` ${text.toLowerCase().normalize("NFD").replace(/[\p{M}'’]/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `;
-  const text = new Map(), title = new Map(), order = new Map();
-  // Posivio's own listings come first. There are many more government grants.
-  const enter = (r) => { if (past(r.dataset.until)) r.dataset.closed = "1"; text.set(r, plain(r.dataset.text)); title.set(r, plain(`${r.dataset.type} ${$("a", r).textContent}`)); order.set(r, rows.push(r) + (r.dataset.on ? 1e6 : 0)); };
+  // Posivio's own listings come first. There are many more government grants, and the server says what each of those is about.
+  const enter = (r) => {
+    const d = r.dataset; if (past(d.until)) d.closed = "1";
+    rows.push({ ...factsOf(r), closed: !!d.closed, own: !d.on, name: asWords(`${$("a", r).textContent} ${d.funder ?? ""}`), text: asWords(d.text), about: d.about?.split("|") ?? ideasIn(d.text) });
+  };
   $$("li", results).forEach(enter);
-  const small = new Set("a an and any are at by can do find for from i in is me my of on or that the to want what who with".split(" "));
-  let every = false, shown = STEP, timer, matched = 0, counted, settled;
+  const places = $$("#ask option").filter((o) => o.value).map((o) => ({ place: o.value, groups: o.dataset.in?.split("|") ?? [] })), groups = {};
+  for (const { place, groups: names } of places) for (const name of names) (groups[name] ??= []).push(place);
+  let every = false, shown = STEP, timer, matched = false, counted, settled;
   // A search counts once it has settled, not at each letter.
-  const settle = () => { clearTimeout(settled); const term = plain(q.value); if (term.length < 4 || term === counted) return; counted = term; report("search"); if (!matched) report("search-none"); };
-  // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Grants" also finds "grant", and "Nigerian" finds "Nigeria".
-  const has = (t, w) => t.includes(` ${w}`) || (w.length > 3 && w.endsWith("s") && t.includes(` ${w.slice(0, -1)} `)) || (w.length > 5 && w.endsWith("an") && t.includes(` ${w.slice(0, -1)}`));
+  const settle = () => { clearTimeout(settled); const term = asWords(q.value); if (term.length < 4 || term === counted) return; counted = term; report("search"); if (!matched) report("search-none"); };
   const draw = () => {
-    const term = q.value.trim(), typed = plain(term).split(" ").filter(Boolean), kept = typed.filter((w) => !small.has(w)), terms = kept.length ? kept : typed;
-    const start = term.length < 2; // one letter matches too much to be useful
+    const term = q.value.trim(), start = term.length < 2; // one letter matches too much to be useful
     main.dataset.view = start ? "start" : "results"; clear.hidden = !q.value;
-    if (!start && !every) { every = true; government().then(() => { $$("li", results).filter((r) => !text.has(r)).forEach(enter); draw(); }); }
+    if (!start && !every) { every = true; government().then(() => { const had = new Set(rows.map((l) => l.row)); $$("li", results).filter((r) => !had.has(r)).forEach(enter); draw(); }); }
     if (start) { count.textContent = ""; more.hidden = true; return; }
-    const hits = new Map(rows.map((r) => [r, terms.filter((w) => has(text.get(r), w)).length])), live = rows.filter((r) => !r.dataset.closed), best = Math.max(0, ...live.map((r) => hits.get(r)));
-    const whole = rows.filter((r) => terms.length && hits.get(r) === terms.length), open = whole.filter((r) => !r.dataset.closed);
-    // Every word first. Then listings that have closed, and say so. Then whatever matches the most words.
-    const list = open.length ? open : whole.length ? whole : best ? live.filter((r) => hits.get(r) === best) : [];
-    // A match in the title comes before one in the small print.
-    const weight = new Map(list.map((r) => [r, order.get(r) - 1e4 * terms.filter((w) => has(title.get(r), w)).length])); list.sort((a, b) => weight.get(a) - weight.get(b));
-    for (const r of rows) r.hidden = true;
-    list.forEach((r, i) => { r.hidden = i >= shown; }); results.prepend(...list);
-    count.textContent = fill(open.length === 1 ? words.countOne : open.length ? words.countOpen : whole.length ? words.countNone : best ? words.countClosest : words.countNothing, { n: open.length, term });
-    more.hidden = shown >= list.length; matched = whole.length;
+    const { list, sure, open } = lookUp(rows, term, { places, groups, you: kept() }, today);
+    for (const { row } of rows) row.hidden = true;
+    list.forEach(({ row }, i) => { row.hidden = i >= shown; }); results.prepend(...list.map((l) => l.row));
+    count.textContent = fill(open === 1 ? words.countOne : open ? words.countOpen : sure ? words.countNone : list.length ? words.countClosest : words.countNothing, { n: open, term });
+    more.hidden = shown >= list.length; matched = sure;
   };
   // The address holds the search, so it can be shared, and Back works.
   const read = () => { q.value = new URLSearchParams(location.search).get("q") ?? ""; shown = STEP; draw(); };

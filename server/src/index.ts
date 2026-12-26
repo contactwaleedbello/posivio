@@ -28,7 +28,7 @@ server.registerTool(
   {
     title: "Save an opportunity",
     description:
-      "Add a new opportunity to the dataset (crowdsourcing). Use this when someone shares or pastes an opportunity — a fellowship, grant, seminar, or event — that is not yet in the dataset. " +
+      "Add a new opportunity to the dataset (crowdsourcing). Use this when someone shares or pastes an opportunity — a fellowship, grant, internship, seminar, or event — that is not yet in the dataset. " +
       "Provide as many details as available; the tool stores it locally and returns a snippet you can contribute upstream via pull request.",
     inputSchema: {
       title: z.string().describe("The name/title of the opportunity."),
