@@ -101,9 +101,10 @@ export const understand = (query, { places, groups }) => {
 // Each word must begin a word in the listing, so "ngo" does not find "ongoing". "Films" also finds "film".
 const has = (text, w) => text.includes(` ${w}`) || (w.length > 3 && w.endsWith("s") && text.includes(` ${w.slice(0, -1)} `));
 
+const FEW = 5, PAGE = 10;
 /**
  * The listings that fit a search, the best first. `sure` is false when none has all of it, and these are only the closest.
- * `list` has the open ones, or the closed ones when nothing is open. `all` has both.
+ * `list` has the open ones, or the closed ones when nothing is open. `all` has both. The last `near` of each don't have all of it, but come close.
  */
 export const lookUp = (listings, query, where, today) => {
   const ask = understand(query, where), money = !ask.kind || ask.kind.types[0] === "grant", { kind, who, place, there, about, rest, phrase } = ask, EVERY = ["women", "under-35"];
@@ -163,17 +164,23 @@ export const lookUp = (listings, query, where, today) => {
     }
     for (const w of rest) { const n = has(l.name, w) ? 3 : has(l.text, w) ? 1 : 0; if (n) hits++; score += 2 * n; }
     const full = exact || (right && hits === about.length + rest.length);
-    found.push({ l, score, full, close: money ? hits + near + (right ? 0.05 : 0) : named ? hits + near + 0.8 : Math.min(hits + near, 0.8) }); // with no scholarship on a subject, other scholarships are close. Any grant is not
+    found.push({ l, score, exact, full, close: money ? hits + near + (right ? 0.05 : 0) : named ? hits + near + 0.8 : Math.min(hits + near, 0.8) }); // with no scholarship on a subject, other scholarships are close. Any grant is not
   }
   const asked = about.length + rest.length, sure = found.filter((m) => m.full), open = sure.filter((m) => !m.l.closed);
-  const best = Math.max(0, ...found.filter((m) => !m.l.closed).map((m) => m.close));
   // The closest also hold what is near to near, such as a women's fund for someone who asks about online violence.
-  const list = open.length ? open : sure.length ? sure : best >= 0.4 || (!asked && best) ? found.filter((m) => !m.l.closed && m.close >= Math.max(0.4, best - (money ? 0.45 : 1))) : [];
-  if (!sure.length) for (const m of list) m.score += 10 * m.close;
+  const closest = () => {
+    const others = found.filter((m) => !m.full && !m.l.closed), best = Math.max(0, ...others.map((m) => m.close)), some = best >= 0.4 || (!asked && best) ? others.filter((m) => m.close >= Math.max(0.4, best - (money ? 0.45 : 1))) : [];
+    for (const m of some) m.score += 10 * m.close;
+    return some;
+  };
   // One funder with ten grants should not fill the page.
   const better = (a, b) => b.score - a.score || (a.l.end || "9999").localeCompare(b.l.end || "9999"), seen = {};
-  const all = sure.length ? sure : list;
-  all.sort(better); for (const m of all) { const n = seen[m.l.funder] = (seen[m.l.funder] ?? 0) + 1; if (m.l.funder) m.score -= Math.min(n - 1, 4); }
-  const sorted = (some) => some.sort(better).map((m) => m.l);
-  return { list: sorted(list), all: sorted(all), sure: sure.length > 0, open: open.length, ask };
+  const sorted = (some) => {
+    for (const m of some.sort(better)) { const n = seen[m.l.funder] = (seen[m.l.funder] ?? 0) + 1; if (m.l.funder) m.score -= Math.min(n - 1, 4); }
+    return some.sort(better).map((m) => m.l);
+  };
+  const all = sorted(sure.length ? sure : closest()), list = open.length ? all.filter((l) => !l.closed) : all;
+  // Few listings name a narrow subject. The closest follow them, up to a page, so that one new listing never hides the rest.
+  const few = open.length > 0 && open.length < FEW && about.length > 0 && !rest.length && !open.some((m) => m.exact), near = few ? sorted(closest()).slice(0, PAGE - open.length) : [];
+  return { list: [...list, ...near], all: [...all, ...near], near: near.length, sure: sure.length > 0, open: open.length, ask };
 };

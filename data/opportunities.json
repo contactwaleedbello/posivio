@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-25",
+  "updated_at": "2026-12-26",
   "note": "Community + collected dataset. Verify deadlines and eligibility on the official portal before applying.",
   "opportunities": [
     {
@@ -1838,45 +1838,45 @@
       "title": "ACT Foundation Grants",
       "type": "grant",
       "organization": "Aspire Coronation Trust (ACT) Foundation",
-      "scope": "country",
-      "country": "Nigeria",
+      "scope": "africa",
+      "country": null,
       "region": null,
       "theme": [
         "health",
-        "environment",
-        "entrepreneurship",
-        "leadership",
         "climate",
-        "business"
+        "business",
+        "leadership"
       ],
       "category": "community development grant",
-      "description": "Grants for Nigerian non-profits and social enterprises in health, environment, entrepreneurship, and leadership.",
+      "description": "Grants for African nonprofits and social enterprises in health, environment, entrepreneurship and leadership. The 2027 round closed on 20 December 2026.",
       "eligibility": [
-        "Registered Nigerian non-profit or social enterprise",
-        "Project aligned to ACT focus areas"
+        "A nonprofit, community group or social enterprise in Africa",
+        "Registered and working for at least 24 months",
+        "A board and at least 3 paid staff"
       ],
-      "deadline": null,
-      "application_link": "https://actrustfoundation.org/",
+      "deadline": "2026-12-20",
+      "application_link": "https://actrustfoundation.org/grant_application",
       "funding_amount": "Varies",
       "tips": [
-        "Align your proposal closely with the current call's focus areas."
+        "Projects run for 6 to 12 months. Send one application, in English."
       ],
       "tags": [
-        "nigeria",
+        "health",
+        "environment",
         "community",
         "grant"
       ],
-      "source": "https://actrustfoundation.org/",
+      "source": "https://actrustfoundation.org/grant_application",
       "added_by": null,
       "added_at": "2026-12-16",
-      "status": "active",
+      "status": "closed",
       "fit": {
         "who": [
           "nonprofit",
           "business"
         ],
         "where": [
-          "Nigeria"
+          "Africa"
         ]
       }
     },
@@ -11228,6 +11228,1023 @@
         ],
         "only": [
           "under-35"
+        ]
+      }
+    },
+    {
+      "id": "aidsfonds-nawena-hiv-advocacy-grants",
+      "title": "Nawena: Community-Led HIV Advocacy Grants",
+      "type": "grant",
+      "organization": "Aidsfonds",
+      "scope": "africa",
+      "country": null,
+      "region": "Southern Africa",
+      "theme": [
+        "health",
+        "rights"
+      ],
+      "category": "health grant",
+      "description": "About four years of funding, from April 2027, for groups that push for better HIV policy and money in Southern Africa. The first step is a short expression of interest.",
+      "eligibility": [
+        "Registered in Angola, Eswatini, Mozambique, South Africa, Zambia or Zimbabwe",
+        "Led by adolescent girls and young women (15 to 29) or by a key population",
+        "Works across one country, or in three or more of the six",
+        "For advocacy, not for running services",
+        "A year's grant is no more than half of your yearly budget",
+        "Not for international charities, universities, companies, religious or government bodies"
+      ],
+      "deadline": "2027-01-06",
+      "application_link": "https://aidsfonds.org/news-stories/eoi-nawena/",
+      "funding_amount": "€120,000 to €400,000 in total",
+      "tips": [
+        "Not registered? Apply through a local host organisation.",
+        "They turn down proposals written entirely by AI.",
+        "Aidsfonds becomes Dinitas on 1 January 2027, so the web address may change."
+      ],
+      "tags": [
+        "hiv",
+        "aids",
+        "advocacy",
+        "young women",
+        "key populations",
+        "southern africa"
+      ],
+      "source": "https://aidsfonds.org/news-stories/eoi-nawena/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Angola",
+          "Eswatini",
+          "Mozambique",
+          "South Africa",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "aidsfonds-bridging-fund",
+      "title": "Aidsfonds Bridging Fund for HIV Groups",
+      "type": "grant",
+      "organization": "Aidsfonds",
+      "scope": "africa",
+      "country": null,
+      "region": "Southern Africa",
+      "theme": [
+        "health",
+        "rights"
+      ],
+      "category": "health grant",
+      "description": "Small grants to keep HIV advocacy groups going, or to help them act now. It closes in February 2027, and your work must finish by 28 February 2027, so apply early.",
+      "eligibility": [
+        "Based in Angola, Eswatini, Mozambique, South Africa, Zambia or Zimbabwe",
+        "Led by adolescent girls and young women or by a key population",
+        "Works nationally or across the region"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://aidsfonds.org/news-stories/call-for-proposals-bridging-fund/",
+      "funding_amount": "Up to €15,000",
+      "tips": [
+        "Apply by email, in English or Portuguese. The office has few staff until 4 January.",
+        "Not registered? Apply through a host organisation.",
+        "Aidsfonds becomes Dinitas on 1 January 2027, so the addresses may change."
+      ],
+      "tags": [
+        "hiv",
+        "aids",
+        "advocacy",
+        "young women",
+        "key populations",
+        "emergency"
+      ],
+      "source": "https://aidsfonds.org/news-stories/call-for-proposals-bridging-fund/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Angola",
+          "Eswatini",
+          "Mozambique",
+          "South Africa",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "sonke-gender-justice-civil-society-funding-2027",
+      "title": "Sonke Gender Justice: Funding to End Gender-Based Violence",
+      "type": "grant",
+      "organization": "Sonke Gender Justice",
+      "scope": "africa",
+      "country": null,
+      "region": "Southern Africa",
+      "theme": [
+        "rights",
+        "climate",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Three years of funding for nine groups in Namibia, Malawi and Zimbabwe. The work covers holding leaders to account on gender-based violence, digital tools and evidence, and women's livelihoods in a changing climate.",
+      "eligibility": [
+        "Registered or allowed to work in Namibia, Malawi or Zimbabwe for at least 5 years",
+        "A yearly budget of at least $50,000",
+        "Experience in at least two of the three areas"
+      ],
+      "deadline": "2027-01-15",
+      "application_link": "https://genderjustice.org.za/jobs/call-for-applications-ada-cso-funding-2027-2029/",
+      "funding_amount": "About €25,000 a year for 3 years",
+      "tips": [
+        "Send the signed due diligence form with your application.",
+        "They ask for a full proposal and budget only if you are shortlisted."
+      ],
+      "tags": [
+        "gender-based violence",
+        "gbv",
+        "women",
+        "gender",
+        "climate justice",
+        "digital"
+      ],
+      "source": "https://genderjustice.org.za/jobs/call-for-applications-ada-cso-funding-2027-2029/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Malawi",
+          "Namibia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "women-and-girls-fund-swift-response-zambia",
+      "title": "Women and Girls Fund: Swift Response Grant",
+      "type": "grant",
+      "organization": "Women and Girls Fund",
+      "scope": "country",
+      "country": "Zambia",
+      "region": null,
+      "theme": [
+        "rights",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Fast money for women-led groups in Zambia when an emergency hits women or girls, such as an arrest, a threat or a sudden new law. It is open until April 2027, and they aim to decide within 72 hours.",
+      "eligibility": [
+        "Led by women or girls, who hold most decision-making posts",
+        "Registered and run in Zambia, or on the way to registering",
+        "A clear event set off the emergency",
+        "Work in Lusaka or Central Province, or on a national law or policy",
+        "Not for international charities or everyday running costs"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://womenandgirlsfund.com/2026/11/29/applications-now-open-swift-response-grant-for-women-and-girl-led-organisations-in-zambia/",
+      "funding_amount": "Up to £15,000",
+      "tips": [
+        "Apply within 5 to 7 days of the event."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "women's rights",
+        "gender-based violence",
+        "rapid response",
+        "emergency",
+        "zambia"
+      ],
+      "source": "https://womenandgirlsfund.com/2026/11/29/applications-now-open-swift-response-grant-for-women-and-girl-led-organisations-in-zambia/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Zambia"
+        ],
+        "only": [
+          "women"
+        ]
+      }
+    },
+    {
+      "id": "west-african-feminist-fund-urgent-action",
+      "title": "West African Feminist Fund: Urgent Action Grants",
+      "type": "grant",
+      "organization": "RFLD (Network of Women Leaders for Development)",
+      "scope": "africa",
+      "country": null,
+      "region": "West Africa",
+      "theme": [
+        "rights",
+        "health"
+      ],
+      "category": "women's rights grant",
+      "description": "Fast grants for legal defence, medical bills, moving to safety and online attacks. Open all year, with a decision in 5 working days. Other calls cover health, digital safety and gender-based violence.",
+      "eligibility": [
+        "Women-led groups, or groups that support vulnerable people",
+        "Based in Benin, Burkina Faso, Cape Verde, Côte d'Ivoire, Gambia, Ghana, Guinea, Guinea-Bissau, Liberia, Mali, Niger, Nigeria, Senegal, Sierra Leone or Togo",
+        "Unregistered groups can apply"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://rflgd.org/waff-fund/",
+      "funding_amount": "Up to $5,000",
+      "tips": [
+        "Apply in English or French. Send the form in the guidelines to the secure address they give.",
+        "Other calls offer up to $30,000. Watch the same page for dates."
+      ],
+      "tags": [
+        "women",
+        "feminist",
+        "digital safety",
+        "online violence",
+        "tfgbv",
+        "gender-based violence",
+        "rapid response",
+        "west africa"
+      ],
+      "source": "https://rflgd.org/waff-fund/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Benin",
+          "Burkina Faso",
+          "Cape Verde",
+          "Côte d'Ivoire",
+          "Gambia",
+          "Ghana",
+          "Guinea",
+          "Guinea-Bissau",
+          "Liberia",
+          "Mali",
+          "Niger",
+          "Nigeria",
+          "Senegal",
+          "Sierra Leone",
+          "Togo"
+        ]
+      }
+    },
+    {
+      "id": "rfld-africa-grants-2027",
+      "title": "RFLD Grants for Women-Led Groups Across Africa",
+      "type": "grant",
+      "organization": "RFLD (Network of Women Leaders for Development)",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "rights",
+        "health",
+        "community"
+      ],
+      "category": "women's rights grant",
+      "description": "Five kinds of grant for groups that serve women and girls, vulnerable people or people with disabilities. It opens in January 2027. The exact dates and full rules are not out yet.",
+      "eligibility": [
+        "Led by and serving women and girls, vulnerable people or people with disabilities",
+        "Based in any African Union country"
+      ],
+      "deadline": null,
+      "application_link": "https://rflgd.org/tender-grants/",
+      "funding_amount": "$25,000 to $500,000",
+      "tips": [
+        "Email programs@rflgd.org to hear when it opens."
+      ],
+      "tags": [
+        "women",
+        "girls",
+        "women's rights",
+        "disability",
+        "reproductive health",
+        "gender-based violence"
+      ],
+      "source": "https://rflgd.org/tender-grants/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Africa"
+        ]
+      }
+    },
+    {
+      "id": "iki-small-grants-2027",
+      "title": "IKI Small Grants",
+      "type": "grant",
+      "organization": "International Climate Initiative (German government)",
+      "scope": "global",
+      "country": null,
+      "region": "Developing countries",
+      "theme": [
+        "climate",
+        "community"
+      ],
+      "category": "climate grant",
+      "description": "Money for local groups that use nature to deal with climate change or protect wildlife. A project runs for one to two years. January is only a first check. If you pass, a full proposal is due by 16 March 2027.",
+      "eligibility": [
+        "A nonprofit based in a developing country, or a company with a nonprofit project",
+        "At least 3 years of work in the field",
+        "Yearly income of €60,000 to €500,000 on average",
+        "Your own bookkeeping staff and software",
+        "One group and one country per project",
+        "Not for government bodies or branches of foreign organisations"
+      ],
+      "deadline": "2027-01-08",
+      "application_link": "https://iki-small-grants.de/funding/",
+      "funding_amount": "€60,000 to €200,000",
+      "tips": [
+        "Ask for no more than your average yearly income.",
+        "Have your registration, 3 years of accounts and buying rules ready. Apply in English."
+      ],
+      "tags": [
+        "climate",
+        "nature",
+        "biodiversity",
+        "environment",
+        "local organisations"
+      ],
+      "source": "https://iki-small-grants.de/funding/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit",
+          "business"
+        ],
+        "where": [
+          "Africa",
+          "Afghanistan",
+          "Albania",
+          "Argentina",
+          "Armenia",
+          "Azerbaijan",
+          "Bangladesh",
+          "Belize",
+          "Bhutan",
+          "Bolivia",
+          "Bosnia and Herzegovina",
+          "Brazil",
+          "Cambodia",
+          "Colombia",
+          "Dominica",
+          "Dominican Republic",
+          "Ecuador",
+          "El Salvador",
+          "Fiji",
+          "Georgia",
+          "Grenada",
+          "Guatemala",
+          "Haiti",
+          "Honduras",
+          "India",
+          "Indonesia",
+          "Iraq",
+          "Jamaica",
+          "Jordan",
+          "Kazakhstan",
+          "Kosovo",
+          "Kyrgyzstan",
+          "Laos",
+          "Lebanon",
+          "Malaysia",
+          "Maldives",
+          "Mexico",
+          "Moldova",
+          "Mongolia",
+          "Montenegro",
+          "Myanmar",
+          "Nepal",
+          "Nicaragua",
+          "North Macedonia",
+          "Pakistan",
+          "Palestine",
+          "Papua New Guinea",
+          "Paraguay",
+          "Peru",
+          "Philippines",
+          "Saint Lucia",
+          "Samoa",
+          "Serbia",
+          "Solomon Islands",
+          "Sri Lanka",
+          "Suriname",
+          "Tajikistan",
+          "Thailand",
+          "Timor-Leste",
+          "Tonga",
+          "Türkiye",
+          "Ukraine",
+          "Uzbekistan",
+          "Vanuatu",
+          "Vietnam",
+          "Yemen"
+        ],
+        "not_where": [
+          "Seychelles"
+        ]
+      }
+    },
+    {
+      "id": "africa-youth-climate-fund-2027",
+      "title": "Africa Youth Climate Fund Grants",
+      "type": "grant",
+      "organization": "Africa Youth Climate Fund",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "climate",
+        "youth"
+      ],
+      "category": "climate grant",
+      "description": "Grants in three sizes for youth-led climate groups. Pick one area: green business, youth leadership, or research and learning.",
+      "eligibility": [
+        "A youth-led climate group based in Africa",
+        "Registered, registering, or working through a fiscal sponsor"
+      ],
+      "deadline": "2027-01-15",
+      "application_link": "https://aycf.org/funding/6cf80744-a907-406f-92e3-5e94ba46d008",
+      "funding_amount": "$5,000, $10,000 or $20,000",
+      "tips": [
+        "Not registered? They can help you find a sponsor. Ask jambo@aycf.org.",
+        "It is free to apply, and groups led by young women are encouraged."
+      ],
+      "tags": [
+        "climate",
+        "youth",
+        "environment",
+        "green jobs"
+      ],
+      "source": "https://aycf.org/funding/6cf80744-a907-406f-92e3-5e94ba46d008",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Africa"
+        ],
+        "only": [
+          "under-35"
+        ]
+      }
+    },
+    {
+      "id": "africa-climate-innovation-challenge-2027",
+      "title": "Africa Climate Innovation Challenge 2027",
+      "type": "grant",
+      "organization": "Africa Youth Climate Fund",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "climate",
+        "business",
+        "youth"
+      ],
+      "category": "climate grant",
+      "description": "Twelve grants for young businesses with a climate product close to market. It covers energy, land and food, and buildings and transport. It opens in early February 2027 and closes in mid to late March.",
+      "eligibility": [
+        "A youth-led business anywhere in Africa",
+        "A product or service near market",
+        "Works in energy, land, food and forests, or buildings and transport"
+      ],
+      "deadline": null,
+      "application_link": "https://aycf.org/funding/d3aa7db7-08b3-4503-8029-fcd914a7d241",
+      "funding_amount": "$10,000, in two parts",
+      "tips": [
+        "Apply in English, French, Arabic or Swahili."
+      ],
+      "tags": [
+        "climate",
+        "startup",
+        "youth",
+        "green business",
+        "energy",
+        "agriculture"
+      ],
+      "source": "https://aycf.org/funding/d3aa7db7-08b3-4503-8029-fcd914a7d241",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "business"
+        ],
+        "where": [
+          "Africa"
+        ],
+        "only": [
+          "under-35"
+        ]
+      }
+    },
+    {
+      "id": "medicor-foundation-grants",
+      "title": "Medicor Foundation Grants",
+      "type": "grant",
+      "organization": "Medicor Foundation",
+      "scope": "africa",
+      "country": null,
+      "region": null,
+      "theme": [
+        "health",
+        "education",
+        "community"
+      ],
+      "category": "health grant",
+      "description": "Funding for up to four years in health and social care, education and skills, or livelihoods. It usually starts with a trial grant of up to 18 months. Apply at any time.",
+      "eligibility": [
+        "Works in Ethiopia, Malawi, South Africa or Tanzania",
+        "A yearly budget of at least CHF 300,000",
+        "Other funders usually pay part of the cost",
+        "Not for individuals, or for religious or political causes"
+      ],
+      "deadline": null,
+      "rolling": true,
+      "application_link": "https://www.medicor.li/grants",
+      "funding_amount": null,
+      "tips": [
+        "Start with an expression of interest by email. They don't say how much they give.",
+        "Kenya and Uganda are closed for now."
+      ],
+      "tags": [
+        "health",
+        "social care",
+        "education",
+        "skills",
+        "livelihoods"
+      ],
+      "source": "https://www.medicor.li/grants",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Ethiopia",
+          "Malawi",
+          "South Africa",
+          "Tanzania"
+        ]
+      }
+    },
+    {
+      "id": "conservation-food-and-health-foundation-2027",
+      "title": "Conservation, Food and Health Foundation Grants",
+      "type": "grant",
+      "organization": "Conservation, Food and Health Foundation",
+      "scope": "global",
+      "country": null,
+      "region": "Developing countries",
+      "theme": [
+        "health",
+        "food",
+        "climate"
+      ],
+      "category": "health grant",
+      "description": "One or two years of funding for local work on health, food or conservation. Health covers reproductive and mental health, neglected diseases and nutrition. The next round opens on 1 May 2027.",
+      "eligibility": [
+        "A registered charity, community group or university",
+        "Based in Africa, Asia, the Caribbean, Latin America, Oceania or the Middle East",
+        "Not for government bodies, religious groups, businesses or individuals",
+        "Not for buildings, wells, overheads or emergency aid"
+      ],
+      "deadline": "2027-06-15",
+      "application_link": "https://cfhfoundation.grantsmanagement08.com/?page_id=6",
+      "funding_amount": "Mostly $25,000 to $50,000 a year",
+      "tips": [
+        "Start with a short concept note in English. You can apply once every 12 months.",
+        "They prefer prevention to treatment."
+      ],
+      "tags": [
+        "reproductive health",
+        "mental health",
+        "nutrition",
+        "neglected diseases",
+        "conservation",
+        "farming"
+      ],
+      "source": "https://cfhfoundation.grantsmanagement08.com/?page_id=6",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Africa",
+          "Afghanistan",
+          "Argentina",
+          "Bangladesh",
+          "Belize",
+          "Bhutan",
+          "Bolivia",
+          "Brazil",
+          "Cambodia",
+          "Colombia",
+          "Dominica",
+          "Dominican Republic",
+          "Ecuador",
+          "El Salvador",
+          "Fiji",
+          "Grenada",
+          "Guatemala",
+          "Haiti",
+          "Honduras",
+          "India",
+          "Indonesia",
+          "Iraq",
+          "Jamaica",
+          "Jordan",
+          "Laos",
+          "Lebanon",
+          "Malaysia",
+          "Maldives",
+          "Mexico",
+          "Mongolia",
+          "Myanmar",
+          "Nepal",
+          "Nicaragua",
+          "Pakistan",
+          "Papua New Guinea",
+          "Paraguay",
+          "Peru",
+          "Philippines",
+          "Saint Lucia",
+          "Samoa",
+          "Solomon Islands",
+          "Sri Lanka",
+          "Suriname",
+          "Thailand",
+          "Timor-Leste",
+          "Tonga",
+          "Vanuatu",
+          "Vietnam",
+          "Yemen"
+        ],
+        "not_where": [
+          "Seychelles"
+        ]
+      }
+    },
+    {
+      "id": "dg-murray-trust-grants-2027",
+      "title": "DG Murray Trust Grants",
+      "type": "grant",
+      "organization": "DG Murray Trust",
+      "scope": "country",
+      "country": "South Africa",
+      "region": null,
+      "theme": [
+        "education",
+        "youth",
+        "community"
+      ],
+      "category": "community development grant",
+      "description": "Funding for public-benefit work in South Africa, with a focus on early childhood and young people. The next round opens on 1 February 2027. Another runs from 1 September to 30 November.",
+      "eligibility": [
+        "Work in South Africa for public benefit",
+        "Fits one of the trust's ten opportunities",
+        "Not for bursaries, buildings, vehicles, conferences or a single school"
+      ],
+      "deadline": "2027-05-31",
+      "application_link": "https://dgmt.co.za/apply-for-funding/",
+      "funding_amount": null,
+      "tips": [
+        "They take 3 to 6 months to decide. They don't say how much they give."
+      ],
+      "tags": [
+        "early childhood",
+        "children",
+        "youth",
+        "education",
+        "south africa"
+      ],
+      "source": "https://dgmt.co.za/apply-for-funding/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "South Africa"
+        ]
+      }
+    },
+    {
+      "id": "beit-trust-grants",
+      "title": "Beit Trust Grants",
+      "type": "grant",
+      "organization": "Beit Trust",
+      "scope": "africa",
+      "country": null,
+      "region": "Southern Africa",
+      "theme": [
+        "health",
+        "education",
+        "community"
+      ],
+      "category": "community development grant",
+      "description": "Money for schools, hospitals and health centres in Malawi, Zambia and Zimbabwe, mostly for buildings and equipment. It also backs some welfare and environment work. Apply by 31 May 2027 for a decision in November.",
+      "eligibility": [
+        "An established, independent institution or charity",
+        "Based in Malawi, Zambia or Zimbabwe",
+        "Not for running costs or new groups, and rarely for government bodies"
+      ],
+      "deadline": "2027-05-31",
+      "application_link": "https://beittrust.org.uk/beit-trust-grants/",
+      "funding_amount": "Rarely more than £50,000",
+      "tips": [
+        "Start with a letter by email. They reply with how to send a full application.",
+        "The next date after May is 30 November."
+      ],
+      "tags": [
+        "hospital",
+        "clinic",
+        "school",
+        "building",
+        "equipment",
+        "health"
+      ],
+      "source": "https://beittrust.org.uk/beit-trust-grants/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Malawi",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "beit-trust-postgraduate-scholarships-2027",
+      "title": "Beit Trust Postgraduate Scholarships",
+      "type": "fellowship",
+      "organization": "Beit Trust",
+      "scope": "africa",
+      "country": null,
+      "region": "Southern Africa",
+      "theme": [
+        "education",
+        "health",
+        "science"
+      ],
+      "category": "scholarship",
+      "description": "Full funding for a master's degree at a partner university in the UK or South Africa. Favoured subjects include health, engineering, education, farming and conservation.",
+      "eligibility": [
+        "A citizen and permanent resident of Malawi, Zambia or Zimbabwe",
+        "A good honours degree",
+        "You plan to go home after your studies",
+        "You have not started the course",
+        "Not for MBAs, and rarely for a second postgraduate degree"
+      ],
+      "deadline": "2027-02-12",
+      "application_link": "https://beittrust.org.uk/beit-trust-scholarships/",
+      "funding_amount": "Fees, flights, visa costs and a living allowance",
+      "tips": [
+        "For a UK university, get an offer first. A conditional one is fine.",
+        "Three years of work experience helps a lot.",
+        "Upload everything in one sitting. You can't save the form."
+      ],
+      "tags": [
+        "scholarship",
+        "masters",
+        "postgraduate",
+        "malawi",
+        "zambia",
+        "zimbabwe"
+      ],
+      "source": "https://beittrust.org.uk/beit-trust-scholarships/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "student",
+          "person"
+        ],
+        "where": [
+          "Malawi",
+          "Zambia",
+          "Zimbabwe"
+        ]
+      }
+    },
+    {
+      "id": "mohamed-bin-zayed-species-conservation-fund",
+      "title": "Mohamed bin Zayed Species Conservation Fund",
+      "type": "grant",
+      "organization": "Mohamed bin Zayed Species Conservation Fund",
+      "scope": "global",
+      "country": null,
+      "region": null,
+      "theme": [
+        "climate",
+        "science"
+      ],
+      "category": "conservation grant",
+      "description": "Small grants for people who protect a threatened animal, plant or fungus. The next round opens on 4 January 2027.",
+      "eligibility": [
+        "Anyone who works directly in species conservation, alone or in a group",
+        "The species is threatened or poorly known",
+        "Not for general running costs"
+      ],
+      "deadline": "2027-01-31",
+      "application_link": "https://www.speciesconservation.org/biodiversity-nature-people/conservation-philanthropy/grants/",
+      "funding_amount": "Up to $25,000",
+      "tips": [
+        "Apply online, in English. If you miss January, there are more rounds later in the year."
+      ],
+      "tags": [
+        "wildlife",
+        "conservation",
+        "biodiversity",
+        "animals",
+        "plants",
+        "nature"
+      ],
+      "source": "https://www.speciesconservation.org/biodiversity-nature-people/conservation-philanthropy/grants/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "person",
+          "researcher",
+          "nonprofit"
+        ],
+        "where": [
+          "Worldwide"
+        ]
+      }
+    },
+    {
+      "id": "commonwealth-foundation-open-grants",
+      "title": "Commonwealth Foundation Grants",
+      "type": "grant",
+      "organization": "Commonwealth Foundation",
+      "scope": "global",
+      "country": null,
+      "region": "Commonwealth",
+      "theme": [
+        "rights",
+        "climate",
+        "arts"
+      ],
+      "category": "civil society grant",
+      "description": "Up to two years of funding for groups that help people have a say in decisions, through advocacy or the arts. Topics are climate justice, economic inclusion and freedom of expression. It opens again in September 2027.",
+      "eligibility": [
+        "A nonprofit registered for at least 3 years in an eligible Commonwealth country",
+        "An average yearly income under £2.5 million",
+        "The grant is no more than 70% of your yearly income"
+      ],
+      "deadline": null,
+      "application_link": "https://commonwealthfoundation.com/grants/annual/",
+      "funding_amount": "£15,000 to £30,000 a year",
+      "tips": [
+        "Not every Commonwealth country can lead. Nigeria, Malawi and Tanzania are not on the list now.",
+        "Take the short quiz on their page first."
+      ],
+      "tags": [
+        "commonwealth",
+        "civil society",
+        "climate justice",
+        "freedom of expression",
+        "arts",
+        "advocacy"
+      ],
+      "source": "https://commonwealthfoundation.com/grants/annual/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "upcoming",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Botswana",
+          "Eswatini",
+          "Gambia",
+          "Ghana",
+          "Kenya",
+          "Lesotho",
+          "Mauritius",
+          "Mozambique",
+          "Namibia",
+          "Rwanda",
+          "Seychelles",
+          "Sierra Leone",
+          "South Africa",
+          "Uganda",
+          "Zambia",
+          "Antigua and Barbuda",
+          "Bahamas",
+          "Bangladesh",
+          "Barbados",
+          "Belize",
+          "Brunei",
+          "Cyprus",
+          "Grenada",
+          "Guyana",
+          "India",
+          "Jamaica",
+          "Kiribati",
+          "Malaysia",
+          "Maldives",
+          "Malta",
+          "Pakistan",
+          "Papua New Guinea",
+          "Saint Kitts and Nevis",
+          "Saint Lucia",
+          "Samoa",
+          "Solomon Islands",
+          "Sri Lanka",
+          "Vanuatu"
+        ]
+      }
+    },
+    {
+      "id": "ty-danjuma-foundation-discretionary-grants",
+      "title": "TY Danjuma Foundation: Discretionary Grants",
+      "type": "grant",
+      "organization": "TY Danjuma Foundation",
+      "scope": "country",
+      "country": "Nigeria",
+      "region": null,
+      "theme": [
+        "health",
+        "education"
+      ],
+      "category": "health grant",
+      "description": "Quick, short-term money for health or education work in Nigeria, such as help in an emergency. The foundation's bigger yearly grants are closed now.",
+      "eligibility": [
+        "A nonprofit registered and working in Nigeria",
+        "Experience in health or education",
+        "Short work with results you can measure"
+      ],
+      "deadline": null,
+      "application_link": "https://tydanjumafoundation.org/grantmaking/discretionary-grants/",
+      "funding_amount": "Up to ₦5 million",
+      "tips": [
+        "If they are interested, they contact you within 7 days."
+      ],
+      "tags": [
+        "health",
+        "education",
+        "emergency",
+        "nigeria"
+      ],
+      "source": "https://tydanjumafoundation.org/grantmaking/discretionary-grants/",
+      "added_by": "assistant",
+      "added_at": "2026-12-26",
+      "status": "active",
+      "fit": {
+        "who": [
+          "nonprofit"
+        ],
+        "where": [
+          "Nigeria"
         ]
       }
     }

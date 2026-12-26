@@ -10,6 +10,7 @@ const pass = (what) => console.log(`ok - ${what}`), day = (n) => new Date(Date.n
 const real = JSON.parse(readFileSync(new URL("../data/opportunities.json", import.meta.url))).opportunities;
 const listing = (id, fit, more = {}) => ({ id, title: id, type: "grant", organization: id, scope: "unknown", country: null, region: null, theme: [], category: "", description: "", eligibility: [], deadline: null, application_link: "https://example.org/", funding_amount: null, tips: [], tags: [], source: "https://example.org/", added_by: null, added_at: day(0), status: "active", fit, ...more });
 const ids = (listings, query, options = {}) => { const { found, sure } = searchOpportunities(listings, { query, ...options }); return { ids: found.map((o) => o.id), sure }; };
+const added = (listings, query, options = {}) => searchOpportunities(listings, { query, ...options }).near;
 
 {
   const means = (query) => { const { kind, who, place, about, rest } = understand(query, WHERE); return [kind?.types[0] ?? "", who, place, about.map((i) => i.name).join("+"), rest.join(" ")].join("|"); };
@@ -43,6 +44,13 @@ const ids = (listings, query, options = {}) => { const { found, sure } = searchO
   assert.ok(ids(set, "shut", { openOnly: false }).ids.includes("shut")); assert.deepEqual(ids(set, "shut").ids, [], "a closed listing is not offered as open");
   pass("when nothing has all of it, the closest are shown and called that");
 
+  const online = listing("online", ngo, { description: "Help after online violence." }), named = [...set, online]; assert.deepEqual(ids(named, "grants for tfgbv").ids.slice(0, 2), ["online", "shelter"], "one new listing must not hide the ones that come close"); assert.equal(ids(named, "grants for tfgbv").sure, true);
+  assert.equal(added(named, "grants for tfgbv"), ids(named, "grants for tfgbv").ids.length - 1); assert.equal(added(named, "online"), 0, "a name asks for one listing"); assert.equal(added(set, "grants for tfgbv"), 0, "with no match there is nothing to add to");
+  const five = Array.from({ length: 5 }, (_, i) => listing(`n${i}`, ngo, { description: "Help after online violence." })); assert.equal(added([...set, ...five], "grants for tfgbv"), 0, "enough matches need no help"); assert.equal(added([...set, ...five.slice(1)], "grants for tfgbv") > 0, true);
+  assert.equal(ids([...five.slice(1), ...Array.from({ length: 30 }, (_, i) => listing(`g${i}`, ngo, { description: "Ends domestic violence." }))], "tfgbv").ids.length, 10, "the close ones fill one page, no more");
+  assert.ok(!ids([online, { ...set[3], id: "over", status: "closed" }], "tfgbv", { openOnly: false }).ids.includes("over"), "a closed listing is never offered as close");
+  pass("when few have all of it, the closest follow them");
+
   // One difference at a time. The first of each pair must win, though it comes second in the file.
   const health2 = { theme: ["health"] }, wins = (query, better, worse, why) => assert.deepEqual(ids([worse, better], query).ids, [better.id, worse.id], why);
   wins("health grants", listing("ours", ngo, health2), listing("theirs", ngo, { ...health2, added_by: "government", deadline: day(9) }), "Posivio's own come before a government's");
@@ -64,10 +72,10 @@ const ids = (listings, query, options = {}) => { const { found, sure } = searchO
 }
 
 {
-  // The real listings. These are the searches that used to fail.
-  const top = (query, n = 6) => ids(real, query).ids.slice(0, n), hits = (query, ...wanted) => { const found = top(query); for (const id of wanted) assert.ok(found.includes(id), `"${query}" should find ${id}, not only ${found}`); };
-  hits("grants for tfgbv", "african-womens-development-fund", "urgent-action-fund-africa", "front-line-defenders-protection-grants"); hits("gender based violence", "amplifychange-network-grant", "svri-early-career-research-fellowships-2027");
-  hits("grants in health", "amplifychange-network-grant"); hits("internships", "who-internship-programme", "unicef-internship-programme", "african-union-internship-programme"); hits("grants for nonprofits in Uganda", "eu-women-and-girls-uganda"); hits("peace building ethiopia", "eu-peace-justice-gender-ethiopia");
+  // The real listings. These are the searches that used to fail. A visitor sees 10 at first.
+  const top = (query, n = 10) => ids(real, query).ids.slice(0, n), hits = (query, ...wanted) => { const found = top(query); for (const id of wanted) assert.ok(found.includes(id), `"${query}" should find ${id}, not only ${found}`); };
+  hits("grants for tfgbv", "west-african-feminist-fund-urgent-action", "african-womens-development-fund", "urgent-action-fund-africa", "front-line-defenders-protection-grants"); hits("gender based violence", "amplifychange-network-grant", "svri-early-career-research-fellowships-2027");
+  hits("grants in health", "medicor-foundation-grants", "beit-trust-grants"); hits("hiv grants in Zambia", "aidsfonds-nawena-hiv-advocacy-grants", "aidsfonds-bridging-fund"); hits("gender based violence malawi", "sonke-gender-justice-civil-society-funding-2027"); hits("scholarships for Zimbabweans", "beit-trust-postgraduate-scholarships-2027"); hits("internships", "who-internship-programme", "unicef-internship-programme", "african-union-internship-programme"); hits("grants for nonprofits in Uganda", "eu-women-and-girls-uganda"); hits("peace building ethiopia", "eu-peace-justice-gender-ethiopia");
   for (const { place } of PLACES.filter((p) => p.groups.includes("Africa"))) assert.ok(ids(real, `grants for nonprofits in ${place}`).ids.length > 5, place);
   for (const o of real) { const found = ids(real, o.title, { openOnly: false }).ids.slice(0, 3); assert.ok(found.includes(o.id) || found.some((id) => real.find((x) => x.id === id).title === o.title), `its own title should find ${o.id}, not ${found}`); }
   pass(`the real listings answer real searches, and each of the ${real.length} is found by its own title`);

@@ -224,7 +224,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
         deadlineAfter: args.deadline_after,
         openOnly: args.open_only,
       };
-      const { found: matches, sure } = searchOpportunities(all, options);
+      const { found: matches, sure, near } = searchOpportunities(all, options);
 
       if (!matches.length || !sure) answered("search-none");
       if (!matches.length) {
@@ -236,7 +236,7 @@ export function registerReadTools(server: McpServer, loadOpportunities: () => Op
 
       const shown = matches.slice(0, args.limit ?? 10);
       return reply([
-        sure ? say("K-191", { shown: shown.length, matches: matches.length }) : say("C-11", { term: args.query!.trim() }),
+        near ? say("C-13", { term: args.query!.trim(), n: matches.length - near }) : sure ? say("K-191", { shown: shown.length, matches: matches.length }) : say("C-11", { term: args.query!.trim() }),
         ...shown.map((o) => formatSummary(o)),
         "Use get_opportunity with an id for full details, eligibility, and tips.",
         say("K-65"),
